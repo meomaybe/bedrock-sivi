@@ -1,0 +1,39 @@
+bds_rootd 1.4.1 (native_bds/rootd/bds_rootd.cpp) — build 2027-01-01, NDK r27c, ANDROID_API=30
+==============================================================================
+
+Binaries (native_bds/build_loader.sh):
+  armeabi-v7a (deployed on RMX3235): 587.992 B
+    sha256 08fa5a0b901e0815cbfb635e738a83bc72259a03bbef50b1902bf19a1b96c68b
+  arm64-v8a (dist/bds_rootd):        924.096 B
+    sha256 62d5da0802e6e3619f7ba0626e10c3c3df217b0e40b542a877b9ce6885c96e05
+  Loader (rebuilt cùng lần, code không đổi):
+    armeabi-v7a bds_android_loader 595.976 B sha256 093c91c69793420e36d45e514b6f4ceb8b0ad549b27ce524a996b0f32e82825c
+    arm64-v8a  bds_android_loader 947.408 B sha256 129246b968e03c25746f28f8230b26fb467c256d3eca0ce7bf76253a960e0bff
+
+Thay đổi so với 1.4.0
+--------------------
+- kVersion = "1.4.1" (PING/STATUS báo version 1.4.1).
+- Helper mới split_pair(rest, first, second): tách 2 tham số của một lệnh bằng TAB (\t)
+  đầu tiên (trim 2 đầu, cả 2 phải khác rỗng); nếu không có TAB thì fallback cách cũ
+  split_ws(rest, 3) (tương thích ngược với client cũ).
+- Các lệnh dùng split_pair: WRITE <rel>\t<b64>, RENAME <from>\t<to>, COPY <src>\t<dst>,
+  COPYIN <abs_src>\t<dest_rel>, EXPORT <src_rel>\t<dest_abs>.
+  Trước 1.4.1 các lệnh này split theo khoảng trắng nên đường dẫn có khoảng trắng bị cắt:
+  - "worlds/Bedrock level/world_behavior_packs.json" (world folder có khoảng trắng) →
+    WRITE ghi sai đường dẫn, bật/tắt pack thất bại;
+  - "packs/behavior_packs/§l§bZenXveda .../..." / tên pack có khoảng trắng → COPYIN cắt dest
+    tại khoảng trắng đầu, mọi file dồn vào file rác "packs/behavior_packs/§l§bZenXveda".
+- EXPORTBDS (1.4.0) vốn đã dùng TAB nên giữ nguyên; split_pair không đổi hành vi lệnh này.
+
+Build & deploy
+-------------
+- Build: ANDROID_API=30 BDS_ABI=armeabi-v7a ANDROID_NDK_HOME=<ndk r27c> ./build_loader.sh
+  và bỏ BDS_ABI cho arm64-v8a.
+- Deploy 2027-01-01 07:26 +07 (0 player): backup /data/local/tmp/native_bds/bds_rootd
+  (1.4.0, 587.384 B, sha256 97db36c945886885ac5b9db6e48a8d6adcb140f0f3c069c0f24d1a4b17b7b0f9)
+  → /data/local/tmp/native_bds/backups/bds_rootd_1.4.0.bak; cài 1.4.1
+  (sha256 08fa5a0b...c68b); cập nhật /data/local/tmp/native_bds/root_daemon.sh
+  (sha256 6a6806a8cba4c0f45fec8eb262a5ae2dd47a8fa96d7ab26f8c00a87e0f91eeda, thêm symlink
+  <base>/helix/behavior_packs → <base>/packs/behavior_packs trong ensure_layout khi MODE=helix).
+- Daemon production: pid 20154 (version 1.4.1), helix pid 29947 (bd6d95c0...), 0 player.
+- Kiểm chứng cô lập: evidence/pack_import_rootd_parse_test.txt (TAB + legacy, space + §).

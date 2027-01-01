@@ -1,0 +1,677 @@
+[2026-12-30 21:20:53.123][I][BDSLoader] bds_android_loader 1.0.0 (armeabi-v7a headless loader, ARM (32-bit))
+[2026-12-30 21:20:53.124][I][BDSLoader] mode: PROBE (load + validate only)
+[2026-12-30 21:20:53.139][I][BDSLoader] bds_android_loader 1.0.0 (armeabi-v7a headless loader, ARM (32-bit))
+[2026-12-30 21:20:53.140][I][BDSLoader] mode: PROBE (load + validate only)
+[2026-12-30 21:20:53.141][I][BDSLoader] offsets file loaded: /data/local/tmp/native_bds/bds_offsets.json (entry=server_instance_initialize_server mode=sret_x8)
+[2026-12-30 21:20:53.142][I][BDSLoader] ---- Headless AppPlatform (loader-side emulation) ----
+[2026-12-30 21:20:53.142][I][BDSLoader]   data root          : /data/local/tmp/native_bds/data
+[2026-12-30 21:20:53.142][I][BDSLoader]   app data (com.mojang): /data/local/tmp/native_bds/data/games/com.mojang
+[2026-12-30 21:20:53.142][I][BDSLoader]   world name         : Bedrock level
+[2026-12-30 21:20:53.142][I][BDSLoader]   world dir          : /data/local/tmp/native_bds/worlds/Bedrock level
+[2026-12-30 21:20:53.142][I][BDSLoader]   resource_packs     : /data/local/tmp/native_bds/packs/resource_packs
+[2026-12-30 21:20:53.142][I][BDSLoader]   behavior_packs     : /data/local/tmp/native_bds/packs/behavior_packs
+[2026-12-30 21:20:53.142][I][BDSLoader]   assets root        : /data/local/tmp/native_bds/assets
+[2026-12-30 21:20:53.142][I][BDSLoader]   server.properties  : /data/local/tmp/native_bds/data/server.properties
+[2026-12-30 21:20:53.142][I][BDSLoader]   temp / cache / log : /data/local/tmp/native_bds/data/tmp | /data/local/tmp/native_bds/data/cache | /data/local/tmp/native_bds/data/logs
+[2026-12-30 21:20:53.142][I][BDSLoader]   threads            : max=8 tick=1 net=2 worker=5 console=1 cpu_list=(all) nice=0
+[2026-12-30 21:20:53.142][I][BDSLoader]   server.properties  : name='Headless Bedrock Server' gamemode=survival difficulty=easy max-players=10 online-mode=true port=19132/19133 allow-list=false allow-cheats=false level-seed=''
+[2026-12-30 21:20:53.142][I][BDSLoader] runtime snapshot: /data/local/tmp/native_bds/data/logs/app_platform_headless.json
+[2026-12-30 21:20:53.143][W][BDSLoader] pairip_check: warn policy: dlopen() allowed with PairIP risks (crash/SIGILL possible)
+[2026-12-30 21:20:53.143][W][BDSLoader]   policy=warn path=/data/local/tmp/native_bds/lib/libpairipcore.so size=0 sha_match=0 exports_ok=0 init_array=0
+[2026-12-30 21:20:53.143][W][BDSLoader]   jni_env=0 synthetic=0 app_context=0
+[2026-12-30 21:20:53.143][W][BDSLoader]   risks: libpairipcore.so missing (libminecraftpe.so DT_NEEDED it); no JNIEnv/JavaVM in this process (JNI_OnLoad/PairIP VM checks cannot run); process is not running inside the Bedrock app sandbox (installed APK signature/package context absent); PairIP anti-tamper may abort with SIGILL/SIGSEGV/SIGABRT when constructors or JNI_OnLoad run
+[2026-12-30 21:20:53.143][I][BDSLoader] ---- preloading headless stubs from /data/local/tmp/native_bds/stubs ----
+[2026-12-30 21:20:53.143][I][BDSLoader] preloaded libGLESv2.so   @ 0x45dddb15 (/data/local/tmp/native_bds/stubs/libGLESv2.so)
+[2026-12-30 21:20:53.144][I][BDSLoader] preloaded libEGL.so      @ 0x69e496b7 (/data/local/tmp/native_bds/stubs/libEGL.so)
+[2026-12-30 21:20:53.144][I][BDSLoader] preloaded libfmod.so     @ 0x5873d75 (/data/local/tmp/native_bds/stubs/libfmod.so)
+[2026-12-30 21:20:53.145][I][BDSLoader] preloaded libbdsshims.so @ 0x62793cdb (/data/local/tmp/native_bds/stubs/libbdsshims.so)
+[2026-12-30 21:20:53.145][E][BDSLoader] target library not found: /data/local/tmp/native_bds/lib/libminecraftpe.so
+[2026-12-31 18:46:19.374][I][BDSLoader] bds_android_loader 1.0.0 (armeabi-v7a headless loader, ARM (32-bit))
+[2026-12-31 18:46:19.375][I][BDSLoader] mode: PROBE (load + validate only)
+[2026-12-31 18:46:19.391][I][BDSLoader] bds_android_loader 1.0.0 (armeabi-v7a headless loader, ARM (32-bit))
+[2026-12-31 18:46:19.392][I][BDSLoader] mode: PROBE (load + validate only)
+[2026-12-31 18:46:19.393][I][BDSLoader] offsets file loaded: /data/local/tmp/native_bds/bds_offsets.json (entry=server_instance_initialize_server mode=sret_x8)
+[2026-12-31 18:46:19.394][I][BDSLoader] ---- Headless AppPlatform (loader-side emulation) ----
+[2026-12-31 18:46:19.394][I][BDSLoader]   data root          : /data/local/tmp/native_bds/data
+[2026-12-31 18:46:19.394][I][BDSLoader]   app data (com.mojang): /data/local/tmp/native_bds/data/games/com.mojang
+[2026-12-31 18:46:19.394][I][BDSLoader]   world name         : Bedrock level
+[2026-12-31 18:46:19.394][I][BDSLoader]   world dir          : /data/local/tmp/native_bds/worlds/Bedrock level
+[2026-12-31 18:46:19.394][I][BDSLoader]   resource_packs     : /data/local/tmp/native_bds/packs/resource_packs
+[2026-12-31 18:46:19.394][I][BDSLoader]   behavior_packs     : /data/local/tmp/native_bds/packs/behavior_packs
+[2026-12-31 18:46:19.394][I][BDSLoader]   assets root        : /data/local/tmp/native_bds/assets
+[2026-12-31 18:46:19.394][I][BDSLoader]   server.properties  : /data/local/tmp/native_bds/data/server.properties
+[2026-12-31 18:46:19.394][I][BDSLoader]   temp / cache / log : /data/local/tmp/native_bds/data/tmp | /data/local/tmp/native_bds/data/cache | /data/local/tmp/native_bds/data/logs
+[2026-12-31 18:46:19.394][I][BDSLoader]   threads            : max=8 tick=1 net=2 worker=5 console=1 cpu_list=(all) nice=0
+[2026-12-31 18:46:19.394][I][BDSLoader]   server.properties  : name='Headless Bedrock Server' gamemode=survival difficulty=easy max-players=10 online-mode=true port=19132/19133 allow-list=false allow-cheats=false level-seed=''
+[2026-12-31 18:46:19.395][I][BDSLoader] runtime snapshot: /data/local/tmp/native_bds/data/logs/app_platform_headless.json
+[2026-12-31 18:46:19.395][W][BDSLoader] pairip_check: warn policy: dlopen() allowed with PairIP risks (crash/SIGILL possible)
+[2026-12-31 18:46:19.395][W][BDSLoader]   policy=warn path=/data/local/tmp/native_bds/lib/libpairipcore.so size=0 sha_match=0 exports_ok=0 init_array=0
+[2026-12-31 18:46:19.395][W][BDSLoader]   jni_env=0 synthetic=0 app_context=0
+[2026-12-31 18:46:19.395][W][BDSLoader]   risks: libpairipcore.so missing (libminecraftpe.so DT_NEEDED it); no JNIEnv/JavaVM in this process (JNI_OnLoad/PairIP VM checks cannot run); process is not running inside the Bedrock app sandbox (installed APK signature/package context absent); PairIP anti-tamper may abort with SIGILL/SIGSEGV/SIGABRT when constructors or JNI_OnLoad run
+[2026-12-31 18:46:19.395][I][BDSLoader] ---- preloading headless stubs from /data/local/tmp/native_bds/stubs ----
+[2026-12-31 18:46:19.396][I][BDSLoader] preloaded libGLESv2.so   @ 0xc13db80d (/data/local/tmp/native_bds/stubs/libGLESv2.so)
+[2026-12-31 18:46:19.397][I][BDSLoader] preloaded libEGL.so      @ 0xc7b2529 (/data/local/tmp/native_bds/stubs/libEGL.so)
+[2026-12-31 18:46:19.398][I][BDSLoader] preloaded libfmod.so     @ 0xf455bb8f (/data/local/tmp/native_bds/stubs/libfmod.so)
+[2026-12-31 18:46:19.399][I][BDSLoader] preloaded libbdsshims.so @ 0x2cfc73c5 (/data/local/tmp/native_bds/stubs/libbdsshims.so)
+[2026-12-31 18:46:19.399][E][BDSLoader] target library not found: /data/local/tmp/native_bds/lib/libminecraftpe.so
+[2026-12-31 18:46:36.792][I][BDSLoader] bds_android_loader 1.0.0 (armeabi-v7a headless loader, ARM (32-bit))
+[2026-12-31 18:46:36.793][I][BDSLoader] mode: PROBE (load + validate only)
+[2026-12-31 18:46:36.809][I][BDSLoader] bds_android_loader 1.0.0 (armeabi-v7a headless loader, ARM (32-bit))
+[2026-12-31 18:46:36.810][I][BDSLoader] mode: PROBE (load + validate only)
+[2026-12-31 18:46:36.810][I][BDSLoader] offsets file loaded: /data/local/tmp/native_bds/bds_offsets.json (entry=server_instance_initialize_server mode=sret_x8)
+[2026-12-31 18:46:36.811][I][BDSLoader] ---- Headless AppPlatform (loader-side emulation) ----
+[2026-12-31 18:46:36.811][I][BDSLoader]   data root          : /data/local/tmp/native_bds/data
+[2026-12-31 18:46:36.811][I][BDSLoader]   app data (com.mojang): /data/local/tmp/native_bds/data/games/com.mojang
+[2026-12-31 18:46:36.811][I][BDSLoader]   world name         : Bedrock level
+[2026-12-31 18:46:36.811][I][BDSLoader]   world dir          : /data/local/tmp/native_bds/worlds/Bedrock level
+[2026-12-31 18:46:36.811][I][BDSLoader]   resource_packs     : /data/local/tmp/native_bds/packs/resource_packs
+[2026-12-31 18:46:36.811][I][BDSLoader]   behavior_packs     : /data/local/tmp/native_bds/packs/behavior_packs
+[2026-12-31 18:46:36.811][I][BDSLoader]   assets root        : /data/local/tmp/native_bds/assets
+[2026-12-31 18:46:36.811][I][BDSLoader]   server.properties  : /data/local/tmp/native_bds/data/server.properties
+[2026-12-31 18:46:36.811][I][BDSLoader]   temp / cache / log : /data/local/tmp/native_bds/data/tmp | /data/local/tmp/native_bds/data/cache | /data/local/tmp/native_bds/data/logs
+[2026-12-31 18:46:36.811][I][BDSLoader]   threads            : max=8 tick=1 net=2 worker=5 console=1 cpu_list=(all) nice=0
+[2026-12-31 18:46:36.811][I][BDSLoader]   server.properties  : name='Headless Bedrock Server' gamemode=survival difficulty=easy max-players=10 online-mode=true port=19132/19133 allow-list=false allow-cheats=false level-seed=''
+[2026-12-31 18:46:36.812][I][BDSLoader] runtime snapshot: /data/local/tmp/native_bds/data/logs/app_platform_headless.json
+[2026-12-31 18:46:36.812][W][BDSLoader] pairip_check: warn policy: dlopen() allowed with PairIP risks (crash/SIGILL possible)
+[2026-12-31 18:46:36.812][W][BDSLoader]   policy=warn path=/data/local/tmp/native_bds/lib/libpairipcore.so size=0 sha_match=0 exports_ok=0 init_array=0
+[2026-12-31 18:46:36.812][W][BDSLoader]   jni_env=0 synthetic=0 app_context=0
+[2026-12-31 18:46:36.812][W][BDSLoader]   risks: libpairipcore.so missing (libminecraftpe.so DT_NEEDED it); no JNIEnv/JavaVM in this process (JNI_OnLoad/PairIP VM checks cannot run); process is not running inside the Bedrock app sandbox (installed APK signature/package context absent); PairIP anti-tamper may abort with SIGILL/SIGSEGV/SIGABRT when constructors or JNI_OnLoad run
+[2026-12-31 18:46:36.812][I][BDSLoader] ---- preloading headless stubs from /data/local/tmp/native_bds/stubs ----
+[2026-12-31 18:46:36.813][I][BDSLoader] preloaded libGLESv2.so   @ 0xec9726c1 (/data/local/tmp/native_bds/stubs/libGLESv2.so)
+[2026-12-31 18:46:36.813][I][BDSLoader] preloaded libEGL.so      @ 0xf8aa94a9 (/data/local/tmp/native_bds/stubs/libEGL.so)
+[2026-12-31 18:46:36.814][I][BDSLoader] preloaded libfmod.so     @ 0x9479c991 (/data/local/tmp/native_bds/stubs/libfmod.so)
+[2026-12-31 18:46:36.815][I][BDSLoader] preloaded libbdsshims.so @ 0xf359631d (/data/local/tmp/native_bds/stubs/libbdsshims.so)
+[2026-12-31 18:46:36.815][E][BDSLoader] target library not found: /data/local/tmp/native_bds/lib/libminecraftpe.so
+[2026-12-31 18:46:39.358][I][BDSLoader] bds_android_loader 1.0.0 (armeabi-v7a headless loader, ARM (32-bit))
+[2026-12-31 18:46:39.359][I][BDSLoader] mode: PROBE (load + validate only)
+[2026-12-31 18:46:39.374][I][BDSLoader] bds_android_loader 1.0.0 (armeabi-v7a headless loader, ARM (32-bit))
+[2026-12-31 18:46:39.375][I][BDSLoader] mode: PROBE (load + validate only)
+[2026-12-31 18:46:39.376][I][BDSLoader] offsets file loaded: /data/local/tmp/native_bds/bds_offsets.json (entry=server_instance_initialize_server mode=sret_x8)
+[2026-12-31 18:46:39.377][I][BDSLoader] ---- Headless AppPlatform (loader-side emulation) ----
+[2026-12-31 18:46:39.377][I][BDSLoader]   data root          : /data/local/tmp/native_bds/data
+[2026-12-31 18:46:39.377][I][BDSLoader]   app data (com.mojang): /data/local/tmp/native_bds/data/games/com.mojang
+[2026-12-31 18:46:39.377][I][BDSLoader]   world name         : Bedrock level
+[2026-12-31 18:46:39.377][I][BDSLoader]   world dir          : /data/local/tmp/native_bds/worlds/Bedrock level
+[2026-12-31 18:46:39.377][I][BDSLoader]   resource_packs     : /data/local/tmp/native_bds/packs/resource_packs
+[2026-12-31 18:46:39.377][I][BDSLoader]   behavior_packs     : /data/local/tmp/native_bds/packs/behavior_packs
+[2026-12-31 18:46:39.377][I][BDSLoader]   assets root        : /data/local/tmp/native_bds/assets
+[2026-12-31 18:46:39.377][I][BDSLoader]   server.properties  : /data/local/tmp/native_bds/data/server.properties
+[2026-12-31 18:46:39.377][I][BDSLoader]   temp / cache / log : /data/local/tmp/native_bds/data/tmp | /data/local/tmp/native_bds/data/cache | /data/local/tmp/native_bds/data/logs
+[2026-12-31 18:46:39.377][I][BDSLoader]   threads            : max=8 tick=1 net=2 worker=5 console=1 cpu_list=(all) nice=0
+[2026-12-31 18:46:39.377][I][BDSLoader]   server.properties  : name='Headless Bedrock Server' gamemode=survival difficulty=easy max-players=10 online-mode=true port=19132/19133 allow-list=false allow-cheats=false level-seed=''
+[2026-12-31 18:46:39.378][I][BDSLoader] runtime snapshot: /data/local/tmp/native_bds/data/logs/app_platform_headless.json
+[2026-12-31 18:46:39.378][W][BDSLoader] pairip_check: warn policy: dlopen() allowed with PairIP risks (crash/SIGILL possible)
+[2026-12-31 18:46:39.378][W][BDSLoader]   policy=warn path=/data/local/tmp/native_bds/lib/libpairipcore.so size=0 sha_match=0 exports_ok=0 init_array=0
+[2026-12-31 18:46:39.378][W][BDSLoader]   jni_env=0 synthetic=0 app_context=0
+[2026-12-31 18:46:39.378][W][BDSLoader]   risks: libpairipcore.so missing (libminecraftpe.so DT_NEEDED it); no JNIEnv/JavaVM in this process (JNI_OnLoad/PairIP VM checks cannot run); process is not running inside the Bedrock app sandbox (installed APK signature/package context absent); PairIP anti-tamper may abort with SIGILL/SIGSEGV/SIGABRT when constructors or JNI_OnLoad run
+[2026-12-31 18:46:39.378][I][BDSLoader] ---- preloading headless stubs from /data/local/tmp/native_bds/stubs ----
+[2026-12-31 18:46:39.380][I][BDSLoader] preloaded libGLESv2.so   @ 0x33f56c1d (/data/local/tmp/native_bds/stubs/libGLESv2.so)
+[2026-12-31 18:46:39.381][I][BDSLoader] preloaded libEGL.so      @ 0x7a4c4e7b (/data/local/tmp/native_bds/stubs/libEGL.so)
+[2026-12-31 18:46:39.381][I][BDSLoader] preloaded libfmod.so     @ 0xb4635009 (/data/local/tmp/native_bds/stubs/libfmod.so)
+[2026-12-31 18:46:39.382][I][BDSLoader] preloaded libbdsshims.so @ 0x9c401813 (/data/local/tmp/native_bds/stubs/libbdsshims.so)
+[2026-12-31 18:46:39.382][E][BDSLoader] target library not found: /data/local/tmp/native_bds/lib/libminecraftpe.so
+[[31mBOX64[0m] Error initializing native libidn2.so.0 (last dlerror is libidn2.so: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libssh.so.4 (last dlerror is libssh.so.4: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libpsl.so.5 (last dlerror is libpsl.so.5: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libssl.so.3 (last dlerror is libssl.so.3: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libcrypto.so.3 (last dlerror is libcrypto.so.3: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libgssapi_krb5.so.2 (last dlerror is libgssapi_krb5.so.2: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libzstd.so.1 (last dlerror is libzstd.so: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libbrotlidec.so.1 (last dlerror is libbrotlidec.so.1: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libz.so.1 (last dlerror is libz.so: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libgnutls.so.30 (last dlerror is libgnutls.so: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libp11-kit.so.0 (last dlerror is libp11-kit.so.0: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libunistring.so.2 (last dlerror is libunistring.so.5: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libtasn1.so.6 (last dlerror is libtasn1.so.6: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libnettle.so.8 (last dlerror is libnettle.so: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libhogweed.so.6 (last dlerror is libhogweed.so.6: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libgmp.so.10 (last dlerror is libgmp.so: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libkrb5.so.3 (last dlerror is libkrb5.so: cannot open shared object file: No such file or directory)
+NO LOG FILE! - setting up server logging...
+[2026-12-31 13:06:11:887 INFO] Starting Server
+[2026-12-31 13:06:11:890 INFO] Version: 1.21.130.4
+[2026-12-31 13:06:11:890 INFO] Session ID: 8d759138-7075-4e67-9785-cd440c3bddd9
+[2026-12-31 13:06:11:891 INFO] Build ID: 39448927
+[2026-12-31 13:06:11:891 INFO] Branch: r/21_u13
+[2026-12-31 13:06:11:891 INFO] Commit ID: e672f33702ce73fed7df91a6530bc79c4f8ba656
+[2026-12-31 13:06:11:891 INFO] Configuration: Publish
+[2026-12-31 13:06:11:965 INFO] Level Name: Bedrock level
+[2026-12-31 13:06:12:010 INFO] No CDN config file found at: cdn_config.json for dedicated server
+[2026-12-31 13:06:12:012 INFO] Game mode: 0 Survival
+[2026-12-31 13:06:12:017 INFO] Difficulty: 1 EASY
+[2026-12-31 13:06:12:182 INFO] Content logging to console is enabled.
+[2026-12-31 13:06:20:709 INFO] Opening level 'worlds/Bedrock level/db'
+[2026-12-31 13:06:28:593 INFO] Pack Stack - None
+[2026-12-31 13:07:51:245 INFO] IPv4 supported, port: 19140: Used for gameplay
+[2026-12-31 13:07:51:245 INFO] IPv6 supported, port: 19141: Used for gameplay
+[2026-12-31 13:07:53:754 INFO] Server started.
+[2026-12-31 13:07:54:720 INFO] ================ TELEMETRY MESSAGE ===================
+[2026-12-31 13:07:54:720 INFO] Server Telemetry is currently not enabled. 
+[2026-12-31 13:07:54:720 INFO] Enabling this telemetry helps us improve the game.
+[2026-12-31 13:07:54:720 INFO] 
+[2026-12-31 13:07:54:720 INFO] To enable this feature, add the line 'emit-server-telemetry=true'
+[2026-12-31 13:07:54:720 INFO] to the server.properties file in the handheld/src-server directory
+[2026-12-31 13:07:54:720 INFO] ======================================================
+[2026-12-31 13:13:13:925 INFO] Server stop requested.
+[2026-12-31 13:13:13:966 INFO] Stopping server...
+Quit correctly
+[[31mBOX64[0m] Error initializing native libidn2.so.0 (last dlerror is libidn2.so: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libssh.so.4 (last dlerror is libssh.so.4: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libpsl.so.5 (last dlerror is libpsl.so.5: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libssl.so.3 (last dlerror is libssl.so.3: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libcrypto.so.3 (last dlerror is libcrypto.so.3: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libgssapi_krb5.so.2 (last dlerror is libgssapi_krb5.so.2: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libzstd.so.1 (last dlerror is libzstd.so: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libbrotlidec.so.1 (last dlerror is libbrotlidec.so.1: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libz.so.1 (last dlerror is libz.so: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libgnutls.so.30 (last dlerror is libgnutls.so: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libp11-kit.so.0 (last dlerror is libp11-kit.so.0: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libunistring.so.2 (last dlerror is libunistring.so.5: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libtasn1.so.6 (last dlerror is libtasn1.so.6: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libnettle.so.8 (last dlerror is libnettle.so: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libhogweed.so.6 (last dlerror is libhogweed.so.6: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libgmp.so.10 (last dlerror is libgmp.so: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libkrb5.so.3 (last dlerror is libkrb5.so: cannot open shared object file: No such file or directory)
+NO LOG FILE! - setting up server logging...
+[2026-12-31 13:13:31:746 INFO] Starting Server
+[2026-12-31 13:13:31:748 INFO] Version: 1.21.130.4
+[2026-12-31 13:13:31:749 INFO] Session ID: 6ee0c24f-a62d-4b3c-aca2-e6a5da10e281
+[2026-12-31 13:13:31:749 INFO] Build ID: 39448927
+[2026-12-31 13:13:31:749 INFO] Branch: r/21_u13
+[2026-12-31 13:13:31:749 INFO] Commit ID: e672f33702ce73fed7df91a6530bc79c4f8ba656
+[2026-12-31 13:13:31:749 INFO] Configuration: Publish
+[2026-12-31 13:13:31:824 INFO] Level Name: Bedrock level
+[2026-12-31 13:13:31:866 INFO] No CDN config file found at: cdn_config.json for dedicated server
+[2026-12-31 13:13:31:868 INFO] Game mode: 0 Survival
+[2026-12-31 13:13:31:874 INFO] Difficulty: 1 EASY
+[2026-12-31 13:13:32:036 INFO] Content logging to console is enabled.
+[2026-12-31 13:13:38:990 INFO] Opening level 'worlds/Bedrock level/db'
+[2026-12-31 13:13:46:203 INFO] Pack Stack - None
+[2026-12-31 13:14:47:411 INFO] IPv4 supported, port: 19140: Used for gameplay
+[2026-12-31 13:14:47:411 INFO] IPv6 supported, port: 19141: Used for gameplay
+[2026-12-31 13:14:48:562 INFO] Server started.
+[2026-12-31 13:14:48:599 INFO] ================ TELEMETRY MESSAGE ===================
+[2026-12-31 13:14:48:599 INFO] Server Telemetry is currently not enabled. 
+[2026-12-31 13:14:48:599 INFO] Enabling this telemetry helps us improve the game.
+[2026-12-31 13:14:48:599 INFO] 
+[2026-12-31 13:14:48:599 INFO] To enable this feature, add the line 'emit-server-telemetry=true'
+[2026-12-31 13:14:48:599 INFO] to the server.properties file in the handheld/src-server directory
+[2026-12-31 13:14:48:599 INFO] ======================================================
+[2026-12-31 13:15:23:678 INFO] There are 0/10 players online:
+
+[2026-12-31 13:15:24:961 ERROR] Syntax error: Unexpected "": at "/save>><<"
+[2026-12-31 13:16:57:192 INFO] There are 0/10 players online:
+
+[2026-12-31 13:18:38:512 ERROR] Unknown command: ver. Please check that the command exists and that you have permission to use it.
+[2026-12-31 13:18:43:343 INFO] §2--- Showing help page 1 of 3 (/help <page>) ---
+/? <page: int>
+/? [command: CommandName]
+/deop <player: target>
+/gamerule
+/gamerule <rule: BoolGameRule> [value: Boolean]
+/gamerule <rule: IntGameRule> [value: int]
+/help <page: int>
+§2Tip: Use the <tab> key while typing a command to auto-complete the command or its arguments
+[2026-12-31 13:29:07:006 INFO] Server stop requested.
+[2026-12-31 13:29:07:072 INFO] Stopping server...
+Quit correctly
+NO LOG FILE! - setting up server logging...
+[2026-12-31 13:30:24:847 INFO] Starting Server
+[2026-12-31 13:30:24:848 INFO] Version: 1.26.70.3
+[2026-12-31 13:30:24:848 INFO] Session ID: 382b8031-b799-46c3-98ea-fb38873e352e
+[2026-12-31 13:30:24:848 INFO] Build ID: 53798479
+[2026-12-31 13:30:24:848 INFO] Branch: r/26_u7
+[2026-12-31 13:30:24:848 INFO] Commit ID: 35c6d72d7d56c0a74fe8c0b884e18194c54d87f7
+[2026-12-31 13:30:24:848 INFO] Configuration: Publish
+[2026-12-31 13:30:24:933 INFO] Contents of server.properties: {"allow-cheats":"false","allow-list":"false","chat-restriction":"None","client-side-chunk-generation-enabled":"true","compression-threshold":"1","content-log-file-enabled":"false","default-player-permission-level":"member","difficulty":"easy","disable-player-interaction":"false","enable-lan-visibility":"true","force-gamemode":"false","gamemode":"survival","level-name":"Bedrock level","max-players":"10","max-threads":"6","online-mode":"false","player-idle-timeout":"0","server-name":"Bedrock Android Box64","server-port":"19132","texturepack-required":"false","tick-distance":"4","view-distance":"4"}
+[2026-12-31 13:30:24:946 INFO] Level Name: Bedrock level
+[2026-12-31 13:30:24:968 INFO] Profiler config ('bootstrap.json') load result: success=1, errorMessage=(null)
+[2026-12-31 13:30:25:020 INFO] Game mode: 0 Survival
+[2026-12-31 13:30:25:025 INFO] Difficulty: 1 EASY
+[2026-12-31 13:30:25:798 INFO] Content logging to console is enabled.
+[2026-12-31 13:30:26:891 INFO] 
+
+#####################################################
+#                                                   #
+#               LOADING VANILLA WORLD               #
+#                                                   #
+#####################################################
+[2026-12-31 13:30:33:560 INFO] Opening level 'worlds/Bedrock level/db'
+[2026-12-31 13:30:33:928 INFO] Accepting clients on [::]:19132
+[2026-12-31 13:31:01:007 INFO] Pack Stack - None
+[2026-12-31 13:35:37:857 INFO] Signed in to signaling service successfully
+[2026-12-31 13:36:10:501 INFO] Server started.
+[2026-12-31 13:36:10:537 INFO] ================ TELEMETRY MESSAGE ===================
+[2026-12-31 13:36:10:538 INFO] Server Telemetry is currently not enabled. 
+[2026-12-31 13:36:10:538 INFO] Enabling this telemetry helps us improve the game.
+[2026-12-31 13:36:10:538 INFO] 
+[2026-12-31 13:36:10:538 INFO] To enable this feature, add the line 'emit-server-telemetry=true'
+[2026-12-31 13:36:10:538 INFO] to the server.properties file in the handheld/src-server directory
+[2026-12-31 13:36:10:538 INFO] ======================================================
+[2026-12-31 13:37:59:425 INFO] Server stop requested.
+[2026-12-31 13:37:59:467 INFO] Stopping server...
+Quit correctly
+NO LOG FILE! - setting up server logging...
+[2026-12-31 13:40:13:017 INFO] Starting Server
+[2026-12-31 13:40:13:018 INFO] Version: 1.26.70.3
+[2026-12-31 13:40:13:018 INFO] Session ID: af673767-8948-4129-9883-2ef80886ecbc
+[2026-12-31 13:40:13:018 INFO] Build ID: 53798479
+[2026-12-31 13:40:13:018 INFO] Branch: r/26_u7
+[2026-12-31 13:40:13:018 INFO] Commit ID: 35c6d72d7d56c0a74fe8c0b884e18194c54d87f7
+[2026-12-31 13:40:13:018 INFO] Configuration: Publish
+[2026-12-31 13:40:13:107 INFO] Contents of server.properties: {"allow-cheats":"false","allow-list":"false","chat-restriction":"None","client-side-chunk-generation-enabled":"true","compression-threshold":"1","content-log-file-enabled":"false","default-player-permission-level":"member","difficulty":"easy","disable-player-interaction":"false","enable-lan-visibility":"true","force-gamemode":"false","gamemode":"survival","level-name":"Bedrock level","max-players":"10","max-threads":"6","online-mode":"false","player-idle-timeout":"0","server-name":"Bedrock Android Box64","server-port":"19132","texturepack-required":"false","tick-distance":"4","view-distance":"4"}
+[2026-12-31 13:40:13:121 INFO] Level Name: Bedrock level
+[2026-12-31 13:40:13:150 INFO] Profiler config ('bootstrap.json') load result: success=1, errorMessage=(null)
+[2026-12-31 13:40:13:210 INFO] Game mode: 0 Survival
+[2026-12-31 13:40:13:215 INFO] Difficulty: 1 EASY
+[2026-12-31 13:40:13:589 INFO] Content logging to console is enabled.
+[2026-12-31 13:40:14:636 INFO] 
+
+#####################################################
+#                                                   #
+#               LOADING VANILLA WORLD               #
+#                                                   #
+#####################################################
+[2026-12-31 13:40:20:868 INFO] Opening level 'worlds/Bedrock level/db'
+[2026-12-31 13:40:21:256 INFO] Accepting clients on [::]:19132
+[2026-12-31 13:40:37:287 INFO] Pack Stack - None
+[2026-12-31 13:46:34:803 INFO] Running AutoCompaction...
+[2026-12-31 13:46:49:707 INFO] Signed in to signaling service successfully
+[2026-12-31 13:47:20:889 INFO] Server started.
+[2026-12-31 13:47:20:933 INFO] ================ TELEMETRY MESSAGE ===================
+[2026-12-31 13:47:20:933 INFO] Server Telemetry is currently not enabled. 
+[2026-12-31 13:47:20:933 INFO] Enabling this telemetry helps us improve the game.
+[2026-12-31 13:47:20:933 INFO] 
+[2026-12-31 13:47:20:933 INFO] To enable this feature, add the line 'emit-server-telemetry=true'
+[2026-12-31 13:47:20:933 INFO] to the server.properties file in the handheld/src-server directory
+[2026-12-31 13:47:20:933 INFO] ======================================================
+[2026-12-31 13:47:40:903 INFO] There are 0/10 players online:
+
+[2026-12-31 13:47:55:751 INFO] §2--- Showing help page 1 of 4 (/help <page>) ---
+/? <page: int>
+/? [command: CommandName]
+/deop <player: target>
+/gamerule
+/gamerule <rule: BoolGameRule> [value: Boolean]
+/gamerule <rule: IntGameRule> [value: int]
+/gamerule locatorbar [value: Boolean]
+§2Tip: Use the <tab> key while typing a command to auto-complete the command or its arguments
+[2026-12-31 13:48:03:506 INFO] §2--- Showing help page 4 of 4 (/help <page>) ---
+/serveridentity <action: ServerIdentityAction>
+/tell <target: target> <message: message>
+/tellraw <target: target> <raw json message: json>
+/w <target: target> <message: message>
+§2Tip: Use the <tab> key while typing a command to auto-complete the command or its arguments
+[2026-12-31 13:49:31:452 INFO] There are 0/10 players online:
+
+[2026-12-31 13:52:34:956 INFO] Running AutoCompaction...
+[2026-12-31 13:52:57:992 INFO] There are 0/10 players online:
+
+[2026-12-31 13:52:58:794 INFO] §2--- Showing help page 2 of 4 (/help <page>) ---
+/gamerule playerwaypoints <value: playerwaypointsValues>
+/help <page: int>
+/help [command: CommandName]
+/kick <name: target> <reason: message>
+/list
+/me <message: message>
+/msg <target: target> <message: message>
+§2Tip: Use the <tab> key while typing a command to auto-complete the command or its arguments
+[2026-12-31 13:52:59:548 ERROR] Unknown command: version. Please check that the command exists and that you have permission to use it.
+[2026-12-31 13:53:19:154 INFO] Server stop requested.
+[2026-12-31 13:53:19:232 INFO] Stopping server...
+Quit correctly
+NO LOG FILE! - setting up server logging...
+[2026-12-31 13:53:34:061 INFO] Starting Server
+[2026-12-31 13:53:34:062 INFO] Version: 1.26.70.3
+[2026-12-31 13:53:34:062 INFO] Session ID: 2dbbb751-e8e1-40a7-9010-e1d2c6fb54c0
+[2026-12-31 13:53:34:062 INFO] Build ID: 53798479
+[2026-12-31 13:53:34:062 INFO] Branch: r/26_u7
+[2026-12-31 13:53:34:062 INFO] Commit ID: 35c6d72d7d56c0a74fe8c0b884e18194c54d87f7
+[2026-12-31 13:53:34:062 INFO] Configuration: Publish
+[2026-12-31 13:53:34:160 INFO] Contents of server.properties: {"allow-cheats":"false","allow-list":"false","chat-restriction":"None","client-side-chunk-generation-enabled":"true","compression-threshold":"1","content-log-file-enabled":"false","default-player-permission-level":"member","difficulty":"easy","disable-player-interaction":"false","enable-lan-visibility":"true","force-gamemode":"false","gamemode":"survival","level-name":"Bedrock level","max-players":"10","max-threads":"6","online-mode":"true","player-idle-timeout":"0","server-name":"Dinhmc's Server","server-port":"19132","texturepack-required":"false","tick-distance":"4","view-distance":"16"}
+[2026-12-31 13:53:34:174 INFO] Level Name: Bedrock level
+[2026-12-31 13:53:34:197 INFO] Profiler config ('bootstrap.json') load result: success=1, errorMessage=(null)
+[2026-12-31 13:53:34:254 INFO] Game mode: 0 Survival
+[2026-12-31 13:53:34:259 INFO] Difficulty: 1 EASY
+[2026-12-31 13:53:34:629 INFO] Content logging to console is enabled.
+[2026-12-31 13:53:35:717 INFO] 
+
+#####################################################
+#                                                   #
+#               LOADING VANILLA WORLD               #
+#                                                   #
+#####################################################
+[2026-12-31 13:53:41:524 INFO] Opening level 'worlds/Bedrock level/db'
+[2026-12-31 13:53:41:862 INFO] Accepting clients on [::]:19132
+[2026-12-31 13:53:58:104 INFO] Pack Stack - None
+NO LOG FILE! - setting up server logging...
+[2026-12-31 13:57:50:303 INFO] Starting Server
+[2026-12-31 13:57:50:304 INFO] Version: 1.26.70.3
+[2026-12-31 13:57:50:304 INFO] Session ID: 89d8b5d4-367a-4948-b5cc-6402cd41be6a
+[2026-12-31 13:57:50:304 INFO] Build ID: 53798479
+[2026-12-31 13:57:50:304 INFO] Branch: r/26_u7
+[2026-12-31 13:57:50:304 INFO] Commit ID: 35c6d72d7d56c0a74fe8c0b884e18194c54d87f7
+[2026-12-31 13:57:50:304 INFO] Configuration: Publish
+[2026-12-31 13:57:50:387 INFO] Contents of server.properties: {"allow-cheats":"false","allow-list":"false","chat-restriction":"None","client-side-chunk-generation-enabled":"true","compression-threshold":"1","content-log-file-enabled":"false","default-player-permission-level":"member","difficulty":"easy","disable-player-interaction":"false","enable-lan-visibility":"true","force-gamemode":"false","gamemode":"survival","level-name":"Bedrock level","max-players":"10","max-threads":"6","online-mode":"true","player-idle-timeout":"0","server-name":"Dinhmc's Server","server-port":"19132","texturepack-required":"false","tick-distance":"4","view-distance":"16"}
+[2026-12-31 13:57:50:400 INFO] Level Name: Bedrock level
+[2026-12-31 13:57:50:424 INFO] Profiler config ('bootstrap.json') load result: success=1, errorMessage=(null)
+[2026-12-31 13:57:50:477 INFO] Game mode: 0 Survival
+[2026-12-31 13:57:50:482 INFO] Difficulty: 1 EASY
+[2026-12-31 13:57:50:862 INFO] Content logging to console is enabled.
+[2026-12-31 13:57:51:935 INFO] 
+
+#####################################################
+#                                                   #
+#               LOADING VANILLA WORLD               #
+#                                                   #
+#####################################################
+[2026-12-31 13:57:57:836 INFO] Opening level 'worlds/Bedrock level/db'
+[2026-12-31 13:57:58:164 INFO] Accepting clients on [::]:19132
+[2026-12-31 13:58:14:073 INFO] Pack Stack - None
+[2026-12-31 14:02:47:180 INFO] Signed in to signaling service successfully
+[2026-12-31 14:03:16:919 INFO] Waiting for Minecraft services...
+[2026-12-31 14:04:23:143 ERROR] Could not connect to Minecraft services. This is required to accept connections in online mode.
+[2026-12-31 14:04:23:144 INFO] Server stop requested.
+Quit correctly
+NO LOG FILE! - setting up server logging...
+[2026-12-31 14:05:25:111 INFO] Starting Server
+[2026-12-31 14:05:25:112 INFO] Version: 1.26.70.3
+[2026-12-31 14:05:25:112 INFO] Session ID: 407282a1-abd5-4c7a-845d-38b7b536f0eb
+[2026-12-31 14:05:25:112 INFO] Build ID: 53798479
+[2026-12-31 14:05:25:112 INFO] Branch: r/26_u7
+[2026-12-31 14:05:25:113 INFO] Commit ID: 35c6d72d7d56c0a74fe8c0b884e18194c54d87f7
+[2026-12-31 14:05:25:113 INFO] Configuration: Publish
+[2026-12-31 14:05:25:196 INFO] Contents of server.properties: {"allow-cheats":"false","allow-list":"false","chat-restriction":"None","client-side-chunk-generation-enabled":"true","compression-threshold":"1","content-log-file-enabled":"false","default-player-permission-level":"member","difficulty":"easy","disable-player-interaction":"false","enable-lan-visibility":"true","force-gamemode":"false","gamemode":"survival","level-name":"Bedrock level","max-players":"10","max-threads":"6","online-mode":"false","player-idle-timeout":"0","server-name":"Dinhmc's Server","server-port":"19132","texturepack-required":"false","tick-distance":"4","view-distance":"16"}
+[2026-12-31 14:05:25:209 INFO] Level Name: Bedrock level
+[2026-12-31 14:05:25:232 INFO] Profiler config ('bootstrap.json') load result: success=1, errorMessage=(null)
+[2026-12-31 14:05:25:288 INFO] Game mode: 0 Survival
+[2026-12-31 14:05:25:292 INFO] Difficulty: 1 EASY
+[2026-12-31 14:05:25:671 INFO] Content logging to console is enabled.
+[2026-12-31 14:05:26:725 INFO] 
+
+#####################################################
+#                                                   #
+#               LOADING VANILLA WORLD               #
+#                                                   #
+#####################################################
+[2026-12-31 14:05:32:621 INFO] Opening level 'worlds/Bedrock level/db'
+[2026-12-31 14:05:32:994 INFO] Accepting clients on [::]:19132
+[2026-12-31 14:05:48:536 INFO] Pack Stack - None
+[2026-12-31 14:10:22:927 INFO] Signed in to signaling service successfully
+[2026-12-31 14:10:51:688 INFO] Server started.
+[2026-12-31 14:10:51:722 INFO] ================ TELEMETRY MESSAGE ===================
+[2026-12-31 14:10:51:722 INFO] Server Telemetry is currently not enabled. 
+[2026-12-31 14:10:51:722 INFO] Enabling this telemetry helps us improve the game.
+[2026-12-31 14:10:51:722 INFO] 
+[2026-12-31 14:10:51:722 INFO] To enable this feature, add the line 'emit-server-telemetry=true'
+[2026-12-31 14:10:51:722 INFO] to the server.properties file in the handheld/src-server directory
+[2026-12-31 14:10:51:722 INFO] ======================================================
+[2026-12-31 14:11:39:043 INFO] Player connected: ItsDinhmcReal, xuid: 
+[2026-12-31 14:11:40:153 INFO] Player PartyIdUpdate:  pfid: , partyid: , isLeader: false
+[2026-12-31 14:12:01:457 INFO] There are 1/10 players online:
+ItsDinhmcReal
+[2026-12-31 14:12:06:015 INFO] Player Spawned: ItsDinhmcReal xuid: , pfid: 
+[2026-12-31 14:14:44:131 ERROR] Unknown command: ốp. Please check that the command exists and that you have permission to use it.
+[2026-12-31 14:14:50:691 ERROR] Missing id, won't persist permissions on disk.
+[2026-12-31 14:14:50:705 INFO] Opped: ItsDinhmcReal
+[2026-12-31 14:19:34:195 INFO] Player disconnected: ItsDinhmcReal, xuid: , pfid: 
+[2026-12-31 14:24:52:563 INFO] Running AutoCompaction...
+[2026-12-31 14:30:53:157 INFO] Running AutoCompaction...
+[2026-12-31 14:34:23:356 INFO] There are 0/10 players online:
+
+[2026-12-31 14:35:40:261 INFO] There are 0/10 players online:
+
+[2026-12-31 14:36:53:160 INFO] Running AutoCompaction...
+[2026-12-31 14:39:19:775 INFO] There are 0/10 players online:
+
+[2026-12-31 14:39:26:854 INFO] Server stop requested.
+[2026-12-31 14:39:26:968 INFO] Stopping server...
+Quit correctly
+time=2026-12-31T14:44:33.463Z level=INFO msg="memory watchdog on" part=memwatch every=30s dir=memwatch
+time=2026-12-31T14:44:33.467Z level=INFO msg="Created an empty operator list" part=operators file=permissions.json
+time=2026-12-31T14:44:33.469Z level=INFO msg="Created an empty list of allowed players" part=allowlist file=allowlist.json
+time=2026-12-31T14:44:33.471Z level=INFO msg="Created an empty list of banned players" part=bans file=banned-players.json
+time=2026-12-31T14:44:33.472Z level=INFO msg="Created an empty list of banned addresses" part=bans file=banned-ips.json
+time=2026-12-31T14:44:35.455Z level=INFO msg="Registry frozen" "block states"=25047 items=2109 biomes=90 "entity types"=139
+time=2026-12-31T14:44:35.471Z level=INFO msg="Converting the BDS world to Helix's format; the BDS world is kept as it is" part=storage from="worlds/Bedrock level" to="worlds/Bedrock level.converting"
+time=2026-12-31T14:44:35.491Z level=INFO msg="Converting world" part=storage phase=files chunks=0 MB=0 "block entities"=0 entities=0 time=0s
+time=2026-12-31T14:44:35.493Z level=INFO msg="Converting world" part=storage phase=chunks chunks=0 MB=0 "block entities"=0 entities=0 time=0s
+time=2026-12-31T14:44:36.861Z level=INFO msg="Converting world" part=storage phase=orphans chunks=486 MB=14 "block entities"=1292 entities=33 time=1s
+time=2026-12-31T14:44:36.954Z level=INFO msg="Converting world" part=storage phase=done chunks=486 MB=14 "block entities"=1292 entities=33 time=1s
+time=2026-12-31T14:44:36.993Z level=INFO msg="World converted" part=storage time=2s
+time=2026-12-31T14:44:36.993Z level=INFO msg="The BDS world is kept" part=storage dir="worlds/Bedrock level-bds"
+time=2026-12-31T14:44:41.432Z level=INFO msg="World opened" dir="worlds/Bedrock level" name="Bedrock level" new=false type=vanilla seed=4916548460936364551 spawn="[53 35]"
+time=2026-12-31T14:44:42.702Z level=INFO msg="Plugin enabled" plugin=chat version=""
+time=2026-12-31T14:44:42.703Z level=WARN msg="server identity key generated for this run only; players must trust the server again after a restart" path=keys/server_identity_key.pem
+time=2026-12-31T14:44:42.709Z level=INFO msg="NetherNet listening" addr=[::]:19132
+time=2026-12-31T14:44:42.709Z level=INFO msg="Server started"
+time=2026-12-31T14:45:00.480Z level=INFO msg=Command part=console command=list key=commands.players.list params="[0 10]"
+time=2026-12-31T14:45:00.480Z level=INFO msg=Command part=console command=list key=commands.players.list.names params=[]
+time=2026-12-31T14:45:01.226Z level=INFO msg=Command part=console command=help key=§2%commands.help.header params="[1 46]"
+time=2026-12-31T14:45:01.226Z level=INFO msg=Command part=console command=help key="/? <page: int>\n/? [command: CommandName]\n/aimassist <players: target> clear\n/aimassist <players: target> set [x angle: float] [y angle: float] [max distance: float] [target mode: AimAssistTargetMode] [preset id: string]\n/allowlist <action: AllowListAction> [name: string]\n/alwaysday [lock: Boolean]\n/ban <player: target> [duration: string] <reason: message>" params=[]
+time=2026-12-31T14:45:01.226Z level=INFO msg=Command part=console command=help key=§2%commands.help.footer params=[]
+time=2026-12-31T14:45:23.924Z level=INFO msg="Server stop requested"
+time=2026-12-31T14:45:23.925Z level=INFO msg="Plugin disabled" plugin=chat
+time=2026-12-31T14:45:29.784Z level=INFO msg="memory watchdog on" part=memwatch every=30s dir=memwatch
+time=2026-12-31T14:45:31.830Z level=INFO msg="Registry frozen" "block states"=25047 items=2109 biomes=90 "entity types"=139
+time=2026-12-31T14:45:36.419Z level=INFO msg="World opened" dir="worlds/Bedrock level" name="Bedrock level" new=false type=vanilla seed=4916548460936364551 spawn="[53 35]"
+time=2026-12-31T14:45:37.395Z level=WARN msg="The server is still starting; try the command again" part=console command=list
+time=2026-12-31T14:45:37.743Z level=INFO msg="Plugin enabled" plugin=chat version=""
+time=2026-12-31T14:45:37.747Z level=WARN msg="server identity key generated for this run only; players must trust the server again after a restart" path=keys/server_identity_key.pem
+time=2026-12-31T14:45:37.752Z level=INFO msg="NetherNet listening" addr=[::]:19132
+time=2026-12-31T14:45:37.752Z level=INFO msg="Server started"
+time=2026-12-31T14:45:45.322Z level=INFO msg=Command part=console command=list key=commands.players.list params="[0 10]"
+time=2026-12-31T14:45:45.322Z level=INFO msg=Command part=console command=list key=commands.players.list.names params=[]
+time=2026-12-31T14:46:03.152Z level=INFO msg="Player connected" part=players name=ItsDinhmcReal xuid=2535459810351338 addr="17604106132019615997 (1) (udp6 host [2402:800:61e6:4721:9487:d7ff:fe68:ddd5]:50757 (resolved: [2402:800:61e6:4721:9487:d7ff:fe68:ddd5]:50757))"
+time=2026-12-31T14:46:05.533Z level=WARN msg="region tick over budget" part=world dimension=overworld region=1 took=279.634576ms chunks=20 viewers=1 entities=2 phases="drain=14.8ms players=2ms viewers=2.3ms entities=259.2ms"
+time=2026-12-31T14:46:12.596Z level=WARN msg="region tick over budget" part=world dimension=overworld region=1 took=61.789385ms chunks=66 viewers=1 entities=2 phases="drain=27ms blocks=33.5ms"
+time=2026-12-31T14:46:14.469Z level=INFO msg="Player spawned" part=players name=ItsDinhmcReal
+time=2026-12-31T14:46:26.275Z level=WARN msg="region tick over budget" part=world dimension=overworld region=1 took=89.993769ms chunks=89 viewers=1 entities=1 phases="drain=85.2ms blocks=3.1ms circuits=1.2ms"
+time=2026-12-31T14:48:15.112Z level=WARN msg="region tick over budget" part=world dimension=nether dimension=nether region=1 took=62.029077ms chunks=18 viewers=1 entities=1 phases="drain=15.4ms players=30.4ms light=14.3ms"
+time=2026-12-31T14:49:09.403Z level=INFO msg=Command part=console command=list key=commands.players.list params="[1 10]"
+time=2026-12-31T14:49:09.403Z level=INFO msg=Command part=console command=list key=commands.players.list.names params=[ItsDinhmcReal]
+time=2026-12-31T14:50:29.785Z level=INFO msg=memory part=memwatch live_heap_floor_mib=75 heap_objects_floor=614078 goroutines_floor=74 gc_cycles=26
+time=2026-12-31T14:50:45.947Z level=INFO msg=Command part=console command=list key=commands.players.list params="[1 10]"
+time=2026-12-31T14:50:45.947Z level=INFO msg=Command part=console command=list key=commands.players.list.names params=[ItsDinhmcReal]
+time=2026-12-31T14:51:48.701Z level=INFO msg="Player disconnected" part=players name=ItsDinhmcReal xuid=2535459810351338
+time=2026-12-31T14:52:38.449Z level=ERROR msg="error handling packet" part=nethernet error="decode: unknown packet ID: 3" from=192.168.1.83:7551
+time=2026-12-31T14:52:38.549Z level=ERROR msg="error handling packet" part=nethernet error="decode: unknown packet ID: 3" from=192.168.1.83:7551
+time=2026-12-31T14:52:38.944Z level=ERROR msg="error handling packet" part=nethernet error="decode: unknown packet ID: 3" from=192.168.1.83:7551
+time=2026-12-31T14:52:39.246Z level=ERROR msg="error handling packet" part=nethernet error="decode: unknown packet ID: 3" from=192.168.1.83:7551
+time=2026-12-31T14:52:39.963Z level=ERROR msg="error handling packet" part=nethernet error="decode: unknown packet ID: 3" from=192.168.1.83:7551
+time=2026-12-31T14:52:40.270Z level=ERROR msg="error handling packet" part=nethernet error="decode: unknown packet ID: 3" from=192.168.1.83:7551
+time=2026-12-31T14:52:40.886Z level=ERROR msg="error handling packet" part=nethernet error="decode: unknown packet ID: 3" from=192.168.1.83:7551
+time=2026-12-31T14:52:41.397Z level=ERROR msg="error handling packet" part=nethernet error="decode: unknown packet ID: 3" from=192.168.1.83:7551
+time=2026-12-31T14:52:54.811Z level=ERROR msg="error handling packet" part=nethernet error="decode: unknown packet ID: 3" from=192.168.1.83:7551
+time=2026-12-31T14:52:55.118Z level=ERROR msg="error handling packet" part=nethernet error="decode: unknown packet ID: 3" from=192.168.1.83:7551
+time=2026-12-31T14:52:55.119Z level=ERROR msg="error handling packet" part=nethernet error="decode: unknown packet ID: 3" from=192.168.1.83:7551
+time=2026-12-31T14:52:55.528Z level=ERROR msg="error handling packet" part=nethernet error="decode: unknown packet ID: 3" from=192.168.1.83:7551
+time=2026-12-31T14:52:56.347Z level=ERROR msg="error handling packet" part=nethernet error="decode: unknown packet ID: 3" from=192.168.1.83:7551
+time=2026-12-31T14:52:56.438Z level=ERROR msg="error handling packet" part=nethernet error="decode: unknown packet ID: 3" from=192.168.1.83:7551
+time=2026-12-31T14:52:57.166Z level=ERROR msg="error handling packet" part=nethernet error="decode: unknown packet ID: 3" from=192.168.1.83:7551
+time=2026-12-31T14:52:57.473Z level=ERROR msg="error handling packet" part=nethernet error="decode: unknown packet ID: 3" from=192.168.1.83:7551
+time=2026-12-31T14:53:21.652Z level=INFO msg="Player connected" part=players name=ItsDinhmcReal xuid=2535459810351338 addr="17604106132019615997 (2) (udp6 host [2402:800:61e6:4721:9487:d7ff:fe68:ddd5]:38662 (resolved: [2402:800:61e6:4721:9487:d7ff:fe68:ddd5]:38662))"
+time=2026-12-31T14:53:28.594Z level=INFO msg="Player spawned" part=players name=ItsDinhmcReal
+time=2026-12-31T14:54:47.752Z level=WARN msg="region tick over budget" part=world dimension=nether dimension=nether region=2 took=55.443961ms chunks=97 viewers=1 entities=141 phases="blocks=1ms entities=50ms light=2.5ms"
+time=2026-12-31T14:55:29.785Z level=INFO msg=memory part=memwatch live_heap_floor_mib=188 heap_objects_floor=782927 goroutines_floor=75 gc_cycles=29
+time=2026-12-31T14:56:33.985Z level=WARN msg="region tick over budget" part=world dimension=nether dimension=nether region=2 took=87.526ms chunks=97 viewers=1 entities=230 phases="blocks=1.1ms entities=82.7ms movement=1ms"
+time=2026-12-31T14:57:12.035Z level=INFO msg=Command part=console command=list key=commands.players.list params="[1 10]"
+time=2026-12-31T14:57:12.036Z level=INFO msg=Command part=console command=list key=commands.players.list.names params=[ItsDinhmcReal]
+time=2026-12-31T14:59:06.152Z level=INFO msg="Player disconnected" part=players name=ItsDinhmcReal xuid=2535459810351338
+time=2026-12-31T15:00:11.343Z level=INFO msg=Command part=console command=list key=commands.players.list params="[0 10]"
+time=2026-12-31T15:00:11.343Z level=INFO msg=Command part=console command=list key=commands.players.list.names params=[]
+time=2026-12-31T15:00:18.490Z level=INFO msg="Server stop requested"
+time=2026-12-31T15:00:18.491Z level=INFO msg="Plugin disabled" plugin=chat
+time=2026-12-31T15:00:23.740Z level=INFO msg="memory watchdog on" part=memwatch every=30s dir=memwatch
+time=2026-12-31T15:00:25.722Z level=INFO msg="Registry frozen" "block states"=25047 items=2109 biomes=90 "entity types"=139
+time=2026-12-31T15:00:30.285Z level=INFO msg="World opened" dir="worlds/Bedrock level" name="Bedrock level" new=false type=vanilla seed=4916548460936364551 spawn="[53 35]"
+time=2026-12-31T15:00:31.610Z level=INFO msg="Plugin enabled" plugin=chat version=""
+time=2026-12-31T15:00:31.614Z level=INFO msg="server identity key generated and saved" path=keys/server_identity_key.pem
+time=2026-12-31T15:00:31.619Z level=INFO msg="NetherNet listening" addr=[::]:19132
+time=2026-12-31T15:00:31.619Z level=INFO msg="Server started"
+time=2026-12-31T15:00:39.280Z level=INFO msg="Server stop requested"
+time=2026-12-31T15:00:39.282Z level=INFO msg="Plugin disabled" plugin=chat
+time=2026-12-31T15:00:39.507Z level=INFO msg="memory watchdog on" part=memwatch every=30s dir=memwatch
+time=2026-12-31T15:00:41.552Z level=INFO msg="Registry frozen" "block states"=25047 items=2109 biomes=90 "entity types"=139
+time=2026-12-31T15:00:46.091Z level=INFO msg="World opened" dir="worlds/Bedrock level" name="Bedrock level" new=false type=vanilla seed=4916548460936364551 spawn="[53 35]"
+time=2026-12-31T15:00:47.381Z level=INFO msg="Plugin enabled" plugin=chat version=""
+time=2026-12-31T15:00:47.383Z level=INFO msg="server identity key loaded" path=keys/server_identity_key.pem
+time=2026-12-31T15:00:47.387Z level=INFO msg="NetherNet listening" addr=[::]:19132
+time=2026-12-31T15:00:47.388Z level=INFO msg="Server started"
+time=2026-12-31T15:00:59.753Z level=INFO msg=Command part=console command=list key=commands.players.list params="[0 10]"
+time=2026-12-31T15:00:59.753Z level=INFO msg=Command part=console command=list key=commands.players.list.names params=[]
+time=2026-12-31T15:01:07.689Z level=INFO msg=Command part=console command=list key=commands.players.list params="[0 10]"
+time=2026-12-31T15:01:07.689Z level=INFO msg=Command part=console command=list key=commands.players.list.names params=[]
+time=2026-12-31T15:02:15.003Z level=INFO msg=Command part=console command=list key=commands.players.list params="[0 10]"
+time=2026-12-31T15:02:15.003Z level=INFO msg=Command part=console command=list key=commands.players.list.names params=[]
+time=2026-12-31T15:05:46.346Z level=INFO msg=memory part=memwatch live_heap_floor_mib=64 heap_objects_floor=598109 goroutines_floor=74 gc_cycles=18
+time=2026-12-31T15:10:51.759Z level=INFO msg=memory part=memwatch live_heap_floor_mib=72 heap_objects_floor=598103 goroutines_floor=74 gc_cycles=20
+time=2026-12-31T15:16:04.776Z level=INFO msg=memory part=memwatch live_heap_floor_mib=72 heap_objects_floor=598108 goroutines_floor=74 gc_cycles=23
+time=2026-12-31T15:21:14.340Z level=INFO msg=memory part=memwatch live_heap_floor_mib=72 heap_objects_floor=598107 goroutines_floor=74 gc_cycles=25
+time=2026-12-31T15:26:29.385Z level=INFO msg=memory part=memwatch live_heap_floor_mib=72 heap_objects_floor=598119 goroutines_floor=74 gc_cycles=28
+time=2026-12-31T15:31:44.883Z level=INFO msg=memory part=memwatch live_heap_floor_mib=72 heap_objects_floor=598122 goroutines_floor=74 gc_cycles=30
+time=2026-12-31T15:36:46.988Z level=INFO msg=memory part=memwatch live_heap_floor_mib=72 heap_objects_floor=598130 goroutines_floor=74 gc_cycles=33
+time=2026-12-31T15:42:01.171Z level=INFO msg=memory part=memwatch live_heap_floor_mib=72 heap_objects_floor=598132 goroutines_floor=74 gc_cycles=35
+time=2026-12-31T15:47:14.666Z level=INFO msg=memory part=memwatch live_heap_floor_mib=72 heap_objects_floor=598133 goroutines_floor=74 gc_cycles=38
+time=2026-12-31T15:52:28.579Z level=INFO msg=memory part=memwatch live_heap_floor_mib=72 heap_objects_floor=598135 goroutines_floor=74 gc_cycles=40
+time=2026-12-31T15:57:39.154Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598137 goroutines_floor=74 gc_cycles=43
+time=2026-12-31T16:03:01.273Z level=INFO msg=memory part=memwatch live_heap_floor_mib=72 heap_objects_floor=598143 goroutines_floor=74 gc_cycles=45
+time=2026-12-31T16:08:16.951Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598148 goroutines_floor=74 gc_cycles=48
+time=2026-12-31T16:13:28.538Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598155 goroutines_floor=74 gc_cycles=50
+time=2026-12-31T16:18:28.538Z level=INFO msg=memory part=memwatch live_heap_floor_mib=72 heap_objects_floor=598156 goroutines_floor=74 gc_cycles=53
+time=2026-12-31T16:23:39.696Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598162 goroutines_floor=74 gc_cycles=55
+time=2026-12-31T16:28:39.696Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598156 goroutines_floor=74 gc_cycles=58
+time=2026-12-31T16:33:40.547Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598159 goroutines_floor=74 gc_cycles=60
+time=2026-12-31T16:38:45.599Z level=INFO msg=memory part=memwatch live_heap_floor_mib=72 heap_objects_floor=598156 goroutines_floor=74 gc_cycles=63
+time=2026-12-31T16:43:48.909Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598164 goroutines_floor=74 gc_cycles=65
+time=2026-12-31T16:48:50.319Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598166 goroutines_floor=74 gc_cycles=68
+time=2026-12-31T16:54:08.458Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598169 goroutines_floor=74 gc_cycles=70
+time=2026-12-31T16:59:26.475Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598178 goroutines_floor=74 gc_cycles=73
+time=2026-12-31T17:04:35.896Z level=INFO msg=memory part=memwatch live_heap_floor_mib=72 heap_objects_floor=598176 goroutines_floor=74 gc_cycles=75
+time=2026-12-31T17:09:54.816Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598177 goroutines_floor=74 gc_cycles=78
+time=2026-12-31T17:15:13.783Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598180 goroutines_floor=74 gc_cycles=80
+time=2026-12-31T17:20:27.490Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598180 goroutines_floor=74 gc_cycles=83
+time=2026-12-31T17:25:37.487Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598182 goroutines_floor=74 gc_cycles=85
+time=2026-12-31T17:30:55.117Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598189 goroutines_floor=74 gc_cycles=88
+time=2026-12-31T17:36:16.382Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598190 goroutines_floor=74 gc_cycles=90
+time=2026-12-31T17:41:40.791Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598193 goroutines_floor=74 gc_cycles=93
+time=2026-12-31T17:46:50.034Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598197 goroutines_floor=74 gc_cycles=95
+time=2026-12-31T17:52:03.483Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598194 goroutines_floor=74 gc_cycles=98
+time=2026-12-31T17:57:20.647Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598200 goroutines_floor=74 gc_cycles=100
+time=2026-12-31T18:02:32.193Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598196 goroutines_floor=74 gc_cycles=103
+time=2026-12-31T18:07:53.993Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598201 goroutines_floor=74 gc_cycles=105
+time=2026-12-31T18:13:02.450Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598202 goroutines_floor=74 gc_cycles=108
+time=2026-12-31T18:18:15.859Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598202 goroutines_floor=74 gc_cycles=110
+time=2026-12-31T18:23:26.893Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598202 goroutines_floor=74 gc_cycles=113
+time=2026-12-31T18:28:38.878Z level=INFO msg=memory part=memwatch live_heap_floor_mib=72 heap_objects_floor=598199 goroutines_floor=74 gc_cycles=115
+time=2026-12-31T18:33:53.576Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598202 goroutines_floor=74 gc_cycles=118
+time=2026-12-31T18:39:04.478Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598208 goroutines_floor=74 gc_cycles=120
+time=2026-12-31T18:44:08.562Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598203 goroutines_floor=74 gc_cycles=123
+time=2026-12-31T18:49:13.607Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598204 goroutines_floor=74 gc_cycles=125
+time=2026-12-31T18:54:25.377Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598209 goroutines_floor=74 gc_cycles=128
+time=2026-12-31T18:59:31.297Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598211 goroutines_floor=74 gc_cycles=130
+time=2026-12-31T19:04:36.732Z level=INFO msg=memory part=memwatch live_heap_floor_mib=72 heap_objects_floor=598209 goroutines_floor=74 gc_cycles=133
+time=2026-12-31T19:09:54.760Z level=INFO msg=memory part=memwatch live_heap_floor_mib=72 heap_objects_floor=598216 goroutines_floor=74 gc_cycles=135
+time=2026-12-31T19:15:15.947Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598221 goroutines_floor=74 gc_cycles=138
+time=2026-12-31T19:20:36.236Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598225 goroutines_floor=74 gc_cycles=140
+time=2026-12-31T19:25:50.179Z level=INFO msg=memory part=memwatch live_heap_floor_mib=72 heap_objects_floor=598229 goroutines_floor=74 gc_cycles=143
+time=2026-12-31T19:31:00.560Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598235 goroutines_floor=74 gc_cycles=145
+time=2026-12-31T19:36:09.805Z level=INFO msg=memory part=memwatch live_heap_floor_mib=72 heap_objects_floor=598233 goroutines_floor=74 gc_cycles=148
+time=2026-12-31T19:41:26.647Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598234 goroutines_floor=74 gc_cycles=150
+time=2026-12-31T19:46:29.517Z level=INFO msg=memory part=memwatch live_heap_floor_mib=72 heap_objects_floor=598231 goroutines_floor=74 gc_cycles=153
+time=2026-12-31T19:51:29.517Z level=INFO msg=memory part=memwatch live_heap_floor_mib=72 heap_objects_floor=598235 goroutines_floor=74 gc_cycles=155
+time=2026-12-31T19:56:33.004Z level=INFO msg=memory part=memwatch live_heap_floor_mib=72 heap_objects_floor=598233 goroutines_floor=74 gc_cycles=158
+time=2026-12-31T20:01:50.019Z level=INFO msg=memory part=memwatch live_heap_floor_mib=72 heap_objects_floor=598245 goroutines_floor=74 gc_cycles=160
+time=2026-12-31T20:06:58.784Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598252 goroutines_floor=74 gc_cycles=163
+time=2026-12-31T20:12:00.153Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598251 goroutines_floor=74 gc_cycles=165
+time=2026-12-31T20:17:21.938Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598249 goroutines_floor=74 gc_cycles=168
+time=2026-12-31T20:22:41.093Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598248 goroutines_floor=74 gc_cycles=170
+time=2026-12-31T20:27:59.438Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598249 goroutines_floor=74 gc_cycles=173
+time=2026-12-31T20:33:13.733Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598252 goroutines_floor=74 gc_cycles=175
+time=2026-12-31T20:38:30.124Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598254 goroutines_floor=74 gc_cycles=178
+time=2026-12-31T20:43:38.297Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598255 goroutines_floor=74 gc_cycles=180
+time=2026-12-31T20:48:50.918Z level=INFO msg=memory part=memwatch live_heap_floor_mib=72 heap_objects_floor=598257 goroutines_floor=74 gc_cycles=183
+time=2026-12-31T20:54:01.701Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598259 goroutines_floor=74 gc_cycles=185
+time=2026-12-31T20:59:20.533Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598258 goroutines_floor=74 gc_cycles=188
+time=2026-12-31T21:04:29.350Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598256 goroutines_floor=74 gc_cycles=190
+time=2026-12-31T21:09:42.417Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598255 goroutines_floor=74 gc_cycles=193
+time=2026-12-31T21:14:55.404Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598260 goroutines_floor=74 gc_cycles=195
+time=2026-12-31T21:20:01.120Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598259 goroutines_floor=74 gc_cycles=198
+time=2026-12-31T21:25:04.878Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598259 goroutines_floor=74 gc_cycles=200
+time=2026-12-31T21:30:15.460Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598256 goroutines_floor=74 gc_cycles=203
+time=2026-12-31T21:35:35.577Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598258 goroutines_floor=74 gc_cycles=205
+time=2026-12-31T21:40:38.225Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598262 goroutines_floor=74 gc_cycles=208
+time=2026-12-31T21:45:48.715Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598259 goroutines_floor=74 gc_cycles=210
+time=2026-12-31T21:51:03.660Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598265 goroutines_floor=74 gc_cycles=213
+time=2026-12-31T21:56:07.925Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598264 goroutines_floor=74 gc_cycles=215
+time=2026-12-31T22:01:16.837Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598263 goroutines_floor=74 gc_cycles=218
+time=2026-12-31T22:06:35.588Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598266 goroutines_floor=74 gc_cycles=220
+time=2026-12-31T22:11:54.058Z level=INFO msg=memory part=memwatch live_heap_floor_mib=72 heap_objects_floor=598264 goroutines_floor=74 gc_cycles=223
+time=2026-12-31T22:17:09.010Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598269 goroutines_floor=74 gc_cycles=225
+time=2026-12-31T22:22:13.302Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598268 goroutines_floor=74 gc_cycles=228
+time=2026-12-31T22:27:26.609Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598268 goroutines_floor=74 gc_cycles=230
+time=2026-12-31T22:32:37.271Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598273 goroutines_floor=74 gc_cycles=233
+time=2026-12-31T22:37:55.258Z level=INFO msg=memory part=memwatch live_heap_floor_mib=72 heap_objects_floor=598273 goroutines_floor=74 gc_cycles=235
+time=2026-12-31T22:42:57.555Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598271 goroutines_floor=74 gc_cycles=238
+time=2026-12-31T22:47:57.551Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598274 goroutines_floor=74 gc_cycles=240
+time=2026-12-31T22:52:57.550Z level=INFO msg=memory part=memwatch live_heap_floor_mib=72 heap_objects_floor=598268 goroutines_floor=74 gc_cycles=243
+time=2026-12-31T22:57:58.279Z level=INFO msg=memory part=memwatch live_heap_floor_mib=72 heap_objects_floor=598271 goroutines_floor=74 gc_cycles=245
+time=2026-12-31T23:03:16.406Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598274 goroutines_floor=74 gc_cycles=248
+time=2026-12-31T23:08:19.439Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598279 goroutines_floor=74 gc_cycles=250
+time=2026-12-31T23:13:42.462Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598279 goroutines_floor=74 gc_cycles=253
+time=2026-12-31T23:18:55.999Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598280 goroutines_floor=74 gc_cycles=255
+time=2026-12-31T23:24:11.392Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598280 goroutines_floor=74 gc_cycles=258
+time=2026-12-31T23:29:15.497Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598278 goroutines_floor=74 gc_cycles=260
+time=2026-12-31T23:34:26.363Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598284 goroutines_floor=74 gc_cycles=263
+time=2026-12-31T23:38:12.327Z level=INFO msg="Player connected" part=players name=ItsDinhmcReal xuid=2535459810351338 addr="10433740855168953795 (1) (udp6 host [2402:800:61e6:4721:9487:d7ff:fe68:ddd5]:57822 (resolved: [2402:800:61e6:4721:9487:d7ff:fe68:ddd5]:57822))"
+time=2026-12-31T23:38:19.703Z level=INFO msg="Player spawned" part=players name=ItsDinhmcReal
+time=2026-12-31T23:39:36.327Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598293 goroutines_floor=74 gc_cycles=267
+time=2026-12-31T23:40:10.540Z level=WARN msg="region tick over budget" part=world dimension=overworld region=1 took=59.639538ms chunks=28 viewers=1 entities=1 phases="drain=2.5ms players=49ms blocks=5.7ms chunks=1ms"
+time=2026-12-31T23:40:35.107Z level=INFO msg=Command part=console command=list key=commands.players.list params="[1 10]"
+time=2026-12-31T23:40:35.107Z level=INFO msg=Command part=console command=list key=commands.players.list.names params=[ItsDinhmcReal]
+time=2026-12-31T23:43:00.719Z level=INFO msg=Command part=console command="op @a" key=commands.op.success params=[ItsDinhmcReal]
+time=2026-12-31T23:44:36.326Z level=INFO msg=memory part=memwatch live_heap_floor_mib=147 heap_objects_floor=844990 goroutines_floor=99 gc_cycles=273
+time=2026-12-31T23:44:54.975Z level=INFO msg=Command part=console command="weather clear" key=commands.weather.clear params=[]
+time=2026-12-31T23:45:17.562Z level=WARN msg="region tick over budget" part=world dimension=overworld region=1 took=64.779192ms chunks=97 viewers=1 entities=2 phases="blocks=64.3ms"
+time=2026-12-31T23:45:45.776Z level=INFO msg=Command part=console command=list key=commands.players.list params="[1 10]"
+time=2026-12-31T23:45:45.776Z level=INFO msg=Command part=console command=list key=commands.players.list.names params=[ItsDinhmcReal]
+time=2026-12-31T23:47:10.689Z level=INFO msg=Command part=console command=list key=commands.players.list params="[1 10]"
+time=2026-12-31T23:47:10.689Z level=INFO msg=Command part=console command=list key=commands.players.list.names params=[ItsDinhmcReal]
+time=2026-12-31T23:47:27.532Z level=INFO msg=Command part=console command="gamerule domobspawning true" key=commands.gamerule.success params="[domobspawning true]"
+time=2026-12-31T23:49:36.326Z level=INFO msg=memory part=memwatch live_heap_floor_mib=198 heap_objects_floor=899553 goroutines_floor=99 gc_cycles=276
+time=2026-12-31T23:50:59.522Z level=INFO msg="Player disconnected" part=players name=ItsDinhmcReal xuid=2535459810351338
+time=2026-12-31T23:54:36.327Z level=INFO msg=memory part=memwatch live_heap_floor_mib=120 heap_objects_floor=727767 goroutines_floor=75 gc_cycles=279
+time=2026-12-31T23:54:49.001Z level=INFO msg=Command part=console command=list key=commands.players.list params="[0 10]"
+time=2026-12-31T23:54:49.001Z level=INFO msg=Command part=console command=list key=commands.players.list.names params=[]
+time=2026-12-31T23:57:47.279Z level=INFO msg=Command part=console command=list key=commands.players.list params="[0 10]"
+time=2026-12-31T23:57:47.279Z level=INFO msg=Command part=console command=list key=commands.players.list.names params=[]
+time=2026-12-31T23:58:03.368Z level=INFO msg=Command part=console command=list key=commands.players.list params="[0 10]"
+time=2026-12-31T23:58:03.368Z level=INFO msg=Command part=console command=list key=commands.players.list.names params=[]
+time=2026-12-31T23:58:04.080Z level=INFO msg="Server stop requested"
+time=2026-12-31T23:58:04.082Z level=INFO msg="Plugin disabled" plugin=chat
+time=2026-12-31T23:58:05.906Z level=INFO msg="memory watchdog on" part=memwatch every=30s dir=memwatch
+time=2026-12-31T23:58:07.939Z level=INFO msg="Registry frozen" "block states"=25047 items=2109 biomes=90 "entity types"=139
+time=2026-12-31T23:58:12.513Z level=INFO msg="World opened" dir="worlds/Bedrock level" name="Bedrock level" new=false type=vanilla seed=4916548460936364551 spawn="[53 35]"
+time=2026-12-31T23:58:13.848Z level=INFO msg="Plugin enabled" plugin=chat version=""
+time=2026-12-31T23:58:13.855Z level=INFO msg="server identity key loaded" path=keys/server_identity_key.pem
+time=2026-12-31T23:58:13.860Z level=INFO msg="NetherNet listening" addr=[::]:19132
+time=2026-12-31T23:58:13.860Z level=INFO msg="Server started"
+time=2026-12-31T23:58:25.619Z level=INFO msg=Command part=console command=list key=commands.players.list params="[0 10]"
+time=2026-12-31T23:58:25.620Z level=INFO msg=Command part=console command=list key=commands.players.list.names params=[]
+time=2026-12-31T23:59:53.965Z level=INFO msg=bds_export_start part=console dst=/data/local/tmp/native_bds/exports/.stage-31677-1798761593963
+time=2027-01-01T00:00:05.976Z level=INFO msg=bds_export_ok part=console dst=/data/local/tmp/native_bds/exports/.stage-31677-1798761593963 time=12.011s
+time=2027-01-01T00:03:05.907Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598428 goroutines_floor=74 gc_cycles=26
+time=2027-01-01T00:06:16.207Z level=INFO msg=Command part=console command=list key=commands.players.list params="[0 10]"
+time=2027-01-01T00:06:16.207Z level=INFO msg=Command part=console command=list key=commands.players.list.names params=[]
+time=2027-01-01T00:06:16.935Z level=INFO msg="Server stop requested"
+time=2027-01-01T00:06:16.937Z level=INFO msg="Plugin disabled" plugin=chat
+time=2027-01-01T00:06:17.215Z level=INFO msg="memory watchdog on" part=memwatch every=30s dir=memwatch
+time=2027-01-01T00:06:19.216Z level=INFO msg="Registry frozen" "block states"=25047 items=2109 biomes=90 "entity types"=139
+time=2027-01-01T00:06:23.710Z level=INFO msg="World opened" dir="worlds/Bedrock level" name="Bedrock level" new=false type=vanilla seed=4916548460936364551 spawn="[53 35]"
+time=2027-01-01T00:06:24.993Z level=INFO msg="Plugin enabled" plugin=chat version=""
+time=2027-01-01T00:06:24.995Z level=INFO msg="server identity key loaded" path=keys/server_identity_key.pem
+time=2027-01-01T00:06:25.000Z level=INFO msg="NetherNet listening" addr=[::]:19132
+time=2027-01-01T00:06:25.000Z level=INFO msg="Server started"
+time=2027-01-01T00:06:56.892Z level=INFO msg=bds_export_start part=console dst=/data/local/tmp/native_bds/exports/.stage-31677-1798762016891
+time=2027-01-01T00:07:07.833Z level=INFO msg=bds_export_ok part=console dst=/data/local/tmp/native_bds/exports/.stage-31677-1798762016891 time=10.94s
+time=2027-01-01T00:11:17.215Z level=INFO msg=memory part=memwatch live_heap_floor_mib=60 heap_objects_floor=598381 goroutines_floor=74 gc_cycles=27

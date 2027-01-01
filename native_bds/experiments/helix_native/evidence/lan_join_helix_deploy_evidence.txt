@@ -1,0 +1,239 @@
+Helix 1.26.70 ARM64 on Android - LAN discovery + dark oak sapling + LAN join fix + kept-BDS pack lists
+Deployment and live evidence, 2027-01-01 (UTC log times; local +07)
+Device: RMX3235 (Android 11, SDK 30, aarch64 kernel, armeabi-v7a userspace), adb 192.168.1.234:37245, root via Magisk
+Client: Bedrock 1.26.71 (protocol 2259) at 192.168.1.83, player ItsDinhmcReal / xuid 2535459810351338
+Production base: /data/local/tmp/native_bds ; bds_rootd 1.4.1 pid 20154 ; helix mode ; world SinhTon
+
+== 1. Root cause of the LAN Worlds-tab problem (before patch 0005) ==
+The 1.26.70+ client sends LAN discovery requests with discovery packet ID 3
+(ReliablePacket), which the old nethernet fork used by Helix did not know:
+
+  time=2027-01-01T02:53:20Z level=ERROR msg="error handling packet" part=nethernet error="decode: unknown packet ID: 3" from=192.168.1.83:7551
+
+Patch 0005 adds Helix's own LAN discovery package server/network/lan (Request/Response,
+Message, ReliablePacket + AcknowledgementPacket, retransmission, local-only hardening)
+and transport.go/inside.go use it. Patch 0006 raises dark oak leaf sapling chance from
+0.05 (vanilla) to 0.10 (darkOakSaplingChance in plugin/localmods/tables.go).
+
+== 2. First deploy: patches 0005 + 0006 (binary sha256 acdff257...) ==
+10:12 +07: deploy_lan_v1.sh backed up the patch 0001..0004 binary and installed
+helix-arm64-localmod (58,458,272 bytes, sha256 acdff257164bf9eb9d317d412fa9731892520b07e28739cdb2c810ba29070a80).
+
+START helix after a stop: loader_pid=24416
+  log 2027-01-01T03:13:08.014Z msg="server identity key loaded" path=keys/server_identity_key.pem
+  log 2027-01-01T03:13:08.019Z msg="NetherNet listening" addr=[::]:19132
+  log 2027-01-01T03:13:08.020Z msg="Server started"
+  log 2027-01-01T03:13:27.004Z command=list params="[0 10]" names=[]
+
+Live LAN probe from the PC (UDP 7551) on this build succeeded: ResponsePacket with
+ServerData (Dinhmc's Server, Protocol 2259, Version 1.26.70, LevelName SinhTon,
+0/10, GameType 0, AcceptsOnlineAuth=false, AcceptsSelfSignedAuth=true, ConnectionType=4),
+MessagePacket "Ping" ignored, ReliablePacket (nonce 0x5566778899aabbcc, sequence 1)
+acknowledged.
+
+Then the real client found the server on the Worlds tab and offered a join, but Helix
+rejected the offer because a LAN/offline client sends no NetherNet identity assertion:
+
+  time=2027-01-01T03:13:37.843Z level=WARN msg="rejecting anonymous identity because AllowAnonymous is false" part=nethernet connectionID=4009225831213819866 networkID=17591833105800850546
+  time=2027-01-01T03:13:37.843Z level=ERROR msg="error handling offer" part=nethernet src=listener networkID=17591833105800850546 connectionID=4009225831213819866 error="nethernet: nethernet: anonymous identity not allowed [signaling with code 37]"
+  time=2027-01-01T03:13:44.001Z level=WARN msg="rejecting anonymous identity because AllowAnonymous is false" part=nethernet connectionID=14316120957776488420 networkID=17591833105800850546
+  time=2027-01-01T03:13:44.002Z level=ERROR msg="error handling offer" part=nethernet src=listener ... error="nethernet: nethernet: anonymous identity not allowed [signaling with code 37]"
+
+== 3. Patch 0007: accept anonymous NetherNet offers in offline mode ==
+Patch: 0007-allow-anonymous-offline-lan-offers.patch (905 bytes, sha256 43c3f67b750c153bac5f29974034226e0195f2b044ba78355ef1be5ab6ea1909)
+Only cmd/helix/main.go changes, next to SaveIdentityKey=true:
+
+  conf.NetherNet.AllowAnonymous = !conf.OnlineMode
+
+Offline mode (online-mode=false, the app default) accepts the LAN offers sent from the
+Worlds tab; online mode still requires an identity, so VerifyToken/identity checks stay
+in force when online-mode=true.
+
+Build: sha256 8476a849ba21fc206609356c1cb21a572015fe266490efbd2249d61b826eaa80, 58,458,272 bytes.
+Deploy 10:18 +07 (deploy_lan_v2.sh): current helix before install
+acdff257164bf9eb9d317d412fa9731892520b07e28739cdb2c810ba29070a80, installed
+8476a849ba21fc206609356c1cb21a572015fe266490efbd2249d61b826eaa80.
+RESTART helix -> loader_pid 27854, Server started 03:18:34.635Z.
+
+Real client join over LAN (Worlds tab) after the fix:
+  time=2027-01-01T03:18:55.290Z level=INFO msg="resource packs offered" part=network ... name=ItsDinhmcReal xuid=2535459810351338 packs=2 required=true
+  time=2027-01-01T03:18:58.617Z level=INFO msg="resource packs requested" ... packs="[4b1e2871-0692-4665-84b5-f1f6f46210d5_1.1.0 6504f45a-74e9-43dd-addd-e441c6e9e8c9_2.0.7]"
+  time=2027-01-01T03:18:59.542Z level=INFO msg="resource packs downloaded" ... packs=2
+  time=2027-01-01T03:19:00.299Z level=INFO msg="resource packs loaded" ... packs=2
+  time=2027-01-01T03:19:00.308Z level=INFO msg="Player connected" part=players name=ItsDinhmcReal xuid=2535459810351338 ...
+  time=2027-01-01T03:19:06.815Z level=INFO msg="Player spawned" part=players name=ItsDinhmcReal
+No "anonymous identity" errors after the fix.
+
+Note: the packs=2 delivery at 03:18 used a manually copied world_resource_packs.json
+in the Helix world folder (copied from SinhTon-bds). Earlier at 03:14:14 the same world
+logged "resource packs loaded ... packs=0": Helix's conversion of the BDS world keeps the
+original BDS world as SinhTon-bds (with world_resource_packs.json and
+world_behavior_packs.json), while the new Helix world folder had no pack lists. Patch 0008
+fixes this permanently.
+
+== 4. Patch 0008: read pack lists from the kept BDS world (<world>-bds) ==
+Patch: 0008-read-pack-lists-from-kept-bds-world.patch (5542 bytes, sha256 0189cd6de82f667a39389e0653c97ec56f57035ea1c03b3c688115f771a83d8e)
+Changes server/pack/pack.go (readList helper, bdsSuffix "-bds") and
+server/pack/resource.go (OpenResourcePacks uses readList); when the Helix world has no
+world_resource_packs.json / world_behavior_packs.json, it is read from <world>-bds; a list
+in the Helix world itself takes precedence. Tests added in test/server/pack/pack_test.go
+(TestOpenKeptBDSList) and test/server/pack/resource_test.go
+(TestOpenResourcePacksKeptBDSList); 8/8 tests in test/server/pack PASS.
+
+Build: sha256 decdd6f722577e0a7e20f16e8b08f1d724370cdd6f4db82d5c7f4019bbaa0e2e, 58,458,272 bytes.
+Deploy 10:37 +07 (deploy_lan_v3.sh) output:
+  == source ==
+  decdd6f722577e0a7e20f16e8b08f1d724370cdd6f4db82d5c7f4019bbaa0e2e  /data/local/tmp/nb_lan/helix
+  == current helix ==
+  8476a849ba21fc206609356c1cb21a572015fe266490efbd2249d61b826eaa80  /data/local/tmp/native_bds/helix/helix
+  == backup current helix (patch 0001..0007 lan join) ==
+  8476a849ba21fc206609356c1cb21a572015fe266490efbd2249d61b826eaa80  /data/local/tmp/native_bds/backups/helix_patch0001_0007_lanjoin.bak
+  == install new helix (patch 0001..0008) ==
+  == installed ==
+  -rwxr-xr-x 1 root root 58458272 2027-01-01 10:37 helix
+  decdd6f722577e0a7e20f16e8b08f1d724370cdd6f4db82d5c7f4019bbaa0e2e  /data/local/tmp/native_bds/helix/helix
+
+Removed the manually copied world_resource_packs.json / world_resource_pack_history.json
+from worlds/SinhTon (the originals stay in worlds/SinhTon-bds), then RESTART helix:
+  {"ok":true,"restart":true,...,"start":{"ok":true,"started":true,"loader_pid":9614,"mode":"helix","log":"/data/local/tmp/native_bds/data/logs/loader.log"}}
+
+Log after restart: both pack lists came from SinhTon-bds via patch 0008:
+  time=2027-01-01T03:41:39.116Z level=INFO msg="Resource pack" place=0 name="...ZenXveda ...Java Regeneration ...Pro RP" id=6504f45a-74e9-43dd-addd-e441c6e9e8c9 version=2.0.7 path="resource_packs/ZenXveda Java Regeneration Pro RP" size=32185
+  time=2027-01-01T03:41:39.116Z level=INFO msg="Resource pack" place=1 name="Vein Miner + Tree Capitator" id=4b1e2871-0692-4665-84b5-f1f6f46210d5 version=1.1.0 path="resource_packs/Vein Miner + Tree Capitator" size=155681
+  time=2027-01-01T03:41:39.315Z level=INFO msg="Behaviour pack" place=0 name="Vein Miner + Tree Capitator" id=58f06f71-ea71-423d-a6cc-1b40fdf015f9 version=1.1.0 path="behavior_packs/Vein Miner + Tree Capitator"
+  time=2027-01-01T03:41:39.315Z level=INFO msg="Behaviour pack" place=1 name="...ZenXveda ...Java Regeneration ...Pro BP" id=3f0dbd1d-4698-4d86-98d0-1c7820e47ff9 version=2.0.7 path="behavior_packs/ZenXveda Java Regeneration Pro BP"
+  time=2027-01-01T03:41:44.062Z level=INFO msg="World opened" dir=worlds/SinhTon name=SinhTon new=false type=vanilla seed=-7221017933139774913 spawn="[-25 -68]"
+  time=2027-01-01T03:41:45.330Z level=INFO msg="Server started"
+(Log lines are reproduced with the pack-name control characters shown as "...".)
+
+== 5. Live LAN probe against the running patch 0001..0008 server ==
+Probe: temporary Go program built from the helix module using server/network/lan
+Marshal/Unmarshal (source removed from the tree afterwards), run from the PC at
+192.168.1.234:7551 around 03:42Z:
+
+  ResponsePacket from senderID=3289337465509221057 (0x2da612ff4a0f92c1) packetBytes=192 appdata=60 bytes hex=070f44696e686d63277320536572766572a62307312e32362e37300753696e68546f6e00140000000001106561303961623663663634623932656608
+  ServerData: ServerName="Dinhmc's Server" Protocol=2259 Version="1.26.70" LevelName="SinhTon" PlayerCount=0 MaxPlayerCount=10 GameType=0 EditorWorld=false Hardcore=false AcceptsOnlineAuth=false AcceptsSelfSignedAuth=true Nonce="ea09ab6cf64b92ef" ConnectionType=4
+  MessagePacket Ping: no reply within 700ms (expected)
+  AcknowledgementPacket from senderID=3289337465509221057: RecipientID=1234605616436508552 Nonce=0x5566778899aabbcc Sequence=1 match=true
+
+The ResponsePacket advertises a LAN world with the server name, SinhTon level name,
+protocol 2259 / version 1.26.70, 10 slots, survival and self-signed LAN auth, and the
+reliable packet (new in 1.26.70+) is acknowledged.
+
+== 6. Device state and logs at 03:43Z (final) ==
+(Pack names contain Minecraft formatting codes (section sign); through the adb console they show as cp437 mojibake, shown as ... in section 4.)
+== date (UTC) ==
+Fri Jan  1 03:43:00 UTC 2027
+== STATUS ==
+{"ok":true,"service":"bds_rootd","version":"1.4.1","daemon_pid":20154,"daemon_uptime_ms":11647194,"loader_running":true,"loader_pid":9614,"loader_mode":"helix","last_exit_code":-1,"loader_uptime_ms":83647,"loader_started_epoch_s":1798774897,"rss_kb":118152,"cpu_ticks":1037,"utime_ticks":981,"stime_ticks":56,"threads":14,"temp_c":27.0,"load1":2.64,"base":"/data/local/tmp/native_bds","data_dir":"/data/local/tmp/native_bds/data","worlds_dir":"/data/local/tmp/native_bds/worlds","packs_dir":"/data/local/tmp/native_bds/packs","assets_dir":"/data/local/tmp/native_bds/assets","lib_dir":"/data/local/tmp/native_bds/lib","ctl_socket":"/data/local/tmp/native_bds/run/bds_ctl.sock","socket_path":"/data/data/com.bedrock.localbds/files/rootd.sock","token_file":"/data/data/com.bedrock.localbds/files/rootd.token","pairip_policy":"warn"}
+
+== helix binary ==
+-rwxr-xr-x 1 root root 58458272 2027-01-01 10:37 /data/local/tmp/native_bds/helix/helix
+decdd6f722577e0a7e20f16e8b08f1d724370cdd6f4db82d5c7f4019bbaa0e2e  /data/local/tmp/native_bds/helix/helix
+== backups ==
+total 289357
+-rwxr-xr-x  1 root root 58392736 2027-01-01 09:33 helix_patch0001_0002_0003_localmod.bak
+-rwxr-xr-x  1 root root 58327200 2027-01-01 08:49 helix_patch0001_0002_export.bak
+-rwxr-xr-x  1 root root 58458272 2027-01-01 10:12 helix_patch0001_0004_rp.bak
+-rwxr-xr-x  1 root root 58458272 2027-01-01 10:18 helix_patch0001_0006_lan_sapling.bak
+-rwxr-xr-x  1 root root 58458272 2027-01-01 10:37 helix_patch0001_0007_lanjoin.bak
+8990c52d8ecd8017d489787a2e6ceb16eeb724877b9c13edaace170fae71214b  /data/local/tmp/native_bds/backups/helix_patch0001_0004_rp.bak
+acdff257164bf9eb9d317d412fa9731892520b07e28739cdb2c810ba29070a80  /data/local/tmp/native_bds/backups/helix_patch0001_0006_lan_sapling.bak
+8476a849ba21fc206609356c1cb21a572015fe266490efbd2249d61b826eaa80  /data/local/tmp/native_bds/backups/helix_patch0001_0007_lanjoin.bak
+== worlds pack lists ==
+-- /data/local/tmp/native_bds/helix/worlds/SinhTon
+(none)
+-- /data/local/tmp/native_bds/helix/worlds/SinhTon-bds
+-rw-r--r-- 1 root root   425 2027-01-01 09:52 world_behavior_pack_history.json
+-rw-r--r-- 1 root root   182 2027-01-01 09:52 world_behavior_packs.json
+-rw-r--r-- 1 root root   312 2027-01-01 09:52 world_resource_pack_history.json
+-rw-r--r-- 1 root root   207 2027-01-01 09:52 world_resource_packs.json
+== symlinks ==
+lrwxrwxrwx 1 root root 50 2027-01-01 07:26 /data/local/tmp/native_bds/helix/behavior_packs -> /data/local/tmp/native_bds/packs/behavior_packs
+lrwxrwxrwx 1 root root 50 2027-01-01 09:33 /data/local/tmp/native_bds/helix/resource_packs -> /data/local/tmp/native_bds/packs/resource_packs
+lrwxrwxrwx 1 root root 50 2026-12-31 21:44 /data/local/tmp/native_bds/worlds -> /data/local/tmp/native_bds/helix/worlds
+== server.properties keys ==
+server-name=Dinhmc's Server
+allow-cheats=true
+max-players=10
+online-mode=false
+server-port=19132
+level-name=SinhTon
+texturepack-required=true
+== packs ==
+/data/local/tmp/native_bds/packs/behavior_packs:
+Vein Miner + Tree Capitator
+ZenXveda Java Regeneration Pro BP
+
+/data/local/tmp/native_bds/packs/resource_packs:
+Vein Miner + Tree Capitator
+ZenXveda Java Regeneration Pro RP
+== log lines 909..966 ==
+time=2027-01-01T03:18:25.913Z level=INFO msg="Server stop requested"
+time=2027-01-01T03:18:25.990Z level=INFO msg="Plugin disabled" plugin=ZenRegeneration
+time=2027-01-01T03:18:26.013Z level=INFO msg="Plugin disabled" plugin=VeinMiner
+time=2027-01-01T03:18:26.035Z level=INFO msg="Plugin disabled" plugin=chat
+time=2027-01-01T03:18:26.041Z level=INFO msg="Player disconnected" part=players name=ItsDinhmcReal xuid=2535459810351338
+time=2027-01-01T03:18:26.443Z level=INFO msg="memory watchdog on" part=memwatch every=30s dir=memwatch
+time=2027-01-01T03:18:28.398Z level=INFO msg="Registry frozen" "block states"=25047 items=2109 biomes=90 "entity types"=139
+time=2027-01-01T03:18:28.416Z level=INFO msg="Resource pack" place=0 name="┬ºl┬ºbZenXveda ┬ºaJava Regeneration ┬º6Pro RP" id=6504f45a-74e9-43dd-addd-e441c6e9e8c9 version=2.0.7 path="resource_packs/ZenXveda Java Regeneration Pro RP" size=32185
+time=2027-01-01T03:18:28.416Z level=INFO msg="Resource pack" place=1 name="Vein Miner + Tree Capitator" id=4b1e2871-0692-4665-84b5-f1f6f46210d5 version=1.1.0 path="resource_packs/Vein Miner + Tree Capitator" size=155681
+time=2027-01-01T03:18:33.352Z level=INFO msg="World opened" dir=worlds/SinhTon name=SinhTon new=false type=vanilla seed=-7221017933139774913 spawn="[-25 -68]"
+time=2027-01-01T03:18:34.627Z level=INFO msg="Plugin enabled" plugin=chat version=""
+time=2027-01-01T03:18:34.628Z level=INFO msg="chain mining active" plugin=VeinMiner features="vein miner, tree capitator, leaf cleanup"
+time=2027-01-01T03:18:34.628Z level=INFO msg="Plugin enabled" plugin=VeinMiner version=1.1.0
+time=2027-01-01T03:18:34.628Z level=INFO msg="regeneration active" plugin=ZenRegeneration cooldown_ticks=12 natural_regeneration=false
+time=2027-01-01T03:18:34.628Z level=INFO msg="Plugin enabled" plugin=ZenRegeneration version=2.0.7
+time=2027-01-01T03:18:34.630Z level=INFO msg="server identity key loaded" path=keys/server_identity_key.pem
+time=2027-01-01T03:18:34.635Z level=INFO msg="NetherNet listening" addr=[::]:19132
+time=2027-01-01T03:18:34.635Z level=INFO msg="Server started"
+time=2027-01-01T03:18:55.290Z level=INFO msg="resource packs offered" part=network addr="17591833105800850546 (2180789356918796097) (udp6 host [2402:800:61e6:4721:9487:d7ff:fe68:ddd5]:52293 (resolved: [2402:800:61e6:4721:9487:d7ff:fe68:ddd5]:52293))" name=ItsDinhmcReal xuid=2535459810351338 packs=2 required=true
+time=2027-01-01T03:18:58.617Z level=INFO msg="resource packs requested" part=network addr="17591833105800850546 (2180789356918796097) (udp6 host [2402:800:61e6:4721:9487:d7ff:fe68:ddd5]:52293 (resolved: [2402:800:61e6:4721:9487:d7ff:fe68:ddd5]:52293))" name=ItsDinhmcReal xuid=2535459810351338 packs="[4b1e2871-0692-4665-84b5-f1f6f46210d5_1.1.0 6504f45a-74e9-43dd-addd-e441c6e9e8c9_2.0.7]"
+time=2027-01-01T03:18:59.542Z level=INFO msg="resource packs downloaded" part=network addr="17591833105800850546 (2180789356918796097) (udp6 host [2402:800:61e6:4721:9487:d7ff:fe68:ddd5]:52293 (resolved: [2402:800:61e6:4721:9487:d7ff:fe68:ddd5]:52293))" name=ItsDinhmcReal xuid=2535459810351338 packs=2
+time=2027-01-01T03:19:00.299Z level=INFO msg="resource packs loaded" part=network addr="17591833105800850546 (2180789356918796097) (udp6 host [2402:800:61e6:4721:9487:d7ff:fe68:ddd5]:52293 (resolved: [2402:800:61e6:4721:9487:d7ff:fe68:ddd5]:52293))" name=ItsDinhmcReal xuid=2535459810351338 packs=2
+time=2027-01-01T03:19:00.308Z level=INFO msg="Player connected" part=players name=ItsDinhmcReal xuid=2535459810351338 addr="17591833105800850546 (2180789356918796097) (udp6 host [2402:800:61e6:4721:9487:d7ff:fe68:ddd5]:52293 (resolved: [2402:800:61e6:4721:9487:d7ff:fe68:ddd5]:52293))"
+time=2027-01-01T03:19:02.185Z level=WARN msg="region tick over budget" part=world dimension=overworld region=1 took=166.5385ms chunks=44 viewers=1 entities=23 phases="drain=28.5ms blocks=7.7ms entities=121.6ms circuits=1.1ms movement=1.7ms save=5.3ms"
+time=2027-01-01T03:19:06.815Z level=INFO msg="Player spawned" part=players name=ItsDinhmcReal
+time=2027-01-01T03:19:53.625Z level=WARN msg="region tick over budget" part=world dimension=overworld region=1 took=56.032885ms chunks=93 viewers=1 entities=68 phases="drain=24.3ms blocks=12ms entities=18.8ms"
+time=2027-01-01T03:22:44.852Z level=WARN msg="region tick over budget" part=world dimension=overworld region=1 took=82.726769ms chunks=97 viewers=1 entities=24 phases="blocks=2.7ms entities=79.2ms"
+time=2027-01-01T03:22:54.826Z level=WARN msg="region tick over budget" part=world dimension=overworld region=1 took=55.825615ms chunks=97 viewers=1 entities=24 phases="blocks=2.6ms entities=52.5ms"
+time=2027-01-01T03:23:26.444Z level=INFO msg=memory part=memwatch live_heap_floor_mib=76 heap_objects_floor=621931 goroutines_floor=96 gc_cycles=22
+time=2027-01-01T03:24:24.909Z level=WARN msg="region tick over budget" part=world dimension=overworld region=1 took=138.666692ms chunks=97 viewers=1 entities=24 phases="blocks=1.6ms entities=136.4ms"
+time=2027-01-01T03:25:49.728Z level=WARN msg="region tick over budget" part=world dimension=overworld region=1 took=118.388615ms chunks=98 viewers=1 entities=73 phases="drain=113.4ms blocks=1.9ms circuits=1.6ms"
+time=2027-01-01T03:26:06.988Z level=WARN msg="region tick over budget" part=world dimension=overworld region=1 took=110.121076ms chunks=99 viewers=1 entities=75 phases="drain=106.1ms blocks=1.2ms circuits=1.3ms"
+time=2027-01-01T03:27:14.835Z level=WARN msg="region tick over budget" part=world dimension=overworld region=1 took=146.059577ms chunks=97 viewers=1 entities=48 phases="blocks=2ms entities=143.3ms"
+time=2027-01-01T03:28:14.707Z level=INFO msg="Player disconnected" part=players name=ItsDinhmcReal xuid=2535459810351338
+time=2027-01-01T03:28:26.444Z level=INFO msg=memory part=memwatch live_heap_floor_mib=154 heap_objects_floor=815879 goroutines_floor=74 gc_cycles=25
+time=2027-01-01T03:33:26.444Z level=INFO msg=memory part=memwatch live_heap_floor_mib=111 heap_objects_floor=707445 goroutines_floor=74 gc_cycles=28
+time=2027-01-01T03:38:26.444Z level=INFO msg=memory part=memwatch live_heap_floor_mib=111 heap_objects_floor=707449 goroutines_floor=74 gc_cycles=30
+time=2027-01-01T03:41:36.779Z level=INFO msg="Server stop requested"
+time=2027-01-01T03:41:36.781Z level=INFO msg="Plugin disabled" plugin=ZenRegeneration
+time=2027-01-01T03:41:36.781Z level=INFO msg="Plugin disabled" plugin=VeinMiner
+time=2027-01-01T03:41:36.782Z level=INFO msg="Plugin disabled" plugin=chat
+time=2027-01-01T03:41:37.108Z level=INFO msg="memory watchdog on" part=memwatch every=30s dir=memwatch
+time=2027-01-01T03:41:39.100Z level=INFO msg="Registry frozen" "block states"=25047 items=2109 biomes=90 "entity types"=139
+time=2027-01-01T03:41:39.116Z level=INFO msg="Resource pack" place=0 name="┬ºl┬ºbZenXveda ┬ºaJava Regeneration ┬º6Pro RP" id=6504f45a-74e9-43dd-addd-e441c6e9e8c9 version=2.0.7 path="resource_packs/ZenXveda Java Regeneration Pro RP" size=32185
+time=2027-01-01T03:41:39.116Z level=INFO msg="Resource pack" place=1 name="Vein Miner + Tree Capitator" id=4b1e2871-0692-4665-84b5-f1f6f46210d5 version=1.1.0 path="resource_packs/Vein Miner + Tree Capitator" size=155681
+time=2027-01-01T03:41:39.315Z level=INFO msg="Behaviour pack" place=0 name="Vein Miner + Tree Capitator" id=58f06f71-ea71-423d-a6cc-1b40fdf015f9 version=1.1.0 path="behavior_packs/Vein Miner + Tree Capitator"
+time=2027-01-01T03:41:39.315Z level=INFO msg="Behaviour pack" place=1 name="┬ºl┬ºbZenXveda ┬ºaJava Regeneration ┬º6Pro BP" id=3f0dbd1d-4698-4d86-98d0-1c7820e47ff9 version=2.0.7 path="behavior_packs/ZenXveda Java Regeneration Pro BP"
+time=2027-01-01T03:41:44.062Z level=INFO msg="World opened" dir=worlds/SinhTon name=SinhTon new=false type=vanilla seed=-7221017933139774913 spawn="[-25 -68]"
+time=2027-01-01T03:41:45.322Z level=INFO msg="Plugin enabled" plugin=chat version=""
+time=2027-01-01T03:41:45.322Z level=INFO msg="chain mining active" plugin=VeinMiner features="vein miner, tree capitator, leaf cleanup"
+time=2027-01-01T03:41:45.323Z level=INFO msg="Plugin enabled" plugin=VeinMiner version=1.1.0
+time=2027-01-01T03:41:45.323Z level=INFO msg="regeneration active" plugin=ZenRegeneration cooldown_ticks=12 natural_regeneration=false
+time=2027-01-01T03:41:45.323Z level=INFO msg="Plugin enabled" plugin=ZenRegeneration version=2.0.7
+time=2027-01-01T03:41:45.325Z level=INFO msg="server identity key loaded" path=keys/server_identity_key.pem
+time=2027-01-01T03:41:45.330Z level=INFO msg="NetherNet listening" addr=[::]:19132
+time=2027-01-01T03:41:45.330Z level=INFO msg="Server started"
+
+== 7. Artifact hashes ==
+Patches:
+  43c3f67b750c153bac5f29974034226e0195f2b044ba78355ef1be5ab6ea1909   905 B  0007-allow-anonymous-offline-lan-offers.patch
+  0189cd6de82f667a39389e0653c97ec56f57035ea1c03b3c688115f771a83d8e  5542 B  0008-read-pack-lists-from-kept-bds-world.patch
+Binaries:
+  8990c52d8ecd8017d489787a2e6ceb16eeb724877b9c13edaace170fae71214b  helix_patch0001_0004_rp.bak (patches 0001..0004)
+  acdff257164bf9eb9d317d412fa9731892520b07e28739cdb2c810ba29070a80  helix_patch0001_0006_lan_sapling.bak (0001..0006)
+  8476a849ba21fc206609356c1cb21a572015fe266490efbd2249d61b826eaa80  helix_patch0001_0007_lanjoin.bak (0001..0007)
+  decdd6f722577e0a7e20f16e8b08f1d724370cdd6f4db82d5c7f4019bbaa0e2e  /data/local/tmp/native_bds/helix/helix (0001..0008, running)
+Build/test evidence: lan_sapling_helix_test_results.txt, lan_sapling_helix_build_info.txt,
+lan_join_helix_test_results.txt, lan_join_helix_build_info.txt.

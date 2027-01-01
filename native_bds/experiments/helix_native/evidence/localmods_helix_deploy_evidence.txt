@@ -1,0 +1,214 @@
+Helix ARM64 with compiled localmods plugins - production deployment evidence
+Device: RMX3235 (Android 11, kernel 4.14.193 aarch64, userspace armeabi-v7a), root via Magisk
+Deployed: 2027-01-01 08:49 +07 (backup of the previous binary kept at
+  /data/local/tmp/native_bds/backups/helix_patch0001_0002_export.bak)
+New binary sha256: 08423f15d041ee438002e64202bc755345455329578d5148f3a61fbe746ec083
+RESTART helix done through rootd 1.4.1 control socket (live_root.sh RESTART helix).
+
+==================== run 1: right after RESTART helix ====================
+== date ==
+Fri Jan  1 08:52:44 +07 2027
+== uname ==
+Linux localhost 4.14.193+-ab538 #1 SMP PREEMPT Thu May 9 20:28:29 CST 2024 armv8l
+== props ==
+RMX3235
+11
+30
+armeabi-v7a,armeabi
+== processes ==
+  6602  20154 helix                       helix -config /data/local/tmp/native_bds/data/server.properties
+ 20154      1 bds_rootd                   bds_rootd --base /data/local/tmp/native_bds --socket /data/data/com.bedrock.localbds/files/rootd.sock --token-file /data/data/com.bedrock.localbds/files/rootd.token --mode helix --pairip-policy warn --uid 10193 --gid 10193 --autostart
+== ports ==
+/proc/net/tcp6:   2: 00000000000000000000000000000000:4ABC 00000000000000000000000000000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0 121231477 1 0000000000000000 100 0 0 10 0
+/proc/net/udp6: 1096: 00000000000000000000000000000000:1D7F 00000000000000000000000000000000:0000 07 00000000:00000000 00:00000000 00000000     0        0 121231478 2 0000000000000000 0
+== helix binary + backups ==
+ls: /data/local/tmp/native_bds/helix/helix.new: No such file or directory
+-rwxr-xr-x 1 root  root  58327200 2027-01-01 08:49 /data/local/tmp/native_bds/backups/helix_patch0001_0002_export.bak
+-rwxr-xr-x 1 root  root    587992 2027-01-01 07:26 /data/local/tmp/native_bds/bds_rootd
+-rwxr-xr-x 1 root  root  58392736 2027-01-01 08:49 /data/local/tmp/native_bds/helix/helix
+-rwxr-xr-x 1 root  root  58327200 2026-12-31 21:56 /data/local/tmp/native_bds/helix/helix.v1
+-rwxr-xr-x 1 root  root  58327200 2027-01-01 06:57 /data/local/tmp/native_bds/helix/helix.v2-identity
+-rwxr-xr-x 1 shell shell    10923 2027-01-01 07:26 /data/local/tmp/native_bds/root_daemon.sh
+08423f15d041ee438002e64202bc755345455329578d5148f3a61fbe746ec083  /data/local/tmp/native_bds/helix/helix
+a1d939ff945a7a6975de08188b3997619621d0bea3449ecf4d8f906ec2c36950  /data/local/tmp/native_bds/helix/helix.v1
+938507aa2530dbf341be40b694412986e728b7eb7f916f2f5ef9a8c72437d9f1  /data/local/tmp/native_bds/helix/helix.v2-identity
+bd6d95c0729437b0575d878286f8744bc155215e9993a922566d3afff016f21c  /data/local/tmp/native_bds/backups/helix_patch0001_0002_export.bak
+08fa5a0b901e0815cbfb635e738a83bc72259a03bbef50b1902bf19a1b96c68b  /data/local/tmp/native_bds/bds_rootd
+6a6806a8cba4c0f45fec8eb262a5ae2dd47a8fa96d7ab26f8c00a87e0f91eeda  /data/local/tmp/native_bds/root_daemon.sh
+== helix dir ==
+total 171164
+drwxr-xr-x  4 root root     3452 2027-01-01 08:49 .
+drwxr-xr-x 15 root root     3452 2027-01-01 07:26 ..
+-rw-r--r--  1 root root        3 2026-12-31 21:44 allowlist.json
+-rw-r--r--  1 root root        3 2026-12-31 21:44 banned-ips.json
+-rw-r--r--  1 root root        3 2026-12-31 21:44 banned-players.json
+lrwxrwxrwx  1 root root       50 2027-01-01 07:26 behavior_packs -> /data/local/tmp/native_bds/packs/behavior_packs
+-rwxr-xr-x  1 root root 58392736 2027-01-01 08:49 helix
+-rwxr-xr-x  1 root root 58327200 2026-12-31 21:56 helix.v1
+-rwxr-xr-x  1 root root 58327200 2027-01-01 06:57 helix.v2-identity
+drwxr-xr-x  2 root root     3452 2026-12-31 22:00 keys
+-rw-r--r--  1 root root        3 2026-12-31 21:44 permissions.json
+drwxr-xr-x  3 root root     3452 2026-12-31 21:45 worlds
+== backups ==
+total 60809
+drwxr-xr-x  3 root root     3452 2027-01-01 08:49 .
+drwxr-xr-x 15 root root     3452 2027-01-01 07:26 ..
+-rw-r--r--  1 root root  2717872 2026-12-31 21:39 bds2670_world_before_helix_20261231-213943.tar.gz
+-rwxr-xr-x  1 root root   544852 2027-01-01 06:57 bds_rootd_1.3.0.bak
+-rwxr-xr-x  1 root root   587384 2027-01-01 07:26 bds_rootd_1.4.0.bak
+drwxr-xr-x  3 root root     3452 2026-12-31 21:45 helix_bds_original
+-rwxr-xr-x  1 root root 58327200 2027-01-01 08:49 helix_patch0001_0002_export.bak
+-rw-r--r--  1 root root     1029 2026-12-31 21:39 server.properties.bds2670.20261231-213943
+-rw-r--r--  1 root root     1029 2026-12-31 21:44 server.properties.before_helix.20261231-214428
+== source pushed ==
+-rw-rw-rw- 1 shell shell 58392736 2027-01-01 08:48 /data/local/tmp/nb_localmod/helix
+08423f15d041ee438002e64202bc755345455329578d5148f3a61fbe746ec083  /data/local/tmp/nb_localmod/helix
+== parent of helix process ==
+helix pid=6602 ppid=20154
+VmHWM:	  107416 kB
+VmRSS:	   96864 kB
+Threads:	14
+rootd pid=20154
+== server.properties ==
+# server.properties for bds_rootd mode "helix" (Helix 1.26.70 native ARM64,
+# Go rewrite built from decompiled BDS; game 26.70 "Deep Freeze" / protocol
+# 2259, NetherNet transport: TCP 19132 + LAN discovery UDP 7551).
+# The app Settings screen edits <base>/data/server.properties; Helix reads
+# this file via -config on every start. World is <base>/helix/worlds/<level-name>.
+# level-type=vanilla keeps newly generated terrain as a normal (non-flat) world;
+# an existing world keeps its own generator/seed.
+server-name=Dinhmc's Server
+gamemode=survival
+force-gamemode=false
+difficulty=easy
+allow-cheats=false
+max-players=10
+online-mode=false
+allow-list=false
+server-port=19132
+enable-lan-visibility=true
+level-name=Bedrock level
+level-type=vanilla
+level-seed=
+view-distance=16
+tick-distance=4
+player-idle-timeout=0
+max-threads=6
+compression-threshold=1
+texturepack-required=false
+content-log-file-enabled=false
+default-player-permission-level=member
+chat-restriction=None
+disable-player-interaction=false
+client-side-chunk-generation-enabled=true
+== world packs json ==
+[
+  {
+    "pack_id": "58f06f71-ea71-423d-a6cc-1b40fdf015f9",
+    "version": [
+      1,
+      1,
+      0
+    ]
+  },
+  {
+    "pack_id": "3f0dbd1d-4698-4d86-98d0-1c7820e47ff9",
+    "version": [
+      2,
+      0,
+      7
+    ]
+  }
+]
+
+[
+  {
+    "pack_id": "4b1e2871-0692-4665-84b5-f1f6f46210d5",
+    "version": [
+      1,
+      1,
+      0
+    ]
+  },
+  {
+    "pack_id": "6504f45a-74e9-43dd-addd-e441c6e9e8c9",
+    "version": [
+      2,
+      0,
+      7
+    ]
+  }
+]
+
+== loader.log since restart (01:49:14Z) ==
+time=2027-01-01T01:49:14.739Z level=INFO msg="Server stop requested"
+time=2027-01-01T01:49:14.740Z level=INFO msg="Plugin disabled" plugin=chat
+time=2027-01-01T01:49:14.972Z level=INFO msg="memory watchdog on" part=memwatch every=30s dir=memwatch
+time=2027-01-01T01:49:17.012Z level=INFO msg="Registry frozen" "block states"=25047 items=2109 biomes=90 "entity types"=139
+time=2027-01-01T01:49:17.177Z level=INFO msg="Behaviour pack" place=0 name="Vein Miner + Tree Capitator" id=58f06f71-ea71-423d-a6cc-1b40fdf015f9 version=1.1.0 path="behavior_packs/Vein Miner + Tree Capitator"
+time=2027-01-01T01:49:17.177Z level=INFO msg="Behaviour pack" place=1 name="┬ºl┬ºbZenXveda ┬ºaJava Regeneration ┬º6Pro BP" id=3f0dbd1d-4698-4d86-98d0-1c7820e47ff9 version=2.0.7 path="behavior_packs/ZenXveda Java Regeneration Pro BP"
+time=2027-01-01T01:49:21.601Z level=INFO msg="World opened" dir="worlds/Bedrock level" name="Bedrock level" new=false type=vanilla seed=4916548460936364551 spawn="[53 35]"
+time=2027-01-01T01:49:22.910Z level=INFO msg="Plugin enabled" plugin=chat version=""
+time=2027-01-01T01:49:22.910Z level=INFO msg="chain mining active" plugin=VeinMiner features="vein miner, tree capitator, leaf cleanup"
+time=2027-01-01T01:49:22.910Z level=INFO msg="Plugin enabled" plugin=VeinMiner version=1.1.0
+time=2027-01-01T01:49:22.910Z level=INFO msg="regeneration active" plugin=ZenRegeneration cooldown_ticks=12 natural_regeneration=false
+time=2027-01-01T01:49:22.910Z level=INFO msg="Plugin enabled" plugin=ZenRegeneration version=2.0.7
+time=2027-01-01T01:49:22.912Z level=INFO msg="server identity key loaded" path=keys/server_identity_key.pem
+time=2027-01-01T01:49:22.917Z level=INFO msg="NetherNet listening" addr=[::]:19132
+time=2027-01-01T01:49:22.918Z level=INFO msg="Server started"
+time=2027-01-01T01:49:51.753Z level=INFO msg=Command part=console command=list key=commands.players.list params="[0 10]"
+time=2027-01-01T01:49:51.753Z level=INFO msg=Command part=console command=list key=commands.players.list.names params=[]
+time=2027-01-01T01:51:56.319Z level=INFO msg=Command part=console command=list key=commands.players.list params="[0 10]"
+time=2027-01-01T01:51:56.319Z level=INFO msg=Command part=console command=list key=commands.players.list.names params=[]
+== rootd.log tail ==
+[2027-01-01 07:26:11.484][rootd] bds_rootd 1.4.1 starting: base=/data/local/tmp/native_bds socket=/data/data/com.bedrock.localbds/files/rootd.sock peer_uid=10193 mode=helix
+[2027-01-01 07:26:11.485][rootd] listening on /data/data/com.bedrock.localbds/files/rootd.sock (token file /data/data/com.bedrock.localbds/files/rootd.token)
+[2027-01-01 07:26:11.487][rootd] spawned helix pid=20156 cwd=/data/local/tmp/native_bds/helix cfg=/data/local/tmp/native_bds/data/server.properties
+[2027-01-01 07:26:11.487][rootd] autostart: {"ok":true,"started":true,"loader_pid":20156,"mode":"helix","log":"/data/local/tmp/native_bds/data/logs/loader.log"}
+[2027-01-01 07:38:32.745][rootd] loader pid=20156 exited, code=0
+[2027-01-01 07:38:32.746][rootd] stop_loader ctl=1 sigterm=0 sigkill=0 exited=1
+[2027-01-01 07:38:32.748][rootd] spawned helix pid=29947 cwd=/data/local/tmp/native_bds/helix cfg=/data/local/tmp/native_bds/data/server.properties
+[2027-01-01 08:49:14.939][rootd] loader pid=29947 exited, code=0
+[2027-01-01 08:49:14.940][rootd] stop_loader ctl=1 sigterm=0 sigkill=0 exited=1
+[2027-01-01 08:49:14.943][rootd] spawned helix pid=6602 cwd=/data/local/tmp/native_bds/helix cfg=/data/local/tmp/native_bds/data/server.properties
+== STATUS ==
+{"ok":true,"service":"bds_rootd","version":"1.4.1","daemon_pid":20154,"daemon_uptime_ms":5089938,"loader_running":true,"loader_pid":6602,"loader_mode":"helix","last_exit_code":-1,"loader_uptime_ms":211151,"loader_started_epoch_s":1798768154,"rss_kb":96864,"cpu_ticks":1158,"utime_ticks":1094,"stime_ticks":64,"threads":14,"temp_c":26.1,"load1":2.15,"base":"/data/local/tmp/native_bds","data_dir":"/data/local/tmp/native_bds/data","worlds_dir":"/data/local/tmp/native_bds/worlds","packs_dir":"/data/local/tmp/native_bds/packs","assets_dir":"/data/local/tmp/native_bds/assets","lib_dir":"/data/local/tmp/native_bds/lib","ctl_socket":"/data/local/tmp/native_bds/run/bds_ctl.sock","socket_path":"/data/data/com.bedrock.localbds/files/rootd.sock","token_file":"/data/data/com.bedrock.localbds/files/rootd.token","pairip_policy":"warn"}
+== CONSOLE list ==
+{"ok":true,"output":"time=2027-01-01T01:52:46.103Z level=INFO msg=Command part=console command=list key=commands.players.list params=\"[0 10]\"\ntime=2027-01-01T01:52:46.104Z level=INFO msg=Command part=console command=list key=commands.players.list.names params=[]"}
+
+==================== run 2: a few minutes after start ====================
+Fri Jan  1 08:52:46 +07 2027
+== processes ==
+  6602  20154 helix                       helix -config /data/local/tmp/native_bds/data/server.properties
+ 20154      1 bds_rootd                   bds_rootd --base /data/local/tmp/native_bds --socket /data/data/com.bedrock.localbds/files/rootd.sock --token-file /data/data/com.bedrock.localbds/files/rootd.token --mode helix --pairip-policy warn --uid 10193 --gid 10193 --autostart
+helix pid=6602 ppid=20154
+VmHWM:	  107416 kB
+VmRSS:	   96864 kB
+Threads:	14
+== loader.log last 20 lines ==
+time=2027-01-01T01:49:14.740Z level=INFO msg="Plugin disabled" plugin=chat
+time=2027-01-01T01:49:14.972Z level=INFO msg="memory watchdog on" part=memwatch every=30s dir=memwatch
+time=2027-01-01T01:49:17.012Z level=INFO msg="Registry frozen" "block states"=25047 items=2109 biomes=90 "entity types"=139
+time=2027-01-01T01:49:17.177Z level=INFO msg="Behaviour pack" place=0 name="Vein Miner + Tree Capitator" id=58f06f71-ea71-423d-a6cc-1b40fdf015f9 version=1.1.0 path="behavior_packs/Vein Miner + Tree Capitator"
+time=2027-01-01T01:49:17.177Z level=INFO msg="Behaviour pack" place=1 name="┬ºl┬ºbZenXveda ┬ºaJava Regeneration ┬º6Pro BP" id=3f0dbd1d-4698-4d86-98d0-1c7820e47ff9 version=2.0.7 path="behavior_packs/ZenXveda Java Regeneration Pro BP"
+time=2027-01-01T01:49:21.601Z level=INFO msg="World opened" dir="worlds/Bedrock level" name="Bedrock level" new=false type=vanilla seed=4916548460936364551 spawn="[53 35]"
+time=2027-01-01T01:49:22.910Z level=INFO msg="Plugin enabled" plugin=chat version=""
+time=2027-01-01T01:49:22.910Z level=INFO msg="chain mining active" plugin=VeinMiner features="vein miner, tree capitator, leaf cleanup"
+time=2027-01-01T01:49:22.910Z level=INFO msg="Plugin enabled" plugin=VeinMiner version=1.1.0
+time=2027-01-01T01:49:22.910Z level=INFO msg="regeneration active" plugin=ZenRegeneration cooldown_ticks=12 natural_regeneration=false
+time=2027-01-01T01:49:22.910Z level=INFO msg="Plugin enabled" plugin=ZenRegeneration version=2.0.7
+time=2027-01-01T01:49:22.912Z level=INFO msg="server identity key loaded" path=keys/server_identity_key.pem
+time=2027-01-01T01:49:22.917Z level=INFO msg="NetherNet listening" addr=[::]:19132
+time=2027-01-01T01:49:22.918Z level=INFO msg="Server started"
+time=2027-01-01T01:49:51.753Z level=INFO msg=Command part=console command=list key=commands.players.list params="[0 10]"
+time=2027-01-01T01:49:51.753Z level=INFO msg=Command part=console command=list key=commands.players.list.names params=[]
+time=2027-01-01T01:51:56.319Z level=INFO msg=Command part=console command=list key=commands.players.list params="[0 10]"
+time=2027-01-01T01:51:56.319Z level=INFO msg=Command part=console command=list key=commands.players.list.names params=[]
+time=2027-01-01T01:52:46.103Z level=INFO msg=Command part=console command=list key=commands.players.list params="[0 10]"
+time=2027-01-01T01:52:46.104Z level=INFO msg=Command part=console command=list key=commands.players.list.names params=[]
+== errors in loader.log since 01:49:14Z ==
+0
+== STATUS ==
+{"ok":true,"service":"bds_rootd","version":"1.4.1","daemon_pid":20154,"daemon_uptime_ms":5090951,"loader_running":true,"loader_pid":6602,"loader_mode":"helix","last_exit_code":-1,"loader_uptime_ms":212164,"loader_started_epoch_s":1798768154,"rss_kb":96864,"cpu_ticks":1159,"utime_ticks":1095,"stime_ticks":64,"threads":14,"temp_c":27.0,"load1":2.15,"base":"/data/local/tmp/native_bds","data_dir":"/data/local/tmp/native_bds/data","worlds_dir":"/data/local/tmp/native_bds/worlds","packs_dir":"/data/local/tmp/native_bds/packs","assets_dir":"/data/local/tmp/native_bds/assets","lib_dir":"/data/local/tmp/native_bds/lib","ctl_socket":"/data/local/tmp/native_bds/run/bds_ctl.sock","socket_path":"/data/data/com.bedrock.localbds/files/rootd.sock","token_file":"/data/data/com.bedrock.localbds/files/rootd.token","pairip_policy":"warn"}
+== CONSOLE list ==
+{"ok":true,"output":"time=2027-01-01T01:52:47.114Z level=INFO msg=Command part=console command=list key=commands.players.list params=\"[0 10]\"\ntime=2027-01-01T01:52:47.114Z level=INFO msg=Command part=console command=list key=commands.players.list.names params=[]"}

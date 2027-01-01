@@ -1,0 +1,231 @@
+== epoch ==
+2027-01-01T02:38:14Z
+
+== binary ==
+-rwxr-xr-x 1 root root 58458272 2027-01-01 09:37 /data/local/tmp/native_bds/helix/helix
+8990c52d8ecd8017d489787a2e6ceb16eeb724877b9c13edaace170fae71214b  /data/local/tmp/native_bds/helix/helix
+
+== packs symlinks ==
+lrwxrwxrwx  1 root root       50 2027-01-01 07:26 behavior_packs -> /data/local/tmp/native_bds/packs/behavior_packs
+-rwxr-xr-x  1 root root 58458272 2027-01-01 09:37 helix
+-rwxr-xr-x  1 root root 58327200 2026-12-31 21:56 helix.v1
+-rwxr-xr-x  1 root root 58327200 2027-01-01 06:57 helix.v2-identity
+lrwxrwxrwx  1 root root       50 2027-01-01 09:33 resource_packs -> /data/local/tmp/native_bds/packs/resource_packs
+
+== symlink targets ==
+/data/local/tmp/native_bds/packs/behavior_packs:
+total 12
+drwxr-xr-x 4 root root 3452 2027-01-01 07:37 .
+drwxr-xr-x 4 root root 3452 2026-12-30 20:47 ..
+drwxr-xr-x 3 root root 3452 2027-01-01 07:35 Vein Miner + Tree Capitator
+drwxr-xr-x 3 root root 3452 2027-01-01 07:37 ZenXveda Java Regeneration Pro BP
+
+/data/local/tmp/native_bds/packs/resource_packs:
+total 12
+drwxr-xr-x 4 root root 3452 2027-01-01 07:37 .
+drwxr-xr-x 4 root root 3452 2026-12-30 20:47 ..
+drwxr-xr-x 5 root root 3452 2027-01-01 07:35 Vein Miner + Tree Capitator
+drwxr-xr-x 5 root root 3452 2027-01-01 07:37 ZenXveda Java Regeneration Pro RP
+
+== server.properties pack keys ==
+14:online-mode=false
+16:server-port=19132
+18:level-name=Bedrock level
+26:texturepack-required=true
+
+== root_daemon.sh resource_packs ==
+146:    "$BASE/worlds" "$BASE/packs" "$BASE/packs/resource_packs" "$BASE/packs/behavior_packs" \
+152:  # <base>/helix/behavior_packs and <base>/helix/resource_packs; point both at
+157:  if [ "$MODE" = "helix" ] && [ ! -e "$BASE/helix/resource_packs" ] && [ ! -L "$BASE/helix/resource_packs" ]; then
+158:    ln -s "$BASE/packs/resource_packs" "$BASE/helix/resource_packs" 2>/dev/null || true
+
+== world_resource_packs.json ==
+[
+  {
+    "pack_id": "4b1e2871-0692-4665-84b5-f1f6f46210d5",
+    "version": [
+      1,
+      1,
+      0
+    ]
+  },
+  {
+    "pack_id": "6504f45a-74e9-43dd-addd-e441c6e9e8c9",
+    "version": [
+      2,
+      0,
+      7
+    ]
+  }
+]
+
+== resource pack folders ==
+total 12
+drwxr-xr-x 4 root root 3452 2027-01-01 07:37 .
+drwxr-xr-x 4 root root 3452 2026-12-30 20:47 ..
+drwxr-xr-x 5 root root 3452 2027-01-01 07:35 Vein Miner + Tree Capitator
+drwxr-xr-x 5 root root 3452 2027-01-01 07:37 ZenXveda Java Regeneration Pro RP
+
+== STATUS ==
+{"ok":true,"service":"bds_rootd","version":"1.4.1","daemon_pid":20154,"daemon_uptime_ms":7780035,"loader_running":true,"loader_pid":3236,"loader_mode":"helix","last_exit_code":-1,"loader_uptime_ms":32964,"loader_started_epoch_s":1798771063,"rss_kb":99060,"cpu_ticks":964,"utime_ticks":930,"stime_ticks":34,"threads":15,"temp_c":30.7,"load1":3.12,"base":"/data/local/tmp/native_bds","data_dir":"/data/local/tmp/native_bds/data","worlds_dir":"/data/local/tmp/native_bds/worlds","packs_dir":"/data/local/tmp/native_bds/packs","assets_dir":"/data/local/tmp/native_bds/assets","lib_dir":"/data/local/tmp/native_bds/lib","ctl_socket":"/data/local/tmp/native_bds/run/bds_ctl.sock","socket_path":"/data/data/com.bedrock.localbds/files/rootd.sock","token_file":"/data/data/com.bedrock.localbds/files/rootd.token","pairip_policy":"warn"}
+
+== loader.log since last restart ==
+time=2027-01-01T01:49:51.753Z level=INFO msg=Command part=console command=list key=commands.players.list params="[0 10]"
+time=2027-01-01T01:49:51.753Z level=INFO msg=Command part=console command=list key=commands.players.list.names params=[]
+time=2027-01-01T01:51:56.319Z level=INFO msg=Command part=console command=list key=commands.players.list params="[0 10]"
+time=2027-01-01T01:51:56.319Z level=INFO msg=Command part=console command=list key=commands.players.list.names params=[]
+time=2027-01-01T01:52:46.103Z level=INFO msg=Command part=console command=list key=commands.players.list params="[0 10]"
+time=2027-01-01T01:52:46.104Z level=INFO msg=Command part=console command=list key=commands.players.list.names params=[]
+time=2027-01-01T01:52:47.114Z level=INFO msg=Command part=console command=list key=commands.players.list params="[0 10]"
+time=2027-01-01T01:52:47.114Z level=INFO msg=Command part=console command=list key=commands.players.list.names params=[]
+time=2027-01-01T01:54:14.972Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598394 goroutines_floor=74 gc_cycles=18
+time=2027-01-01T01:59:20.756Z level=INFO msg=memory part=memwatch live_heap_floor_mib=72 heap_objects_floor=598383 goroutines_floor=74 gc_cycles=20
+time=2027-01-01T02:04:39.270Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598392 goroutines_floor=74 gc_cycles=23
+time=2027-01-01T02:07:45.528Z level=INFO msg="Player connected" part=players name=ItsDinhmcReal xuid=2535459810351338 addr="2189790454076709096 (1) (udp6 host [2402:800:61e6:4721:9487:d7ff:fe68:ddd5]:47104 (resolved: [2402:800:61e6:4721:9487:d7ff:fe68:ddd5]:47104))"
+time=2027-01-01T02:07:51.908Z level=INFO msg="Player spawned" part=players name=ItsDinhmcReal
+time=2027-01-01T02:08:31.853Z level=INFO msg="Player disconnected" part=players name=ItsDinhmcReal xuid=2535459810351338
+time=2027-01-01T02:09:49.006Z level=ERROR msg="error handling packet" part=nethernet error="decode: unknown packet ID: 3" from=192.168.1.83:7551
+time=2027-01-01T02:09:49.008Z level=ERROR msg="error handling packet" part=nethernet error="decode: unknown packet ID: 3" from=192.168.1.83:7551
+time=2027-01-01T02:09:49.313Z level=ERROR msg="error handling packet" part=nethernet error="decode: unknown packet ID: 3" from=192.168.1.83:7551
+time=2027-01-01T02:09:49.422Z level=ERROR msg="error handling packet" part=nethernet error="decode: unknown packet ID: 3" from=192.168.1.83:7551
+time=2027-01-01T02:09:50.133Z level=ERROR msg="error handling packet" part=nethernet error="decode: unknown packet ID: 3" from=192.168.1.83:7551
+time=2027-01-01T02:09:50.444Z level=ERROR msg="error handling packet" part=nethernet error="decode: unknown packet ID: 3" from=192.168.1.83:7551
+time=2027-01-01T02:09:50.952Z level=ERROR msg="error handling packet" part=nethernet error="decode: unknown packet ID: 3" from=192.168.1.83:7551
+time=2027-01-01T02:09:51.566Z level=ERROR msg="error handling packet" part=nethernet error="decode: unknown packet ID: 3" from=192.168.1.83:7551
+time=2027-01-01T02:09:54.987Z level=INFO msg=memory part=memwatch live_heap_floor_mib=73 heap_objects_floor=598406 goroutines_floor=74 gc_cycles=28
+time=2027-01-01T02:10:03.754Z level=ERROR msg="error handling packet" part=nethernet error="decode: unknown packet ID: 3" from=192.168.1.83:7551
+time=2027-01-01T02:10:03.755Z level=ERROR msg="error handling packet" part=nethernet error="decode: unknown packet ID: 3" from=192.168.1.83:7551
+time=2027-01-01T02:10:03.839Z level=ERROR msg="error handling packet" part=nethernet error="decode: unknown packet ID: 3" from=192.168.1.83:7551
+time=2027-01-01T02:10:04.264Z level=ERROR msg="error handling packet" part=nethernet error="decode: unknown packet ID: 3" from=192.168.1.83:7551
+time=2027-01-01T02:10:04.878Z level=ERROR msg="error handling packet" part=nethernet error="decode: unknown packet ID: 3" from=192.168.1.83:7551
+time=2027-01-01T02:10:05.493Z level=ERROR msg="error handling packet" part=nethernet error="decode: unknown packet ID: 3" from=192.168.1.83:7551
+time=2027-01-01T02:10:05.799Z level=ERROR msg="error handling packet" part=nethernet error="decode: unknown packet ID: 3" from=192.168.1.83:7551
+time=2027-01-01T02:10:06.415Z level=ERROR msg="error handling packet" part=nethernet error="decode: unknown packet ID: 3" from=192.168.1.83:7551
+time=2027-01-01T02:10:23.842Z level=INFO msg="Player connected" part=players name=ItsDinhmcReal xuid=2535459810351338 addr="2189790454076709096 (2) (udp4 host 192.168.1.83:44340 (resolved: 192.168.1.83:44340))"
+time=2027-01-01T02:10:30.546Z level=INFO msg="Player spawned" part=players name=ItsDinhmcReal
+time=2027-01-01T02:11:07.443Z level=WARN msg=Command part=console command="game mode survival @a" key=commands.generic.syntax params="[ game  mode surv]"
+time=2027-01-01T02:11:12.313Z level=INFO msg=Command part=console command="gamemode survival @a" key=commands.gamemode.success.other params="[%createWorldScreen.gameMode.survival ItsDinhmcReal]"
+time=2027-01-01T02:12:05.470Z level=INFO msg=Command part=console command=list key=commands.players.list params="[1 10]"
+time=2027-01-01T02:12:05.470Z level=INFO msg=Command part=console command=list key=commands.players.list.names params=[ItsDinhmcReal]
+time=2027-01-01T02:12:42.092Z level=INFO msg="Player disconnected" part=players name=ItsDinhmcReal xuid=2535459810351338
+time=2027-01-01T02:14:54.986Z level=INFO msg=memory part=memwatch live_heap_floor_mib=143 heap_objects_floor=741476 goroutines_floor=75 gc_cycles=32
+time=2027-01-01T02:19:54.987Z level=INFO msg=memory part=memwatch live_heap_floor_mib=107 heap_objects_floor=698099 goroutines_floor=75 gc_cycles=34
+time=2027-01-01T02:24:54.986Z level=INFO msg=memory part=memwatch live_heap_floor_mib=107 heap_objects_floor=698101 goroutines_floor=75 gc_cycles=37
+time=2027-01-01T02:29:54.986Z level=INFO msg=memory part=memwatch live_heap_floor_mib=107 heap_objects_floor=698103 goroutines_floor=75 gc_cycles=39
+time=2027-01-01T02:33:28.800Z level=INFO msg="Server stop requested"
+time=2027-01-01T02:33:28.801Z level=INFO msg="Plugin disabled" plugin=ZenRegeneration
+time=2027-01-01T02:33:28.801Z level=INFO msg="Plugin disabled" plugin=VeinMiner
+time=2027-01-01T02:33:28.802Z level=INFO msg="Plugin disabled" plugin=chat
+time=2027-01-01T02:33:29.079Z level=INFO msg="memory watchdog on" part=memwatch every=30s dir=memwatch
+time=2027-01-01T02:33:31.074Z level=INFO msg="Registry frozen" "block states"=25047 items=2109 biomes=90 "entity types"=139
+time=2027-01-01T02:33:31.095Z level=INFO msg="Resource pack" place=0 name="Vein Miner + Tree Capitator" id=4b1e2871-0692-4665-84b5-f1f6f46210d5 version=1.1.0 path="resource_packs/Vein Miner + Tree Capitator" size=155681
+time=2027-01-01T02:33:31.095Z level=INFO msg="Resource pack" place=1 name="§l§bZenXveda §aJava Regeneration §6Pro RP" id=6504f45a-74e9-43dd-addd-e441c6e9e8c9 version=2.0.7 path="resource_packs/ZenXveda Java Regeneration Pro RP" size=32185
+time=2027-01-01T02:33:31.269Z level=INFO msg="Behaviour pack" place=0 name="Vein Miner + Tree Capitator" id=58f06f71-ea71-423d-a6cc-1b40fdf015f9 version=1.1.0 path="behavior_packs/Vein Miner + Tree Capitator"
+time=2027-01-01T02:33:31.269Z level=INFO msg="Behaviour pack" place=1 name="§l§bZenXveda §aJava Regeneration §6Pro BP" id=3f0dbd1d-4698-4d86-98d0-1c7820e47ff9 version=2.0.7 path="behavior_packs/ZenXveda Java Regeneration Pro BP"
+time=2027-01-01T02:33:35.665Z level=INFO msg="World opened" dir="worlds/Bedrock level" name="Bedrock level" new=false type=vanilla seed=4916548460936364551 spawn="[53 35]"
+time=2027-01-01T02:33:36.960Z level=INFO msg="Plugin enabled" plugin=chat version=""
+time=2027-01-01T02:33:36.960Z level=INFO msg="chain mining active" plugin=VeinMiner features="vein miner, tree capitator, leaf cleanup"
+time=2027-01-01T02:33:36.960Z level=INFO msg="Plugin enabled" plugin=VeinMiner version=1.1.0
+time=2027-01-01T02:33:36.960Z level=INFO msg="regeneration active" plugin=ZenRegeneration cooldown_ticks=12 natural_regeneration=false
+time=2027-01-01T02:33:36.960Z level=INFO msg="Plugin enabled" plugin=ZenRegeneration version=2.0.7
+time=2027-01-01T02:33:36.962Z level=INFO msg="server identity key loaded" path=keys/server_identity_key.pem
+time=2027-01-01T02:33:36.968Z level=INFO msg="NetherNet listening" addr=[::]:19132
+time=2027-01-01T02:33:36.968Z level=INFO msg="Server started"
+time=2027-01-01T02:37:43.036Z level=INFO msg="Server stop requested"
+time=2027-01-01T02:37:43.037Z level=INFO msg="Plugin disabled" plugin=ZenRegeneration
+time=2027-01-01T02:37:43.037Z level=INFO msg="Plugin disabled" plugin=VeinMiner
+time=2027-01-01T02:37:43.038Z level=INFO msg="Plugin disabled" plugin=chat
+time=2027-01-01T02:37:43.266Z level=INFO msg="memory watchdog on" part=memwatch every=30s dir=memwatch
+time=2027-01-01T02:37:45.238Z level=INFO msg="Registry frozen" "block states"=25047 items=2109 biomes=90 "entity types"=139
+time=2027-01-01T02:37:45.255Z level=INFO msg="Resource pack" place=0 name="Vein Miner + Tree Capitator" id=4b1e2871-0692-4665-84b5-f1f6f46210d5 version=1.1.0 path="resource_packs/Vein Miner + Tree Capitator" size=155681
+time=2027-01-01T02:37:45.255Z level=INFO msg="Resource pack" place=1 name="§l§bZenXveda §aJava Regeneration §6Pro RP" id=6504f45a-74e9-43dd-addd-e441c6e9e8c9 version=2.0.7 path="resource_packs/ZenXveda Java Regeneration Pro RP" size=32185
+time=2027-01-01T02:37:45.413Z level=INFO msg="Behaviour pack" place=0 name="Vein Miner + Tree Capitator" id=58f06f71-ea71-423d-a6cc-1b40fdf015f9 version=1.1.0 path="behavior_packs/Vein Miner + Tree Capitator"
+time=2027-01-01T02:37:45.413Z level=INFO msg="Behaviour pack" place=1 name="§l§bZenXveda §aJava Regeneration §6Pro BP" id=3f0dbd1d-4698-4d86-98d0-1c7820e47ff9 version=2.0.7 path="behavior_packs/ZenXveda Java Regeneration Pro BP"
+time=2027-01-01T02:37:49.800Z level=INFO msg="World opened" dir="worlds/Bedrock level" name="Bedrock level" new=false type=vanilla seed=4916548460936364551 spawn="[53 35]"
+time=2027-01-01T02:37:51.097Z level=INFO msg="Plugin enabled" plugin=chat version=""
+time=2027-01-01T02:37:51.098Z level=INFO msg="chain mining active" plugin=VeinMiner features="vein miner, tree capitator, leaf cleanup"
+time=2027-01-01T02:37:51.098Z level=INFO msg="Plugin enabled" plugin=VeinMiner version=1.1.0
+time=2027-01-01T02:37:51.098Z level=INFO msg="regeneration active" plugin=ZenRegeneration cooldown_ticks=12 natural_regeneration=false
+time=2027-01-01T02:37:51.098Z level=INFO msg="Plugin enabled" plugin=ZenRegeneration version=2.0.7
+time=2027-01-01T02:37:51.100Z level=INFO msg="server identity key loaded" path=keys/server_identity_key.pem
+time=2027-01-01T02:37:51.105Z level=INFO msg="NetherNet listening" addr=[::]:19132
+time=2027-01-01T02:37:51.105Z level=INFO msg="Server started"
+
+== processes ==
+  3236  20154 helix
+ 20154      1 bds_rootd
+
+
+== follow-up: deploy patch 0004 completed 02:37:43Z-02:37:51Z and real-client joins with packs=2 ==
+(from the production loader.log pulled at 03:43Z; 1-based line numbers in that log)
+
+Restart after installing the patch 0001..0004 binary (02:37:43Z stop -> 02:37:51Z Server started):
+  time=2027-01-01T02:37:43.036Z level=INFO msg="Server stop requested"
+  time=2027-01-01T02:37:43.037Z level=INFO msg="Plugin disabled" plugin=ZenRegeneration
+  time=2027-01-01T02:37:43.037Z level=INFO msg="Plugin disabled" plugin=VeinMiner
+  time=2027-01-01T02:37:43.038Z level=INFO msg="Plugin disabled" plugin=chat
+  time=2027-01-01T02:37:43.266Z level=INFO msg="memory watchdog on" part=memwatch every=30s dir=memwatch
+  time=2027-01-01T02:37:45.238Z level=INFO msg="Registry frozen" "block states"=25047 items=2109 biomes=90 "entity types"=139
+  time=2027-01-01T02:37:45.255Z level=INFO msg="Resource pack" place=0 name="Vein Miner + Tree Capitator" id=4b1e2871-0692-4665-84b5-f1f6f46210d5 version=1.1.0 path="resource_packs/Vein Miner + Tree Capitator" size=155681
+  time=2027-01-01T02:37:45.255Z level=INFO msg="Resource pack" place=1 name="§l§bZenXveda §aJava Regeneration §6Pro RP" id=6504f45a-74e9-43dd-addd-e441c6e9e8c9 version=2.0.7 path="resource_packs/ZenXveda Java Regeneration Pro RP" size=32185
+  time=2027-01-01T02:37:45.413Z level=INFO msg="Behaviour pack" place=0 name="Vein Miner + Tree Capitator" id=58f06f71-ea71-423d-a6cc-1b40fdf015f9 version=1.1.0 path="behavior_packs/Vein Miner + Tree Capitator"
+  time=2027-01-01T02:37:45.413Z level=INFO msg="Behaviour pack" place=1 name="§l§bZenXveda §aJava Regeneration §6Pro BP" id=3f0dbd1d-4698-4d86-98d0-1c7820e47ff9 version=2.0.7 path="behavior_packs/ZenXveda Java Regeneration Pro BP"
+  time=2027-01-01T02:37:49.800Z level=INFO msg="World opened" dir="worlds/Bedrock level" name="Bedrock level" new=false type=vanilla seed=4916548460936364551 spawn="[53 35]"
+  time=2027-01-01T02:37:51.097Z level=INFO msg="Plugin enabled" plugin=chat version=""
+  time=2027-01-01T02:37:51.098Z level=INFO msg="chain mining active" plugin=VeinMiner features="vein miner, tree capitator, leaf cleanup"
+  time=2027-01-01T02:37:51.098Z level=INFO msg="Plugin enabled" plugin=VeinMiner version=1.1.0
+  time=2027-01-01T02:37:51.098Z level=INFO msg="regeneration active" plugin=ZenRegeneration cooldown_ticks=12 natural_regeneration=false
+  time=2027-01-01T02:37:51.098Z level=INFO msg="Plugin enabled" plugin=ZenRegeneration version=2.0.7
+  time=2027-01-01T02:37:51.100Z level=INFO msg="server identity key loaded" path=keys/server_identity_key.pem
+  time=2027-01-01T02:37:51.105Z level=INFO msg="NetherNet listening" addr=[::]:19132
+  time=2027-01-01T02:37:51.105Z level=INFO msg="Server started"
+
+Real client join with 2 resource packs (02:42:10Z, LAN udp4 192.168.1.83:37569):
+  time=2027-01-01T02:42:10.095Z level=INFO msg="resource packs offered" part=network addr="13540791894643722887 (1) (udp4 host 192.168.1.83:37569 (resolved: 192.168.1.83:37569))" name=ItsDinhmcReal xuid=2535459810351338 packs=2 required=true
+  time=2027-01-01T02:42:10.183Z level=INFO msg="resource packs downloaded" part=network addr="13540791894643722887 (1) (udp4 host 192.168.1.83:37569 (resolved: 192.168.1.83:37569))" name=ItsDinhmcReal xuid=2535459810351338 packs=2
+  time=2027-01-01T02:42:10.722Z level=INFO msg="resource packs loaded" part=network addr="13540791894643722887 (1) (udp4 host 192.168.1.83:37569 (resolved: 192.168.1.83:37569))" name=ItsDinhmcReal xuid=2535459810351338 packs=2
+  time=2027-01-01T02:42:10.758Z level=INFO msg="Player connected" part=players name=ItsDinhmcReal xuid=2535459810351338 addr="13540791894643722887 (1) (udp4 host 192.168.1.83:37569 (resolved: 192.168.1.83:37569))"
+  time=2027-01-01T02:42:17.422Z level=INFO msg="Player spawned" part=players name=ItsDinhmcReal
+  ... Player disconnected 02:43:22.357Z
+
+World SinhTon converted by Helix (02:52:38Z-02:53:11Z); the BDS world is kept as worlds/SinhTon-bds:
+  time=2027-01-01T02:52:38.495Z level=ERROR msg="Save level.dat" err="helix: hxdb: flush: hx: copy level.dat: open worlds/Bedrock level/.level.dat.1123612557: no such file or directory"
+  time=2027-01-01T02:52:38.807Z level=INFO msg="Server stop requested"
+  time=2027-01-01T02:52:38.808Z level=INFO msg="Plugin disabled" plugin=ZenRegeneration
+  time=2027-01-01T02:52:38.808Z level=INFO msg="Plugin disabled" plugin=VeinMiner
+  time=2027-01-01T02:52:38.808Z level=INFO msg="Plugin disabled" plugin=chat
+  time=2027-01-01T02:52:38.925Z level=ERROR msg="server stopped" err="helix: close world: hxdb: flush: hx: copy level.dat: open worlds/Bedrock level/.level.dat.1107242406: no such file or directory\nhxdb: close: write levelname.txt: open worlds/Bedrock level/levelname.txt: no such file or directory\nhx: close world: store: journal create: open worlds/Bedrock level/journal/0000000000000018.hxj: no such file or directory"
+  time=2027-01-01T02:52:40.874Z level=INFO msg="memory watchdog on" part=memwatch every=30s dir=memwatch
+  time=2027-01-01T02:52:42.824Z level=INFO msg="Registry frozen" "block states"=25047 items=2109 biomes=90 "entity types"=139
+  time=2027-01-01T02:52:42.855Z level=INFO msg="Resource pack" place=0 name="§l§bZenXveda §aJava Regeneration §6Pro RP" id=6504f45a-74e9-43dd-addd-e441c6e9e8c9 version=2.0.7 path=worlds/SinhTon/resource_packs/ZenXvedaJa size=32185
+  time=2027-01-01T02:52:42.856Z level=INFO msg="Resource pack" place=1 name="Vein Miner + Tree Capitator" id=4b1e2871-0692-4665-84b5-f1f6f46210d5 version=1.1.0 path=worlds/SinhTon/resource_packs/VeinMiner+ size=155681
+  time=2027-01-01T02:52:42.871Z level=INFO msg="Converting the BDS world to Helix's format; the BDS world is kept as it is" part=storage from=worlds/SinhTon to=worlds/SinhTon.converting
+  time=2027-01-01T02:52:42.889Z level=INFO msg="Converting world" part=storage phase=files chunks=0 MB=0 "block entities"=0 entities=0 time=0s
+  time=2027-01-01T02:52:42.910Z level=INFO msg="Converting world" part=storage phase=chunks chunks=0 MB=0 "block entities"=0 entities=0 time=0s
+  time=2027-01-01T02:52:49.687Z level=INFO msg="Converting world" part=storage phase=chunks chunks=3407 MB=80 "block entities"=1543 entities=688 time=7s
+  time=2027-01-01T02:52:57.202Z level=INFO msg="Converting world" part=storage phase=chunks chunks=6963 MB=164 "block entities"=5527 entities=949 time=14s
+  time=2027-01-01T02:53:03.169Z level=INFO msg="Converting world" part=storage phase=orphans chunks=10177 MB=236 "block entities"=7887 entities=1420 time=20s
+  time=2027-01-01T02:53:05.000Z level=INFO msg="Converting world" part=storage phase=done chunks=10177 MB=236 "block entities"=7887 entities=1420 time=22s
+  time=2027-01-01T02:53:05.350Z level=INFO msg="World converted" part=storage time=22s
+  time=2027-01-01T02:53:05.350Z level=INFO msg="The BDS world is kept" part=storage dir=worlds/SinhTon-bds
+  time=2027-01-01T02:53:10.217Z level=INFO msg="World opened" dir=worlds/SinhTon name=SinhTon new=false type=vanilla seed=-7221017933139774913 spawn="[-25 -68]"
+  time=2027-01-01T02:53:11.493Z level=INFO msg="Plugin enabled" plugin=chat version=""
+  time=2027-01-01T02:53:11.494Z level=INFO msg="chain mining active" plugin=VeinMiner features="vein miner, tree capitator, leaf cleanup"
+  time=2027-01-01T02:53:11.494Z level=INFO msg="Plugin enabled" plugin=VeinMiner version=1.1.0
+  time=2027-01-01T02:53:11.494Z level=INFO msg="regeneration active" plugin=ZenRegeneration cooldown_ticks=12 natural_regeneration=false
+  time=2027-01-01T02:53:11.494Z level=INFO msg="Plugin enabled" plugin=ZenRegeneration version=2.0.7
+  time=2027-01-01T02:53:11.496Z level=INFO msg="server identity key loaded" path=keys/server_identity_key.pem
+  time=2027-01-01T02:53:11.501Z level=INFO msg="NetherNet listening" addr=[::]:19132
+  time=2027-01-01T02:53:11.501Z level=INFO msg="Server started"
+
+LAN discovery still rejected packet ID 3 on the patch 0004 binary (fixed by patch 0005):
+  time=2027-01-01T02:53:20.305Z level=ERROR msg="error handling packet" part=nethernet error="decode: unknown packet ID: 3" from=192.168.1.83:7551
+  time=2027-01-01T02:53:20.307Z level=ERROR msg="error handling packet" part=nethernet error="decode: unknown packet ID: 3" from=192.168.1.83:7551
+
+Second real client join with 2 resource packs (02:53:45Z-02:53:59Z):
+  time=2027-01-01T02:53:45.265Z level=INFO msg="resource packs offered" part=network addr="13540791894643722887 (1) (udp4 host 192.168.1.83:36170 (resolved: 192.168.1.83:36170))" name=ItsDinhmcReal xuid=2535459810351338 packs=2 required=true
+  time=2027-01-01T02:53:45.360Z level=INFO msg="resource packs downloaded" part=network addr="13540791894643722887 (1) (udp4 host 192.168.1.83:36170 (resolved: 192.168.1.83:36170))" name=ItsDinhmcReal xuid=2535459810351338 packs=2
+  time=2027-01-01T02:53:46.013Z level=INFO msg="resource packs loaded" part=network addr="13540791894643722887 (1) (udp4 host 192.168.1.83:36170 (resolved: 192.168.1.83:36170))" name=ItsDinhmcReal xuid=2535459810351338 packs=2
+  time=2027-01-01T02:53:46.018Z level=INFO msg="Player connected" part=players name=ItsDinhmcReal xuid=2535459810351338 addr="13540791894643722887 (1) (udp6 host [2402:800:61e6:4721:9487:d7ff:fe68:ddd5]:60943 (resolved: [2402:800:61e6:4721:9487:d7ff:fe68:ddd5]:60943))"
+  time=2027-01-01T02:53:59.468Z level=INFO msg="Player spawned" part=players name=ItsDinhmcReal
+  ... Player disconnected 02:57:50.568Z (Server stop requested 02:57:50.451Z)

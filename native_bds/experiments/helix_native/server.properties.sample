@@ -1,0 +1,36 @@
+# server.properties for bds_rootd mode "helix" (Helix 1.26.70 native ARM64,
+# Go rewrite built from decompiled BDS; game 26.70 "Deep Freeze" / protocol
+# 2259, NetherNet transport: TCP 19132 + LAN discovery UDP 7551).
+# The app Settings screen edits <base>/data/server.properties; Helix reads
+# this file via -config on every start. World is <base>/helix/worlds/<level-name>.
+# level-type=vanilla keeps newly generated terrain as a normal (non-flat) world;
+# an existing world keeps its own generator/seed.
+server-name=Dinhmc's Server
+gamemode=survival
+force-gamemode=false
+difficulty=easy
+allow-cheats=false
+max-players=10
+online-mode=false
+allow-list=false
+server-port=19132
+enable-lan-visibility=true
+level-name=Bedrock level
+level-type=vanilla
+level-seed=
+view-distance=16
+tick-distance=4
+player-idle-timeout=0
+max-threads=6
+compression-threshold=1
+texturepack-required=false
+content-log-file-enabled=false
+default-player-permission-level=member
+chat-restriction=None
+disable-player-interaction=false
+client-side-chunk-generation-enabled=true
+# Helix: natural mob spawning. Before patch 0009 a missing key defaulted to false
+# (Host.MobSpawning() == false), so no mob spawned naturally and iron farms that
+# rely on mob spawning/villages stopped working. Keep true unless you want no mobs.
+# Live toggle: /changesetting mob-spawning true|false (until restart).
+mob-spawning=true

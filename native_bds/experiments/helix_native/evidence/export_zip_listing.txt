@@ -1,0 +1,43 @@
+EXPORT .mcworld — kiểm chứng ZIP (Python zipfile.ZipFile)
+
+1) File export đầu tiên từ app (live, 2027-01-01 07:00 +07), /sdcard/Download/Bedrock level-20270101-065937.mcworld
+   size 60,389,908 B, sha256 598a148b147bf6fa98134baa17e915661b5dc5572e751e2e91e9192e267bfb0b
+   testzip(): None  (toàn bộ CRC32 hợp lệ)
+   name                     size (B)   method  CRC32
+   db/000005.ldb            10411758   0       0x28659090
+   db/000007.ldb            10324184   0       0x7dce44ba
+   db/000008.log            32236579   0       0xd5c944c8
+   db/000009.ldb            7409835    0       0xb852e67e
+   db/CURRENT               16         0       0xa2dc103c
+   db/MANIFEST-000003       239        0       0xc1143176
+   level.dat                3273       0       0xe8bb184f
+   level.dat_old            3075       0       0x7ef129de
+   levelname.txt            13         0       0x7f8e066f
+   levelname.txt = b'Bedrock level'
+   level.dat magic = 0a000000c10c0000 (LevelDB/canonical BDS level.dat header)
+
+2) File export thứ hai từ app sau khi thêm debug.FreeOSMemory() (live, 07:07 +07), /sdcard/Download/Bedrock level-20270101-070644.mcworld
+   size 60,389,908 B, sha256 7e33d5b0ef295a9f2306d31539c89706e48e97d54241f0e331edf6bfce48a5d5
+   testzip(): None
+   name                     size (B)   method  CRC32
+   db/000005.ldb            10411758   0       0x28659090
+   db/000007.ldb            10324184   0       0x7dce44ba
+   db/000008.log            32236579   0       0xcc970748
+   db/000009.ldb            7409835    0       0xb852e67e
+   db/CURRENT               16         0       0xa2dc103c
+   db/MANIFEST-000003       239        0       0xc1143176
+   level.dat                3273       0       0xe6fdd4b7
+   level.dat_old            3075       0       0x7ef129de
+   levelname.txt            13         0       0x7f8e066f
+   levelname.txt = b'Bedrock level'
+   (level.dat/level.dat_old có thể ghi đè khi server đang chạy nên CRC level.dat khác giữa 2 lần export)
+
+3) File test cô lập trước khi deploy (world copy 06:44, hook live): live2.mcworld
+   size 88,991,393 B, sha256 d8b8b261cb93551d48982d1f3982260f4b486d88d0084b58bc9930620b4336bf
+   testzip(): None; 9 entry: db/000005.ldb, db/000006.log (67,211,716 B), db/000007.ldb, db/000008.log, db/CURRENT, db/MANIFEST-000003, level.dat, level.dat_old, levelname.txt
+   stopped.mcworld (export offline sau STOP): size 88,991,393 B, sha256 e3e83df4796c724ec7ad272060f52e11afbfdc4c49bb4e38183584c31efb014f
+
+Ghi chú định dạng: ZIP store-only (method 0), general purpose flag 0x0800 (tên UTF-8),
+mọi entry có tên tương đối dùng '/' (level.dat ở gốc archive, giống .mcworld chuẩn),
+version made by Unix (3<<8|20), external attr 0100644<<16; không có thư mục rỗng, không
+symlink; CRC32 tính lại trước khi ghi (đọc file 2 lượt: CRC rồi copy).

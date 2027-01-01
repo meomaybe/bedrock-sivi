@@ -1,0 +1,262 @@
+=== RUN   TestLocalModsPluginsOnServer
+--- PASS: TestLocalModsPluginsOnServer (2.04s)
+=== RUN   TestLocalModsInfo
+=== PAUSE TestLocalModsInfo
+=== RUN   TestRegenSaturationHealing
+=== PAUSE TestRegenSaturationHealing
+=== RUN   TestRegenHeartbeat
+=== PAUSE TestRegenHeartbeat
+=== RUN   TestRegenHungerAndThresholds
+=== PAUSE TestRegenHungerAndThresholds
+=== RUN   TestRegenPeaceful
+=== PAUSE TestRegenPeaceful
+=== RUN   TestRegenOtherGameModesAndDeath
+=== PAUSE TestRegenOtherGameModesAndDeath
+=== RUN   TestRegenFlashRounding
+=== PAUSE TestRegenFlashRounding
+=== RUN   TestRegenActionBarRules
+=== PAUSE TestRegenActionBarRules
+=== RUN   TestClassifyTables
+=== PAUSE TestClassifyTables
+=== RUN   TestCanChain
+=== PAUSE TestCanChain
+=== RUN   TestMatureCrops
+=== PAUSE TestMatureCrops
+=== RUN   TestFindConnected
+=== PAUSE TestFindConnected
+=== RUN   TestRollDropsOres
+=== PAUSE TestRollDropsOres
+=== RUN   TestRollDropsOther
+=== PAUSE TestRollDropsOther
+=== RUN   TestRollExperience
+=== PAUSE TestRollExperience
+=== RUN   TestRollLeafDrops
+=== PAUSE TestRollLeafDrops
+=== RUN   TestTotalOrdered
+=== PAUSE TestTotalOrdered
+=== RUN   TestActionBarMessage
+=== PAUSE TestActionBarMessage
+=== RUN   TestFlashCodesAndFormat
+=== PAUSE TestFlashCodesAndFormat
+=== RUN   TestVeinMinerOreChain
+=== PAUSE TestVeinMinerOreChain
+=== RUN   TestVeinMinerRefusals
+=== PAUSE TestVeinMinerRefusals
+=== RUN   TestVeinMinerCreative
+=== PAUSE TestVeinMinerCreative
+=== RUN   TestVeinMinerCrops
+=== PAUSE TestVeinMinerCrops
+=== RUN   TestVeinMinerSoils
+=== PAUSE TestVeinMinerSoils
+=== RUN   TestVeinMinerDurability
+=== PAUSE TestVeinMinerDurability
+=== RUN   TestVeinMinerEnchantments
+=== PAUSE TestVeinMinerEnchantments
+=== RUN   TestVeinMinerTree
+=== PAUSE TestVeinMinerTree
+=== RUN   TestVeinMinerSingleLogTree
+=== PAUSE TestVeinMinerSingleLogTree
+=== RUN   TestVeinMinerNoLeavesGroup
+=== PAUSE TestVeinMinerNoLeavesGroup
+=== RUN   TestLeafCleanupDirect
+=== PAUSE TestLeafCleanupDirect
+=== CONT  TestLocalModsInfo
+--- PASS: TestLocalModsInfo (0.00s)
+=== CONT  TestLeafCleanupDirect
+=== RUN   TestLeafCleanupDirect/waves,_drops_and_exceptions
+=== PAUSE TestLeafCleanupDirect/waves,_drops_and_exceptions
+=== RUN   TestLeafCleanupDirect/creative_has_no_drops
+=== PAUSE TestLeafCleanupDirect/creative_has_no_drops
+=== RUN   TestLeafCleanupDirect/cap_stops_at_768_and_still_throws_out_drops
+=== PAUSE TestLeafCleanupDirect/cap_stops_at_768_and_still_throws_out_drops
+=== RUN   TestLeafCleanupDirect/no_leaves_group
+=== PAUSE TestLeafCleanupDirect/no_leaves_group
+=== CONT  TestLeafCleanupDirect/waves,_drops_and_exceptions
+=== CONT  TestRollDropsOther
+--- PASS: TestRollDropsOther (0.00s)
+=== CONT  TestVeinMinerNoLeavesGroup
+=== CONT  TestVeinMinerSingleLogTree
+=== CONT  TestVeinMinerTree
+--- PASS: TestVeinMinerNoLeavesGroup (1.22s)
+=== CONT  TestVeinMinerEnchantments
+=== RUN   TestVeinMinerEnchantments/silk_touch
+=== PAUSE TestVeinMinerEnchantments/silk_touch
+=== RUN   TestVeinMinerEnchantments/fortune_and_experience
+=== PAUSE TestVeinMinerEnchantments/fortune_and_experience
+=== CONT  TestVeinMinerDurability
+=== RUN   TestVeinMinerDurability/breaks_on_the_third_extra_block
+=== PAUSE TestVeinMinerDurability/breaks_on_the_third_extra_block
+=== RUN   TestVeinMinerDurability/wear_without_breaking
+=== PAUSE TestVeinMinerDurability/wear_without_breaking
+=== RUN   TestVeinMinerDurability/unbreakable_tool
+=== PAUSE TestVeinMinerDurability/unbreakable_tool
+=== CONT  TestVeinMinerSoils
+=== RUN   TestVeinMinerSoils/sand_and_red_sand
+=== PAUSE TestVeinMinerSoils/sand_and_red_sand
+=== RUN   TestVeinMinerSoils/clay_and_gravel
+=== PAUSE TestVeinMinerSoils/clay_and_gravel
+=== CONT  TestVeinMinerCrops
+=== RUN   TestVeinMinerCrops/wheat
+=== PAUSE TestVeinMinerCrops/wheat
+=== RUN   TestVeinMinerCrops/immature_origin
+=== PAUSE TestVeinMinerCrops/immature_origin
+=== RUN   TestVeinMinerCrops/pitcher_lower_half
+=== PAUSE TestVeinMinerCrops/pitcher_lower_half
+=== CONT  TestVeinMinerCreative
+--- PASS: TestVeinMinerSingleLogTree (1.35s)
+=== CONT  TestVeinMinerRefusals
+=== RUN   TestVeinMinerRefusals/not_sneaking
+=== PAUSE TestVeinMinerRefusals/not_sneaking
+=== RUN   TestVeinMinerRefusals/adventure
+=== PAUSE TestVeinMinerRefusals/adventure
+=== RUN   TestVeinMinerRefusals/spectator
+=== PAUSE TestVeinMinerRefusals/spectator
+=== RUN   TestVeinMinerRefusals/wooden_pickaxe_on_iron
+=== PAUSE TestVeinMinerRefusals/wooden_pickaxe_on_iron
+=== RUN   TestVeinMinerRefusals/axe_on_ore
+=== PAUSE TestVeinMinerRefusals/axe_on_ore
+=== RUN   TestVeinMinerRefusals/empty_hand
+=== PAUSE TestVeinMinerRefusals/empty_hand
+=== CONT  TestVeinMinerOreChain
+=== CONT  TestFlashCodesAndFormat
+--- PASS: TestFlashCodesAndFormat (0.00s)
+=== CONT  TestActionBarMessage
+--- PASS: TestActionBarMessage (0.00s)
+=== CONT  TestTotalOrdered
+--- PASS: TestTotalOrdered (0.00s)
+=== CONT  TestRollLeafDrops
+--- PASS: TestRollLeafDrops (0.00s)
+=== CONT  TestRollExperience
+--- PASS: TestRollExperience (0.00s)
+=== CONT  TestRegenOtherGameModesAndDeath
+=== RUN   TestRegenOtherGameModesAndDeath/creative
+=== PAUSE TestRegenOtherGameModesAndDeath/creative
+=== RUN   TestRegenOtherGameModesAndDeath/adventure
+=== PAUSE TestRegenOtherGameModesAndDeath/adventure
+=== RUN   TestRegenOtherGameModesAndDeath/spectator
+=== PAUSE TestRegenOtherGameModesAndDeath/spectator
+=== RUN   TestRegenOtherGameModesAndDeath/dead_player
+=== PAUSE TestRegenOtherGameModesAndDeath/dead_player
+=== CONT  TestRollDropsOres
+--- PASS: TestRollDropsOres (0.00s)
+=== CONT  TestFindConnected
+=== RUN   TestFindConnected/order_and_groups
+=== RUN   TestFindConnected/accept_filter
+=== RUN   TestFindConnected/limit_and_truncation
+=== RUN   TestFindConnected/not_chained
+=== RUN   TestFindConnected/origin_is_not_returned
+--- PASS: TestFindConnected (0.00s)
+    --- PASS: TestFindConnected/order_and_groups (0.00s)
+    --- PASS: TestFindConnected/accept_filter (0.00s)
+    --- PASS: TestFindConnected/limit_and_truncation (0.00s)
+    --- PASS: TestFindConnected/not_chained (0.00s)
+    --- PASS: TestFindConnected/origin_is_not_returned (0.00s)
+=== CONT  TestMatureCrops
+--- PASS: TestMatureCrops (0.00s)
+=== CONT  TestCanChain
+--- PASS: TestCanChain (0.00s)
+=== CONT  TestClassifyTables
+--- PASS: TestClassifyTables (0.00s)
+=== CONT  TestRegenActionBarRules
+--- PASS: TestVeinMinerTree (1.92s)
+=== CONT  TestRegenFlashRounding
+--- PASS: TestRegenActionBarRules (0.50s)
+=== CONT  TestRegenSaturationHealing
+--- PASS: TestVeinMinerCreative (0.81s)
+=== CONT  TestRegenPeaceful
+=== RUN   TestRegenPeaceful/saturation_is_set_to_five_and_not_spent
+=== PAUSE TestRegenPeaceful/saturation_is_set_to_five_and_not_spent
+=== RUN   TestRegenPeaceful/saturation_cannot_heal_with_low_hunger
+=== PAUSE TestRegenPeaceful/saturation_cannot_heal_with_low_hunger
+=== RUN   TestRegenPeaceful/hunger_healing_spends_no_hunger
+=== PAUSE TestRegenPeaceful/hunger_healing_spends_no_hunger
+=== CONT  TestRegenHungerAndThresholds
+=== RUN   TestRegenHungerAndThresholds/hunger_heals_without_saturation_and_spends_one_hunger
+=== PAUSE TestRegenHungerAndThresholds/hunger_heals_without_saturation_and_spends_one_hunger
+=== RUN   TestRegenHungerAndThresholds/saturation_heals_at_hunger_18
+=== PAUSE TestRegenHungerAndThresholds/saturation_heals_at_hunger_18
+=== RUN   TestRegenHungerAndThresholds/saturation_cannot_heal_below_hunger_18
+=== PAUSE TestRegenHungerAndThresholds/saturation_cannot_heal_below_hunger_18
+=== RUN   TestRegenHungerAndThresholds/full_health_resets_progress
+=== PAUSE TestRegenHungerAndThresholds/full_health_resets_progress
+=== RUN   TestRegenHungerAndThresholds/saturation_below_three_does_not_heal_without_hunger
+=== PAUSE TestRegenHungerAndThresholds/saturation_below_three_does_not_heal_without_hunger
+=== CONT  TestRegenHeartbeat
+--- PASS: TestVeinMinerOreChain (1.04s)
+=== CONT  TestLeafCleanupDirect/cap_stops_at_768_and_still_throws_out_drops
+=== CONT  TestLeafCleanupDirect/no_leaves_group
+--- PASS: TestRegenFlashRounding (1.09s)
+=== CONT  TestLeafCleanupDirect/creative_has_no_drops
+=== CONT  TestVeinMinerEnchantments/silk_touch
+=== CONT  TestVeinMinerEnchantments/fortune_and_experience
+--- PASS: TestLeafCleanupDirect (0.00s)
+    --- PASS: TestLeafCleanupDirect/waves,_drops_and_exceptions (1.46s)
+    --- PASS: TestLeafCleanupDirect/cap_stops_at_768_and_still_throws_out_drops (0.57s)
+    --- PASS: TestLeafCleanupDirect/no_leaves_group (0.40s)
+    --- PASS: TestLeafCleanupDirect/creative_has_no_drops (0.55s)
+=== CONT  TestVeinMinerDurability/breaks_on_the_third_extra_block
+=== CONT  TestVeinMinerDurability/unbreakable_tool
+--- PASS: TestRegenSaturationHealing (2.95s)
+=== CONT  TestVeinMinerDurability/wear_without_breaking
+=== CONT  TestVeinMinerSoils/sand_and_red_sand
+--- PASS: TestVeinMinerEnchantments (0.00s)
+    --- PASS: TestVeinMinerEnchantments/silk_touch (0.57s)
+    --- PASS: TestVeinMinerEnchantments/fortune_and_experience (1.63s)
+=== CONT  TestVeinMinerSoils/clay_and_gravel
+=== CONT  TestVeinMinerCrops/wheat
+--- PASS: TestVeinMinerDurability (0.00s)
+    --- PASS: TestVeinMinerDurability/breaks_on_the_third_extra_block (0.93s)
+    --- PASS: TestVeinMinerDurability/wear_without_breaking (0.62s)
+    --- PASS: TestVeinMinerDurability/unbreakable_tool (0.77s)
+=== CONT  TestVeinMinerCrops/pitcher_lower_half
+--- PASS: TestRegenHeartbeat (4.05s)
+=== CONT  TestVeinMinerCrops/immature_origin
+=== CONT  TestVeinMinerRefusals/not_sneaking
+--- PASS: TestVeinMinerSoils (0.00s)
+    --- PASS: TestVeinMinerSoils/sand_and_red_sand (0.69s)
+    --- PASS: TestVeinMinerSoils/clay_and_gravel (0.78s)
+=== CONT  TestVeinMinerRefusals/wooden_pickaxe_on_iron
+=== CONT  TestVeinMinerRefusals/empty_hand
+--- PASS: TestVeinMinerCrops (0.00s)
+    --- PASS: TestVeinMinerCrops/wheat (0.88s)
+    --- PASS: TestVeinMinerCrops/pitcher_lower_half (0.73s)
+    --- PASS: TestVeinMinerCrops/immature_origin (0.55s)
+=== CONT  TestVeinMinerRefusals/axe_on_ore
+=== CONT  TestVeinMinerRefusals/spectator
+=== CONT  TestVeinMinerRefusals/adventure
+=== CONT  TestRegenOtherGameModesAndDeath/creative
+=== CONT  TestRegenOtherGameModesAndDeath/spectator
+=== CONT  TestRegenOtherGameModesAndDeath/dead_player
+=== CONT  TestRegenOtherGameModesAndDeath/adventure
+--- PASS: TestVeinMinerRefusals (0.00s)
+    --- PASS: TestVeinMinerRefusals/not_sneaking (0.65s)
+    --- PASS: TestVeinMinerRefusals/wooden_pickaxe_on_iron (0.74s)
+    --- PASS: TestVeinMinerRefusals/empty_hand (0.76s)
+    --- PASS: TestVeinMinerRefusals/axe_on_ore (0.76s)
+    --- PASS: TestVeinMinerRefusals/spectator (0.65s)
+    --- PASS: TestVeinMinerRefusals/adventure (0.64s)
+=== CONT  TestRegenPeaceful/saturation_is_set_to_five_and_not_spent
+=== CONT  TestRegenPeaceful/hunger_healing_spends_no_hunger
+=== CONT  TestRegenPeaceful/saturation_cannot_heal_with_low_hunger
+--- PASS: TestRegenOtherGameModesAndDeath (0.00s)
+    --- PASS: TestRegenOtherGameModesAndDeath/creative (0.67s)
+    --- PASS: TestRegenOtherGameModesAndDeath/spectator (0.68s)
+    --- PASS: TestRegenOtherGameModesAndDeath/dead_player (0.58s)
+    --- PASS: TestRegenOtherGameModesAndDeath/adventure (0.79s)
+=== CONT  TestRegenHungerAndThresholds/hunger_heals_without_saturation_and_spends_one_hunger
+=== CONT  TestRegenHungerAndThresholds/full_health_resets_progress
+=== CONT  TestRegenHungerAndThresholds/saturation_below_three_does_not_heal_without_hunger
+=== CONT  TestRegenHungerAndThresholds/saturation_cannot_heal_below_hunger_18
+--- PASS: TestRegenPeaceful (0.00s)
+    --- PASS: TestRegenPeaceful/hunger_healing_spends_no_hunger (1.20s)
+    --- PASS: TestRegenPeaceful/saturation_is_set_to_five_and_not_spent (1.62s)
+    --- PASS: TestRegenPeaceful/saturation_cannot_heal_with_low_hunger (2.09s)
+=== CONT  TestRegenHungerAndThresholds/saturation_heals_at_hunger_18
+--- PASS: TestRegenHungerAndThresholds (0.00s)
+    --- PASS: TestRegenHungerAndThresholds/full_health_resets_progress (1.34s)
+    --- PASS: TestRegenHungerAndThresholds/saturation_below_three_does_not_heal_without_hunger (1.97s)
+    --- PASS: TestRegenHungerAndThresholds/saturation_heals_at_hunger_18 (1.13s)
+    --- PASS: TestRegenHungerAndThresholds/hunger_heals_without_saturation_and_spends_one_hunger (4.08s)
+    --- PASS: TestRegenHungerAndThresholds/saturation_cannot_heal_below_hunger_18 (2.89s)
+PASS
+ok  	github.com/helix-bedrock/helix/plugin/localmods	15.405s

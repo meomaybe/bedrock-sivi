@@ -1,0 +1,102 @@
+Helix resource pack delivery (patch 0004) - test results
+
+== gofmt -l changed files ==
+gofmt -l: '' (exit 0)
+
+== go vet ==
+go vet changed packages: exit 0, output ''
+
+== go build ./... ==
+go build ./...: exit 0, output ''
+
+== go test -v -count=1 affected packages ==
+?   	github.com/helix-bedrock/helix/server/pack	[no test files]
+?   	github.com/helix-bedrock/helix/server/config	[no test files]
+=== RUN   TestOpen
+=== PAUSE TestOpen
+=== RUN   TestOpenNone
+=== PAUSE TestOpenNone
+=== RUN   TestOpenResourcePacks
+=== PAUSE TestOpenResourcePacks
+=== RUN   TestOpenResourcePacksSubpackVersion
+=== PAUSE TestOpenResourcePacksSubpackVersion
+=== RUN   TestOpenResourcePacksNone
+=== PAUSE TestOpenResourcePacksNone
+=== RUN   TestResourcePackZipIsReadable
+=== PAUSE TestResourcePackZipIsReadable
+=== CONT  TestOpen
+=== CONT  TestOpenResourcePacksNone
+=== CONT  TestOpenResourcePacks
+=== CONT  TestOpenNone
+--- PASS: TestOpenNone (0.04s)
+=== CONT  TestResourcePackZipIsReadable
+--- PASS: TestOpenResourcePacksNone (0.09s)
+=== CONT  TestOpenResourcePacksSubpackVersion
+--- PASS: TestOpen (0.13s)
+--- PASS: TestResourcePackZipIsReadable (0.18s)
+--- PASS: TestOpenResourcePacks (0.22s)
+--- PASS: TestOpenResourcePacksSubpackVersion (0.15s)
+PASS
+ok  	github.com/helix-bedrock/helix/test/server/pack	0.336s
+=== RUN   TestSilentClients
+--- PASS: TestSilentClients (10.09s)
+=== RUN   TestKickSkin
+--- PASS: TestKickSkin (0.01s)
+=== RUN   TestGuard
+--- PASS: TestGuard (0.00s)
+=== RUN   TestPacketLimits
+--- PASS: TestPacketLimits (0.00s)
+=== RUN   TestLimitLogs
+--- PASS: TestLimitLogs (0.00s)
+=== RUN   TestPacketLimitsFile
+--- PASS: TestPacketLimitsFile (0.01s)
+=== RUN   TestLANFindAndJoin
+--- PASS: TestLANFindAndJoin (2.25s)
+=== RUN   TestLoginOffline
+--- PASS: TestLoginOffline (0.01s)
+=== RUN   TestOutdatedClients
+--- PASS: TestOutdatedClients (0.00s)
+=== RUN   TestServerStep
+--- PASS: TestServerStep (0.00s)
+=== RUN   TestSilentClientTimesOut
+--- PASS: TestSilentClientTimesOut (0.05s)
+=== RUN   TestStepsEdits
+--- PASS: TestStepsEdits (0.00s)
+=== RUN   TestResourcePackDownload
+--- PASS: TestResourcePackDownload (0.01s)
+=== RUN   TestScreenTurnsAwayBeforeLogin
+--- PASS: TestScreenTurnsAwayBeforeLogin (0.01s)
+=== RUN   TestSignInToSignaling
+--- PASS: TestSignInToSignaling (0.02s)
+=== RUN   TestSignedInStatusKeepsUp
+--- PASS: TestSignedInStatusKeepsUp (0.13s)
+PASS
+ok  	github.com/helix-bedrock/helix/test/server/network	12.684s
+=== RUN   TestServerPort
+--- PASS: TestServerPort (0.01s)
+=== RUN   TestDefaultPermissionLevel
+--- PASS: TestDefaultPermissionLevel (0.00s)
+=== RUN   TestNewFileKeepsSettings
+--- PASS: TestNewFileKeepsSettings (0.00s)
+=== RUN   TestPropertiesWithByteOrderMark
+=== PAUSE TestPropertiesWithByteOrderMark
+=== RUN   TestPropertiesNumbers
+=== PAUSE TestPropertiesNumbers
+=== RUN   TestLimits
+--- PASS: TestLimits (0.15s)
+=== RUN   TestSettingsReachConfig
+--- PASS: TestSettingsReachConfig (0.02s)
+=== CONT  TestPropertiesWithByteOrderMark
+=== CONT  TestPropertiesNumbers
+--- PASS: TestPropertiesWithByteOrderMark (0.00s)
+--- PASS: TestPropertiesNumbers (0.00s)
+PASS
+ok  	github.com/helix-bedrock/helix/test/server/config	0.246s
+go test exit: 0
+
+summary: 29 top-level PASS, 0 top-level FAIL
+?   	github.com/helix-bedrock/helix/server/pack	[no test files]
+?   	github.com/helix-bedrock/helix/server/config	[no test files]
+ok  	github.com/helix-bedrock/helix/test/server/pack	0.336s
+ok  	github.com/helix-bedrock/helix/test/server/network	12.684s
+ok  	github.com/helix-bedrock/helix/test/server/config	0.246s

@@ -1,0 +1,40 @@
+bds_rootd 1.4.0 (native_bds/rootd/bds_rootd.cpp) build 2027-01-01, NDK r27c, ANDROID_API=30
+
+armeabi-v7a (dist/armeabi-v7a/bds_rootd — bản deploy trên RMX3235):
+  size   587,384 B
+  sha256 97db36c945886885ac5b9db6e48a8d6adcb140f0f3c069c0f24d1a4b17b7b0f9
+  (so với 1.3.0: 544,852 B sha256 261e7da4ebc014189e8beb07c726f209fcff34a34406d8b947b207c9e1b0b540;
+   bản cũ backup trên device: /data/local/tmp/native_bds/backups/bds_rootd_1.3.0.bak)
+arm64-v8a (dist/bds_rootd):
+  size   923,456 B
+  sha256 66e4e0c0332624cd6d629b6d811087c20d627c9f9879fb3fc0ad85abd45da0ce
+  (so với 1.3.0: 880,696 B)
+
+Thay đổi so với 1.3.0:
+  - kVersion = "1.4.0"
+  - thêm lệnh EXPORTBDS <world_folder>\t<dest_abs.mcworld> (tab-separated)
+  - ensure_layout tạo thêm <base>/exports
+  - ZIP store-only writer (CRC32 table, local header + data + central directory + EOCD,
+    UTF-8 flag 0x0800, tên '/' tương đối, từ chối symlink/không phải file thường)
+  - op_exportbds: validate folder (không '/', '\\', tab, newline, '..'), dest phải trong
+    path_allowed_for_host và kết thúc .mcworld; world phải tồn tại trong <base>/helix/worlds
+  - nhánh live: nếu loader_running && mode helix && stdin mở && level-name == folder →
+      gửi "__bds_export <staging>" qua stdin, poll loader.log từ offset trước lệnh tìm
+      bds_export_ok/bds_export_failed có dst=<staging> (timeout 240 s)
+  - nhánh offline: copy <base>/data/server.properties → tmp đổi level-name=folder, fork/exec
+      <base>/helix/helix -config <tmp> -export-bds <staging> -memwatch-dir= (cwd <base>/helix,
+      env GOMEMLIMIT=512MiB), chờ tối đa 240 s, kiểm tra staging/level.dat
+  - zip staging → dest_abs (.part.<pid> rồi rename), chown app uid/gid + chmod 0600 nếu đích
+      trong /data/data/, /data/user/, /data/user_de/ (khác: 0644)
+  - dọn staging .stage-*, .offline-*, .tmp-* trong <base>/exports (lúc bắt đầu + sau khi xong/lỗi)
+  - log rootd: "exportbds start world=... method=live|offline dest=..." /
+      "exportbds ok ... files=... bytes=... mcworld=... duration_ms=..." / lỗi "exportbds ... failed: ..."
+  - lưu ý: main loop của rootd đơn luồng → trong lúc EXPORTBDS (10–15 s) các request khác
+    (STATUS/CONSOLE/...) bị chờ; app hiển thị trạng thái exporting, tránh poll dồn.
+  - cảnh báo biên dịch còn lại (không đổi từ trước): bds_rootd.cpp:1397 warning unused-but-set 'full_size'.
+
+Lệnh build tái lập:
+  ANDROID_API=30 BDS_ABI=armeabi-v7a ANDROID_NDK_HOME=<ndk-r27c> ./build_loader.sh
+  ANDROID_API=30 ANDROID_NDK_HOME=<ndk-r27c> ./build_loader.sh
+  (build_loader.sh cũng build lại loader/stubs — loader không đổi: arm64 947,408 B sha256
+   129246b9...e0bff; armeabi-v7a 595,976 B; verify_stubs.py: TOTAL strong=0 weak=0)

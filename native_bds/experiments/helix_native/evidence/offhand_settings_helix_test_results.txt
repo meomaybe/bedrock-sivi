@@ -1,0 +1,22 @@
+== go test ./actor/player -run TestActingHand|TestUsingStackOffhand|TestMobSpawningLive -count=1 -v ==
+=== RUN   TestMobSpawningLive
+=== PAUSE TestMobSpawningLive
+=== RUN   TestActingHand
+=== PAUSE TestActingHand
+=== RUN   TestUsingStackOffhand
+=== PAUSE TestUsingStackOffhand
+=== CONT  TestMobSpawningLive
+--- PASS: TestMobSpawningLive (0.00s)
+=== CONT  TestUsingStackOffhand
+--- PASS: TestUsingStackOffhand (0.00s)
+=== CONT  TestActingHand
+--- PASS: TestActingHand (0.00s)
+PASS
+ok  	github.com/helix-bedrock/helix/actor/player	0.119s
+== go test ./test/debug/sim -run TestServerCommands -count=1 -v ==
+=== RUN   TestServerCommands
+=== PAUSE TestServerCommands
+=== CONT  TestServerCommands
+--- PASS: TestServerCommands (5.47s)
+PASS
+ok  	github.com/helix-bedrock/helix/test/debug/sim	5.573s

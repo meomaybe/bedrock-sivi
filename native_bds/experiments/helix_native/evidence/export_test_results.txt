@@ -1,0 +1,45 @@
+KẾT QUẢ TEST EXPORTBDS / .mcworld
+
+A) Test cô lập trên bản sao world (rootd 1.4.0 + helix-arm64-export, base=/data/local/tmp/nb_export_test,
+   uid 0, port 19133, không đụng production), 2027-01-01 06:51–06:54 +07:
+   - LIVE EXPORT (world active đang mở, server chạy):
+       lần 1 (bản ZIPP bug thiếu tên file trong local header — đã sửa): trả ok 9,9 s nhưng ZIP hỏng
+       lần 2 (đã sửa, thêm entry name vào local header):
+       {"ok":true,"world":"Bedrock level","dest":"/data/local/tmp/nb_export_test/out/live2.mcworld","method":"live","files":9,"bytes":88990457,"mcworld_bytes":88991393,"duration_ms":10110}
+       loader.log: bds_export_start 23:53:58.558Z (dst=.../.stage-28901-1798761238557)
+                   bds_export_ok   23:54:07.450Z time=8.892s (theo marker; rootd 10.1 s gồm zip)
+   - ERROR world không tồn tại: {"ok":false,"error":"world not found: worlds/Nope"}
+   - ERROR đuôi file sai:         {"ok":false,"error":"destination must end with .mcworld"}
+   - STOP server: {"ok":true,"stopped":true,"was_running":true,"ctl_stop_sent":true,...,"exit_code":0}
+   - OFFLINE EXPORT world active khi server đã dừng (helix -config tmp -export-bds staging -memwatch-dir=):
+       {"ok":true,"world":"Bedrock level","dest":"/data/local/tmp/nb_export_test/out/stopped.mcworld","method":"offline","files":9,"bytes":88990457,"mcworld_bytes":88991393,"duration_ms":9818}
+   - START helix lại sau export: {"ok":true,"started":true,"loader_pid":29224,"mode":"helix",...}
+   - exports/ staging và file config/log tạm: rỗng sau khi xong (đã dọn)
+   - ZIP live2.mcworld: testzip None, 9 entry, level.dat ở gốc (xem export_zip_listing.txt)
+   - Offline export world khác (Test World 2) khi server đang chạy world Bedrock level: ok, method=offline, 10.7 s
+
+B) Production (rootd 1.4.0 pid 31677 + helix bd6d95c0... pid 6019; world 'Bedrock level'):
+   - 06:58 +07: deploy helix bản patch 0001+0002 (hook __bds_export, chưa có FreeOSMemory) + rootd 1.4.0,
+     restart daemon (0 player), server 'Server started' 23:58:13Z, key loaded (identity key giữ nguyên).
+   - 06:59:53 – 07:00:06 +07: bấm nút Export .mcworld trên app → SAF CreateDocument (Downloads,
+     gợi ý 'Bedrock level-20270101-065937.mcworld') → LƯU:
+       rootd: exportbds start/ok world=Bedrock level method=live files=9 bytes=60388972 mcworld=60389908 duration_ms=12747
+       loader.log: bds_export_start 23:59:53.965Z → bds_export_ok 00:00:05.976Z time=12.011s
+       file: /sdcard/Download/Bedrock level-20270101-065937.mcworld 60,389,908 B sha256 598a148b...
+       cache file /data/user/0/com.bedrock.localbds/cache/exports/... đã xóa; staging rỗng
+       RSS helix sau export: 577,832 kB (Go heap giữ lại, chưa trả OS)
+   - 07:05 +07: thêm debug.FreeOSMemory() sau ExportBDS vào console.go (patch 0002), build mới
+     bd6d95c0729437b0575d878286f8744bc155215e9993a922566d3afff016f21c, deploy + RESTART (0 player).
+     RSS ngay sau RESTART: 136,608 kB.
+   - 07:06:56 – 07:07:08 +07: export lần 2 qua UI (file 'Bedrock level-20270101-070644.mcworld'):
+       loader.log: bds_export_start 00:06:56.892Z → bds_export_ok 00:07:07.833Z time=10.94s
+       rootd: exportbds ok ... duration_ms=11723, mcworld=60389908
+       file: 60,389,908 B sha256 7e33d5b0...a5d5 (testzip None)
+       RSS helix ngay sau export: 120,016 kB; 10 s sau vẫn 120,016 kB; 3 phút sau 120,016 kB
+       server vẫn chạy (loader_running=true, pid 6019), 'Server started' giữ nguyên, chưa restart.
+   - UIAutomator: nút 'Export .mcworld' hiện trong card world; khi export nút đổi 'Exporting…', các nút
+     Import/Refresh/Backup/Clone bị disable; xong hiện thông báo:
+     "Đã export 'Bedrock level' → .mcworld (57.6 MB, live, server vẫn chạy, 12.7s, 9 file)"
+   - Chưa test: export trong lúc có player online (lúc test 0 player), world lớn >2 GB, hết dung lượng đích,
+     nhiều lần export liên tiếp trong lúc player đang chơi (rootd đơn luồng sẽ chặn STATUS/CONSOLE ~10–15 s
+     trong lúc export), hủy giữa lúc export.

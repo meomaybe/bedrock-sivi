@@ -1,0 +1,132 @@
+===== date / uptime =====
+Thu Dec 31 20:52:54 +07 2026
+ 20:52:54 up 17 days, 10:17,  0 users,  load average: 2.72, 3.26, 3.38
+===== processes =====
+  8924    441 u0_a193      136084 com.bedrock.localbds
+ 32259      1 root           2548 bds_rootd
+ 32305  32259 root         1953268 ld-linux-aarch64.so.1
+===== dragonfly processes (must be empty) =====
+(no dragonfly process)
+===== /data/adb/service.d =====
+total 34
+drwxr-xr-x 2 root root 3452 2026-12-31 20:28 .
+drwx------ 8 root root 3452 2026-12-15 17:44 ..
+-rwxr-xr-x 1 root root 1377 2026-12-15 17:52 dragonfly.sh.disabled
+-rwxr-xr-x 1 root root 2663 2026-12-13 11:10 nexus-adb.sh
+-rwxr-xr-x 1 root root  837 2026-10-19 06:27 nexus.sh
+-rwxr-xr-x 1 root root 9567 2026-12-13 10:32 vnm_5mhz_opt.sh
+-rwxr-xr-x 1 root root  317 2026-10-16 18:42 wifi-tun-route.sh
+===== /data/adb/dragonfly (data kept) =====
+total 26694
+drwxr-xr-x 6 root root     3452 2026-12-31 20:28 .
+drwx------ 8 root root     3452 2026-12-15 17:44 ..
+-rw-r--r-- 1 root root   716193 2026-12-15 17:52 cacert.pem
+-rw-r--r-- 1 root root      747 2026-12-15 17:44 config.toml
+-rwxr-xr-x 1 root root 26542242 2026-12-15 17:52 dragonfly
+-rw-r--r-- 1 root root     8213 2026-12-31 20:28 dragonfly.log
+drwxr-xr-x 2 root root     3452 2026-12-15 17:44 keys
+drwxr-xr-x 2 root root     3452 2026-12-15 17:52 players
+drwxr-xr-x 2 root root     3452 2026-12-15 17:44 resources
+-rwxr-xr-x 1 root root      413 2026-12-15 17:52 start.sh
+-rwxr-xr-x 1 root root      440 2026-12-15 17:52 stop.sh
+===== listeners port 19132 (0x4ABC) / 19133 (0x4ABD) / LAN 7551 (0x1D7F) =====
+--- tcp/udp 4ABC/4ABD ---
+/proc/net/tcp6:   2: 00000000000000000000000000000000:4ABC 00000000000000000000000000000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0 114975684 1 0000000000000000 100 0 0 10 0
+/proc/net/tcp6:  18: 0000000000000000FFFF0000EA01A8C0:4ABC 0000000000000000FFFF00005301A8C0:B160 06 00000000:00000000 03:00000CE0 00000000     0        0 0 3 0000000000000000
+/proc/net/tcp6:  20: 0000000000000000FFFF0000EA01A8C0:4ABC 0000000000000000FFFF00005301A8C0:83C0 06 00000000:00000000 03:00000111 00000000     0        0 0 3 0000000000000000
+--- udp 1D7F (LAN discovery 7551) ---
+/proc/net/udp6: 1096: 00000000000000000000000000000000:1D7F 00000000000000000000000000000000:0000 07 00000000:00000000 00:00000000 00000000     0        0 114976469 2 0000000000000000 0
+--- sockets of BDS pid ---
+pid=32305
+lrwx------ 1 root root 64 2026-12-31 20:52 10 -> socket:[114975684]
+lrwx------ 1 root root 64 2026-12-31 20:52 19 -> socket:[114976469]
+===== meminfo =====
+MemTotal:        3975152 kB
+MemFree:           69548 kB
+MemAvailable:     937692 kB
+SwapTotal:       2981360 kB
+SwapFree:        2122320 kB
+===== data/server.properties (effective) =====
+server-name=Dinhmc's Server
+gamemode=survival
+force-gamemode=false
+difficulty=easy
+allow-cheats=false
+max-players=10
+online-mode=false
+allow-list=false
+server-port=19132
+enable-lan-visibility=true
+level-name=Bedrock level
+level-seed=
+view-distance=16
+tick-distance=4
+player-idle-timeout=0
+max-threads=6
+compression-threshold=1
+texturepack-required=false
+content-log-file-enabled=false
+default-player-permission-level=member
+chat-restriction=None
+disable-player-interaction=false
+client-side-chunk-generation-enabled=true
+===== sha256 data vs bdsbox server.properties =====
+4c9a8a3281d1611856ba09b29798791e067acbc6cf1f272e71b886e67aa24d76  /data/local/tmp/native_bds/data/server.properties
+aec9a5f13c928716a7cb15b4c06d4da118786341e3c405c6adce49ec2b0f94a3  /data/local/tmp/native_bds/bdsbox/bds/server.properties
+===== bdsbox/bds =====
+total 260405
+drwxrwxrwx 15 shell shell      3452 2026-12-31 20:40 .
+drwxrwxrwx  6 shell shell      3452 2026-12-31 20:30 ..
+-rw-r--r--  1 root  root          0 2026-12-31 20:52 Dedicated_Server.txt
+-rw-rw-rw-  1 shell shell         3 2026-11-19 23:02 allowlist.json
+-rwxrwxrwx  1 shell shell 266257312 2026-11-19 23:29 bedrock_server
+-rw-rw-rw-  1 shell shell     43868 2026-11-19 23:02 bedrock_server_how_to.html
+drwxrwxrwx 77 shell shell      3452 2026-12-31 20:29 behavior_packs
+drwxrwxrwx  3 shell shell      3452 2026-12-31 20:29 config
+drwxrwxrwx  2 shell shell      3452 2026-12-31 20:29 data
+drwxrwxrwx  9 shell shell      3452 2026-12-31 20:29 definitions
+drwxr-xr-x  2 root  root       3452 2026-12-31 20:30 development_behavior_packs
+drwxr-xr-x  2 root  root       3452 2026-12-31 20:30 development_resource_packs
+drwxr-xr-x  2 root  root       3452 2026-12-31 20:30 development_skin_packs
+drwxr-xr-x  2 root  root       3452 2026-12-31 20:30 minecraftpe
+-rw-r--r--  1 root  root        251 2026-12-31 20:37 packet-statistics.txt
+-rw-rw-rw-  1 shell shell      1121 2026-11-19 23:02 packetlimitconfig.json
+-rw-rw-rw-  1 shell shell         3 2026-11-19 23:02 permissions.json
+drwxr-xr-x  2 root  root       3452 2026-12-31 20:30 premium_cache
+-rw-rw-rw-  1 shell shell      8548 2026-11-19 23:05 profanity_filter.wlist
+-rw-rw-rw-  1 shell shell       398 2026-11-19 23:02 release-notes.txt
+drwxrwxrwx 69 shell shell      3452 2026-12-31 20:29 resource_packs
+===== bds versions on disk =====
+drwxrwxrwx 15 shell shell 3452 2026-12-31 20:40 /data/local/tmp/native_bds/bdsbox/bds
+drwxrwxrwx 14 shell shell 3452 2026-12-31 20:13 /data/local/tmp/native_bds/bdsbox/bds_1.21.130.4
+===== rootd / binaries =====
+-rwxr-xr-x 1 shell shell 546160 2026-12-31 20:40 /data/local/tmp/native_bds/bds_rootd
+-rw-r--r-- 1 root  root   29904 2026-12-31 20:52 /data/local/tmp/native_bds/data/logs/loader.log
+-rw-r--r-- 1 root  root    3940 2026-12-31 20:40 /data/local/tmp/native_bds/data/logs/rootd.log
+652b85c54f0538eb8fbc8c9a43496d1f693aff01ad5a2469d5dea655b450d713  /data/local/tmp/native_bds/bds_rootd
+===== tail rootd.log =====
+[2026-12-31 20:29:14.672][rootd] loader pid=14710 exited, code=0
+[2026-12-31 20:29:14.673][rootd] stop_loader ctl=1 sigterm=0 sigkill=0 exited=1
+[2026-12-31 20:30:19.055][rootd] synced server.properties -> /data/local/tmp/native_bds/bdsbox/bds/server.properties
+[2026-12-31 20:30:19.056][rootd] spawned box64 BDS pid=25631 cwd=/data/local/tmp/native_bds/bdsbox/bds
+[2026-12-31 20:38:11.234][rootd] loader pid=25631 exited, code=143
+[2026-12-31 20:38:11.235][rootd] stop_loader ctl=1 sigterm=1 sigkill=0 exited=1
+[2026-12-31 20:40:01.516][rootd] termination signal received, stopping loader ...
+[2026-12-31 20:40:01.517][rootd] bds_rootd exiting
+[2026-12-31 20:40:03.191][rootd] bds_rootd 1.2.0 starting: base=/data/local/tmp/native_bds socket=/data/data/com.bedrock.localbds/files/rootd.sock peer_uid=10193 mode=box64
+[2026-12-31 20:40:03.193][rootd] listening on /data/data/com.bedrock.localbds/files/rootd.sock (token file /data/data/com.bedrock.localbds/files/rootd.token)
+[2026-12-31 20:40:09.398][rootd] synced server.properties -> /data/local/tmp/native_bds/bdsbox/bds/server.properties
+[2026-12-31 20:40:09.399][rootd] spawned box64 BDS pid=32305 cwd=/data/local/tmp/native_bds/bdsbox/bds
+===== tail loader.log =====
+/gamerule <rule: IntGameRule> [value: int]
+/gamerule locatorbar [value: Boolean]
+┬º2Tip: Use the <tab> key while typing a command to auto-complete the command or its arguments
+[2026-12-31 13:48:03:506 INFO] ┬º2--- Showing help page 4 of 4 (/help <page>) ---
+/serveridentity <action: ServerIdentityAction>
+/tell <target: target> <message: message>
+/tellraw <target: target> <raw json message: json>
+/w <target: target> <message: message>
+┬º2Tip: Use the <tab> key while typing a command to auto-complete the command or its arguments
+[2026-12-31 13:49:31:452 INFO] There are 0/10 players online:
+
+[2026-12-31 13:52:34:956 INFO] Running AutoCompaction...

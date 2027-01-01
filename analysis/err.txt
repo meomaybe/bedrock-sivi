@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "C:\Users\Dinhmc\Documents\bedrock_sivi\analysis\elfscan.py", line 311, in <module>
+    main()
+  File "C:\Users\Dinhmc\Documents\bedrock_sivi\analysis\elfscan.py", line 307, in main
+    args.fn(e, args)
+  File "C:\Users\Dinhmc\Documents\bedrock_sivi\analysis\elfscan.py", line 245, in cmd_disasm
+    print(line)
+  File "C:\Users\Dinhmc\AppData\Local\Programs\Python\Python312\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode characters in position 53-56: character maps to <undefined>

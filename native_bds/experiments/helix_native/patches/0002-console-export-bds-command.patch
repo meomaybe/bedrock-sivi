@@ -1,0 +1,46 @@
+diff --git a/cmd/helix/console.go b/cmd/helix/console.go
+index 797a5ec..f060d3e 100644
+--- a/cmd/helix/console.go
++++ b/cmd/helix/console.go
+@@ -5,7 +5,9 @@ import (
+ 	"context"
+ 	"io"
+ 	"log/slog"
++	"runtime/debug"
+ 	"strings"
++	"time"
+ 
+ 	"github.com/helix-bedrock/helix-data/commandword"
+ 
+@@ -30,6 +32,31 @@ func readConsole(ctx context.Context, log *slog.Logger, srv *helix.Server, in io
+ 		if line == "" {
+ 			continue
+ 		}
++		// Local mod for the Android local server: export the running world to a
++		// new BDS world without stopping the server. The daemon sends this
++		// private console line and waits for bds_export_ok / bds_export_failed
++		// in the log. It is not a Minecraft command and cannot be typed by a
++		// player in game.
++		if dst, ok := strings.CutPrefix(line, "__bds_export "); ok {
++			dst = strings.TrimSpace(dst)
++			if dst == "" {
++				log.Error("bds_export_failed", "err", "empty destination")
++				continue
++			}
++			start := time.Now()
++			log.Info("bds_export_start", "dst", dst)
++			err := srv.ExportBDS(dst, nil)
++			if err != nil {
++				log.Error("bds_export_failed", "dst", dst, "err", err)
++			} else {
++				log.Info("bds_export_ok", "dst", dst, "time", time.Since(start).Round(time.Millisecond))
++			}
++			// The export allocates a full copy of the world and the BDS
++			// encoder state; hand it back to the OS right away (the Go heap
++			// otherwise keeps it resident, which matters on phones).
++			debug.FreeOSMemory()
++			continue
++		}
+ 		out := srv.RunCommandAndWait(line)
+ 		if out == nil && line == commandword.Stop {
+ 			log.Info("Stopping the server")

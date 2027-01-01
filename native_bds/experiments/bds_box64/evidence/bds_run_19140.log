@@ -1,0 +1,43 @@
+[[31mBOX64[0m] Error initializing native libidn2.so.0 (last dlerror is libidn2.so: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libssh.so.4 (last dlerror is libssh.so.4: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libpsl.so.5 (last dlerror is libpsl.so.5: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libssl.so.3 (last dlerror is libssl.so.3: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libcrypto.so.3 (last dlerror is libcrypto.so.3: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libgssapi_krb5.so.2 (last dlerror is libgssapi_krb5.so.2: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libzstd.so.1 (last dlerror is libzstd.so: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libbrotlidec.so.1 (last dlerror is libbrotlidec.so.1: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libz.so.1 (last dlerror is libz.so: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libgnutls.so.30 (last dlerror is libgnutls.so: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libp11-kit.so.0 (last dlerror is libp11-kit.so.0: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libunistring.so.2 (last dlerror is libunistring.so.5: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libtasn1.so.6 (last dlerror is libtasn1.so.6: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libnettle.so.8 (last dlerror is libnettle.so: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libhogweed.so.6 (last dlerror is libhogweed.so.6: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libgmp.so.10 (last dlerror is libgmp.so: cannot open shared object file: No such file or directory)
+[[31mBOX64[0m] Error initializing native libkrb5.so.3 (last dlerror is libkrb5.so: cannot open shared object file: No such file or directory)
+NO LOG FILE! - Failed to up file descriptor limit Operation not permitted
+NO LOG FILE! - setting up server logging...
+[2026-12-31 12:47:53:085 INFO] Starting Server
+[2026-12-31 12:47:53:088 INFO] Version: 1.21.130.4
+[2026-12-31 12:47:53:088 INFO] Session ID: 2d9bfcd2-4a51-4726-be3c-256c315aa951
+[2026-12-31 12:47:53:089 INFO] Build ID: 39448927
+[2026-12-31 12:47:53:089 INFO] Branch: r/21_u13
+[2026-12-31 12:47:53:089 INFO] Commit ID: e672f33702ce73fed7df91a6530bc79c4f8ba656
+[2026-12-31 12:47:53:089 INFO] Configuration: Publish
+[2026-12-31 12:47:53:169 INFO] Level Name: Bedrock level
+[2026-12-31 12:47:53:686 INFO] No CDN config file found at: cdn_config.json for dedicated server
+[2026-12-31 12:47:53:687 INFO] Game mode: 0 Survival
+[2026-12-31 12:47:53:693 INFO] Difficulty: 1 EASY
+[2026-12-31 12:47:53:851 WARN] Content logging to console is disabled.  Enable it with content-log-console-output-enabled=true in server.properties
+[2026-12-31 12:48:12:510 INFO] Opening level 'worlds/Bedrock level/db'
+[2026-12-31 12:48:24:111 INFO] Pack Stack - None
+[2026-12-31 12:50:12:484 INFO] IPv4 supported, port: 19140: Used for gameplay
+[2026-12-31 12:50:12:484 INFO] IPv6 supported, port: 19141: Used for gameplay
+[2026-12-31 12:50:13:664 INFO] Server started.
+[2026-12-31 12:50:13:702 INFO] ================ TELEMETRY MESSAGE ===================
+[2026-12-31 12:50:13:702 INFO] Server Telemetry is currently not enabled. 
+[2026-12-31 12:50:13:703 INFO] Enabling this telemetry helps us improve the game.
+[2026-12-31 12:50:13:703 INFO] 
+[2026-12-31 12:50:13:703 INFO] To enable this feature, add the line 'emit-server-telemetry=true'
+[2026-12-31 12:50:13:703 INFO] to the server.properties file in the handheld/src-server directory
+[2026-12-31 12:50:13:703 INFO] ======================================================

@@ -1,0 +1,853 @@
+sysroot: C:\Users\Dinhmc\AppData\Local\Temp\opencode\ndk\android-ndk-r27c\toolchains\llvm\prebuilt\windows-x86_64\sysroot\usr\lib\aarch64-linux-android\34
+closure (runtime lookup order: stubs > bundled > sysroot):
+  libdl.so                     sysroot
+  libc.so                      sysroot
+  libm.so                      sysroot
+  liblog.so                    sysroot
+  libpairipcore.so             bundled
+  libc++_shared.so             bundled
+  libMallocRedirect.so         bundled
+  libGLESv2.so                 stub
+  libz.so                      sysroot
+  libPlayFabMultiplayer.so     bundled
+  libEGL.so                    stub
+  libfmod.so                   stub
+  libHttpClient.Android.so     bundled
+  libmaesdk.so                 bundled
+  libandroid.so                sysroot
+  libminecraftpe.so            bundled
+
+DT_NEEDED stub coverage for libminecraftpe.so:
+  libGLESv2.so     -> stub SONAME=libGLESv2.so exports=113
+  libEGL.so        -> stub SONAME=libEGL.so exports=19
+  libfmod.so       -> stub SONAME=libfmod.so exports=62
+
+Imports of libminecraftpe.so satisfied by stubs:
+  libGLESv2.so      82 symbols
+  libEGL.so         16 symbols
+      eglChooseConfig, eglCreateContext, eglCreateWindowSurface, eglDestroyContext, eglDestroySurface, eglGetConfigAttrib, eglGetDisplay, eglGetError, eglGetProcAddress, eglInitialize, eglMakeCurrent, eglQueryString, eglSwapBuffers, eglSwapInterval, eglTerminate, eglWaitClient
+  libfmod.so        62 symbols
+      non-mangled: FMOD_Memory_GetStats, FMOD_System_Create; mangled FMOD:: methods: 60
+  libbdsshims.so     9 symbols
+      _ZTHN11ChunkSource17gPerfIsClientSideE, _ZTHN2v88internal12trap_handler21g_thread_in_wasm_codeE, _ZTHN6cohtml13tlViewContextE, _ZTHN6cohtml17gTLSExecutionRoleE, _ZTHN6cohtml18tlExecuteWorkGuardE, _ZTHN6cohtml18tlsLinearAllocatorE, _ZTHN6renoir16tlsTempAllocatorE, _ZTHN6renoir17tlsFrameAllocatorE, _ZTHN6renoir20tlsFrontendAllocatorE
+
+Residual unresolved imports per closure module:
+  libpairipcore.so             unresolved=0 (strong=0 weak=0)
+  libc++_shared.so             unresolved=0 (strong=0 weak=0)
+  libMallocRedirect.so         unresolved=0 (strong=0 weak=0)
+  libPlayFabMultiplayer.so     unresolved=0 (strong=0 weak=0)
+  libHttpClient.Android.so     unresolved=0 (strong=0 weak=0)
+  libmaesdk.so                 unresolved=0 (strong=0 weak=0)
+  libminecraftpe.so            unresolved=0 (strong=0 weak=0)
+TOTAL strong=0 weak=0
+
+Stub export counts: libEGL.so=19, libGLESv2.so=113, libbdsshims.so=9, libfmod.so=62
+Loader: machine=EM_AARCH64 type=ET_DYN DT_NEEDED=['liblog.so', 'libdl.so', 'libm.so', 'libc.so']
+
+--- Android app / root bridge addendum ---
+Android controller bridge (android_app/, package com.bedrock.localbds, arm64-v8a):
+  libbds_ctrl_jni.so       pure utility JNI: server.properties parse/upsert/validate,
+                           log parse/filter, sha256, local file I/O, AF_UNIX exchange;
+                           does NOT dlopen libminecraftpe.so or libpairipcore.so.
+  native_bds/dist/bds_rootd                 privileged daemon; DT_NEEDED = liblog libm libdl libc
+  native_bds/dist/bds_android_loader        PIE; new flags --worlds-dir --packs-dir --serve --no-ipc
+                                            --ipc-socket --fifo --pairip-policy --jni-gameactivity
+  android_app/scripts/root_daemon.sh        start|stop|status|foreground (only started via su once)
+PairIP audit (native_bds/loader/pairip_check.*, native_bds/pairip/pairip_profile.json):
+  libpairipcore.so 608120 bytes sha256 816226fe9006702bc85e0524be19962ed734993db1b59f178af8b6a5c89599a2
+  exports JNI_OnLoad/JNI_OnUnload/ExecuteProgram; 7 init_array constructors are NOT patched
+  policy warn (default) | strict (refuses dlopen, loader exit code 7) | off
+  See docs/NATIVE_APP_LIMITATIONS.md and analysis/bootstrap_graph.md.
+Re-run python analysis/verify_stubs.py after any change under native_bds/stubs/.
+
+--- armeabi-v7a (32-bit) build addendum (BDS_ABI=armeabi-v7a) ---
+Built with armv7a-linux-androideabi34-clang(++) (same NDK r27c); output in native_bds/dist/armeabi-v7a/.
+  bds_android_loader   ELF32, Machine=ARM, PIE (ET_DYN), DT_NEEDED=liblog libdl libm libc
+                       (no -landroid: system libandroid.so pulls libgui.so -> libEGL stub lacks eglDestroySyncKHR)
+  bds_rootd            ELF32, Machine=ARM, PIE (ET_DYN), DT_NEEDED=liblog libm libdl libc
+  stubs/               ELF32 ARM; same export counts: libEGL.so=19, libGLESv2.so=113, libbdsshims.so=9, libfmod.so=62
+  loader flags         --worlds-dir --packs-dir --serve --no-ipc --ipc-socket --fifo
+                       --pairip-policy --jni-gameactivity; ELF meta + PairIP audit parse ELF32 & ELF64
+  signal_guard         __arm__ branch reads uc_mcontext.arm_pc/arm_sp/arm_lr/fault_address
+  trampoline           loader/trampoline_arm.cpp (AAPCS32 hidden sret r0) in place of trampoline.S
+  caveat               lib/ has only arm64-v8a libminecraftpe.so/libpairipcore.so; no 32-bit game lib
+                       exists here, so real dlopen/server run on armeabi-v7a is not possible yet.
+                       bds_offsets.json / recon_offsets.cpp hold arm64-v8a offsets; on ARM32 the loader
+                       logs a warning and skips the arm64 dlsym-vs-offset cross-check (the recon table
+                       is still printed after dlopen, and by --list-offsets, for reference only).
+  verify_stubs.py      stays scoped to lib/arm64-v8a + dist/stubs (no 32-bit libminecraftpe.so to audit).
+  loader flags         no -landroid (system libandroid.so pulls libgui.so -> libEGL stub lacks
+                       eglDestroySyncKHR when re-execing with stubs/ in LD_LIBRARY_PATH).
+  device smoke test    RMX3235 Android 11 armeabi-v7a (Magisk, SELinux Enforcing), 2026-12-30:
+                       APK universal 17314914 B sha256 B678C6F954D1963E6E1A304B4F12582ED417DA36C2F6F3B7355C7F51FA8D937A
+                       installed (uid 10193); bds_rootd ELF32 listening in app filesDir, app dashboard
+                       "daemon OK"; Settings loaded data/server.properties; Worlds listed "Bedrock level";
+                       Console "status" -> "ERROR: loader is not running"; Dashboard Start spawned loader:
+                       bds_android_loader 1.0.0 (armeabi-v7a headless loader, ARM (32-bit)) -> offsets loaded
+                       -> Headless AppPlatform -> 4 stubs preloaded -> target library not found:
+                       /data/local/tmp/native_bds/lib/libminecraftpe.so (exit 1; 32-bit game lib absent).
+
+--- arm64-v8a API 30 rebuild + arm64-on-32-bit-userspace experiment (2026-12-30) ---
+dist/ arm64 rebuilt with ANDROID_API=30 to match bionic Android 11 (API 34 backup kept outside repo):
+  bds_android_loader   945808 B  sha256 03d7a761...2945ff0  ELF64 EM_AARCH64 ET_DYN PIE
+  bds_rootd            870944 B  sha256 6a6dc936...c8c544   ELF64 EM_AARCH64 ET_DYN PIE
+  stubs/               ELF64: libbdsshims.so=4720, libEGL.so=6432, libfmod.so=10800, libGLESv2.so=24232 B
+  verify_stubs.py      re-run after rebuild: TOTAL strong=0 weak=0
+  Loader: machine=EM_AARCH64 type=ET_DYN DT_NEEDED=['liblog.so', 'libdl.so', 'libm.so', 'libc.so']
+  (script default remains ANDROID_API=34; pass ANDROID_API=30 to reproduce this build)
+  installed 32-bit runtime/APK/daemon (pid 12302) untouched.
+
+arm64-on-32-bit experiment on RMX3235 (Android 11 SDK 30, kernel 4.14.193 aarch64, armeabi-v7a userspace):
+  64-bit bionic from official arm64-v8a-30_r02 system image:
+    linker64 1441712 B, libc.so 977992 B, libdl.so 14176 B, libm.so 222512 B
+      (extracted from /system/apex/com.android.runtime.apex -> apex_payload.img ext4)
+    libz.so 90712 B (from /system/lib64); libdl_android.so 10320 B
+    initial run: liblog.so + libandroid.so = NDK r27c link-time stubs (no-op);
+      liblog.so later replaced by real Android 11 lib + real libc++.so (see below); libandroid stays stub
+  device layout: /data/local/tmp/lk11 (linker64);
+    /data/local/tmp/native_bds64/{bds_android_loader_r11 (PT_INTERP->/data/local/tmp/lk11),
+      sys64r11/{libc,libdl,libm,libz,libdl_android,liblog,libandroid}.so + ld-android.so->lk11,
+      stubs/, lib/ (11 arm64-v8a libs), bds_offsets.json, run_probe.sh}
+    run: sh /data/local/tmp/native_bds64/run_probe.sh  (add --verbose for details)
+  probe result (exit 0):
+    pairip_check libpairipcore.so 608120 B sha_match=1 exports_ok=1 init_array=7
+    4 stubs preloaded + self-test OK; dlopen(RTLD_NOW|RTLD_LOCAL) OK
+    constructors(.init_array) finished in 201.7 ms (1883 entries libminecraftpe + 7 libpairipcore)
+    20 modules loaded, mapped span=343671408 B, base=0x7d7ac10000
+    dlsym MATCH x4: JNI_OnLoad=base+0x7b9ac0c, GameActivity_onCreate=base+0x74b4938,
+      GameActivity_register=base+0x74b037c, Java_..._initializeNativeCode=base+0x74b1444
+  negative tests (expected, known limits — not PairIP crash):
+    --run (zero this/args): SIGSEGV addr=0x0 pc=base+0xecca468 (entry 0xecca1bc + 0x2ac), rc=139
+    --jni-gameactivity (synthetic JNIEnv/JavaVM): SIGSEGV addr=0x0 pc=base+0x136e3e70, rc=139
+  earlier same probe with Android 8 linker64/libc/libdl (qiling rootfs): also PROBE OK, ~308.6 ms.
+  full arm64-v8a-30_r02.zip downloaded (548363615 B, EOCD OK) and /system/lib64 extracted
+  (497 entries) via native_bds/experiments/arm64_on_32bit/extract_system_libs.py:
+    real liblog.so 72008 B sha256 3f7a866098c04e8f215e43d9e662c7333a05d3ba607e76cbb62d8eb0a53572cc
+      DT_NEEDED libc++.so libc.so libm.so libdl.so; 90 undefined -> 12 by real libc++.so
+      (710816 B sha256 e9215107e52e11c3471f4c8ebfc8807bb7d4c6769ea3782d65fdc829c0cfdbf6) + 78 by real libc.so, 0 unresolved
+    real libandroid.so 146984 B sha256 57d7f1149904d904e14c79135f3d6ef8282b098dec497e9337dda59ee786f60c
+      DT_NEEDED has 27 libs (libgui/libhwui/libandroid_runtime/libharfbuzz_ng/libEGL/libGLESv2/...)
+      -> NOT swapped into probe (pulls graphics stack, conflicts with project EGL/GLES stubs);
+         libandroid stays NDK r27c stub (covers all 38 liblog/libandroid game imports).
+    real libnativewindow.so 28448 B (32a1fe78...), libvulkan.so 173816 B (0e078f65...), libz.so 90712 B (846789c3...)
+    real liblog.so + real libc++.so pushed to /data/local/tmp/native_bds64/sys64r11/
+      (old NDK liblog stub backed up at /data/local/tmp/native_bds64/liblog.so.ndkstub.bak;
+       libandroid.so stays NDK stub sha256 21d216bd...17f02)
+      on-device probe re-run 2026-12-31 (RMX3235 via adb wireless debugging): PROBE OK rc=0,
+      pairip_check sha_match=1 exports_ok=1 init_array=7, constructors 218.4 ms,
+      21 modules loaded, 4/4 dlsym MATCH, loader logs visible in logcat tag BDSLoader;
+      --jni-gameactivity rc=139 SIGSEGV pc=+0x136e3e70; --run rc=139 SIGSEGV pc=+0xecca468
+      (same expected null-deref offsets as before).
+  not a working server yet: libandroid still no-op stub, no real ART JNIEnv/Activity,
+  no ServerInstance/StartupArguments object graph. Scratch test64/probe64.sh/bds64root/hello64d removed.
+  Re-run python analysis/verify_stubs.py after any change under native_bds/stubs/.
+
+--- jni_host.cpp GetEnv/AttachCurrentThread fix + RE crash sites (2026-12-31) ---
+RE (static, capstone/pyelftools; written to analysis/bootstrap_graph.md 2.7/2.8):
+  --run crash 0xecca468: initializeServer 0xecca2c0 ldr x8,[this+0x120]; cbz x8 -> 0xecca460:
+    ldr x9,[0x1417c880] (=0, .bss) ; str w24 (=0xdeadc0de) -> SIGSEGV addr=0.
+    Second guard 0xecca2cc tbz -> 0xecca474 uses [0x1417c888]; 7 trap stores in function.
+    ctor 0xecc88ec sets this+0x120/+0x128/+0x130 from [x20+0/+8/0x10], x20=[x23+8] (factory x0+0x18).
+  --jni-gameactivity crash 0x136e3e70: JNI_OnLoad -> 0xd9fbbe8 -> 0x136e3e38(holder,vm,name);
+    helper 0x136e39a8 calls JavaVM.GetEnv(vm,&env,0x10004) [vtable+0x30], on -2 AttachCurrentThread
+    [vtable+0x20], then PushLocalFrame [env+0x98]; old fake VM table returned 0 without writing *penv
+    -> x19=[sp+0x10]=0 -> 0x136e3e70 ldr x8,[x19]. JNI_OnLoad=0x7b9ac0c; 0xd9fbbe0->0x136e40a0 stores vm;
+    0xd9fbbe4->0x136e3c80 returns holder 0x14431ac0.
+loader fix: native_bds/loader/jni_host.cpp g_vm_table GetEnv/AttachCurrentThread/AttachCurrentThreadAsDaemon
+  write *penv = &g_env_slot (fake JNIEnv*) and return JNI_OK; DetachCurrentThread/DestroyJavaVM return JNI_OK.
+rebuild: NDK r27c re-downloaded to Temp/opencode/ndk/android-ndk-r27c; ANDROID_API=30 ./build_loader.sh:
+  dist/bds_android_loader 946000 B sha256 570104be0b34bbd92d04439d6339483165f336fdef8bb9f55f05f55df8f78bac (+192 B)
+  dist/bds_rootd          870944 B sha256 6a6dc9360cdcbd2fa78361f60b7180e2cd6cef08846494476fab0b6ba3c8c544 (unchanged)
+  stubs unchanged; python analysis/verify_stubs.py: TOTAL strong=0 weak=0
+  loader DT_NEEDED=['liblog.so','libdl.so','libm.so','libc.so']; old loader backup: Temp/opencode/bds_android_loader.api30.pre_jnifix.bak
+device re-test on RMX3235 (192.168.1.234:37245, 2026-12-31 19:09):
+  patch PT_INTERP -> bds_android_loader_r11 sha256 68d3b13911bd66e818299ea5dff52858e4b44a7fbb3a8894c70b484657aa6e51
+    (old device loader backed up /data/local/tmp/native_bds64/bds_android_loader_r11.pre_jnifix.bak)
+  sh run_probe.sh -> PROBE OK rc=0 (base=0x7d8e143000)
+  sh run_probe.sh --jni-gameactivity -> rc=0; JNI_OnLoad returned 0x0 (0) (no SIGSEGV at +0x136e3e70;
+    FindClass fake returns null -> "Failed to initialize JavaClassLoader" path -> return 0)
+  sh run_probe.sh --run -> rc=139 SIGSEGV addr=0 pc=base+0xecca468 (unchanged, expected cold trap)
+  runtime 32-bit /data/local/tmp/native_bds + bds_rootd pid 12302 untouched.
+
+--- --fake-context experiment + final loader build (2026-12-31) ---
+loader change: native_bds/loader/bds_android_loader.cpp adds opt-in --fake-context (only with --run):
+  fills this+0x120 (0x80 B, byte0=1), this+0x130 (0x100 B zero),
+  args+0x348 -> wrapper {[0]=mask 0, [+0x18]=mask 0}; logs runtime globals
+  [0x14177540/48/50]. RE details in analysis/bootstrap_graph.md 2.9.
+rebuild: NDK r27c; ANDROID_API=30 ./build_loader.sh:
+  dist/bds_android_loader 947408 B sha256 129246b968e03c25746f28f8230b26fb467c256d3eca0ce7bf76253a960e0bff (+1408 B vs jni-fix)
+  dist/bds_rootd          870944 B sha256 6a6dc9360cdcbd2fa78361f60b7180e2cd6cef08846494476fab0b6ba3c8c544 (unchanged)
+  stubs unchanged; python analysis/verify_stubs.py: TOTAL strong=0 weak=0
+  loader DT_NEEDED=['liblog.so','libdl.so','libm.so','libc.so']
+device re-test on RMX3235 (192.168.1.234:37245, 2026-12-31 19:27):
+  patch PT_INTERP -> bds_android_loader_r11 sha256 06908e08378b09f121fa7ddaedea8903c4699bce5e9ed805a9ea98543c7d50ff
+    (backups kept: bds_android_loader_r11.jnifix.bak 946000 B, bds_android_loader_r11.pre_jnifix.bak 945808 B)
+  --help rc=0 lists --fake-context / --jni-gameactivity
+  sh run_probe.sh -> PROBE OK rc=0
+  sh run_probe.sh --jni-gameactivity -> rc=0; JNI_OnLoad returned 0x0 (0)
+  sh run_probe.sh --run -> rc=139 SIGSEGV addr=0 pc=base+0xecca468 (cold trap, unchanged)
+  sh run_probe.sh --run --fake-context -> rc=139; loader logs runtime globals
+    [0x14177540]=0 [0x14177548]=0 [0x14177550]=0; SIGSEGV addr=0 pc=base+0x8e60990
+    lr=base+0xecceb70 (cleanup branch 0xeccdfe4, destructor 0x8e60944 on uninitialized stack)
+  intermediate fake-context runs: with only this+0x120/+0x130 -> crash +0x11a7ccb8
+    (args+0x348==0); with wrapper but no +0x18 mask -> crash +0x11a7cf80
+  runtime 32-bit /data/local/tmp/native_bds + bds_rootd pid 12302 untouched.
+
+--- BDS chinh thuc 1.21.130.4 + box64 mode in bds_rootd 1.1.0 (2026-12-31) ---
+Real server path: official Bedrock Dedicated Server Linux x86_64 1.21.130.4
+  (bedrock-server-1.21.130.4.zip, 75,241,415 B, sha256 96f70774...fd01) executed by
+  box64 v0.4.5 da7b26856 (arm64 glibc) via explicit ld-linux-aarch64.so.1
+  --library-path <bdsbox>/arm64 ... box64 ./bedrock_server, BOX64_LD_LIBRARY_PATH=<bdsbox>/x64,
+  cwd <bdsbox>/bds, on /data/local/tmp/native_bds/bdsbox (no chroot/proot, dragonfly untouched).
+  Host layout/scripts/evidence: native_bds/experiments/bds_box64/ (README.md, run_box.sh,
+  start_bds.sh, ping_bds.py, check_ports.sh, bds_ctl_tool.c, server.properties.sample, evidence/).
+  BDS/box64 binaries are not committed (proprietary / third-party).
+
+bds_rootd 1.1.0 changes (native_bds/rootd/bds_rootd.cpp):
+  mode "box64" in START/RESTART/--mode + help; box64_runtime_ok() checks arm64/{ld-linux-aarch64.so.1,
+  box64}, x64/libc.so.6, bds/{bedrock_server,server.properties}; before each start copies
+  <base>/data/server.properties -> bdsbox/bds/server.properties; stdin is a daemon-held pipe
+  (box64_stdin_fd), stdout/stderr append to <base>/data/logs/loader.log; STOP writes "stop\n" and
+  waits up to 12 s before SIGTERM/SIGKILL; CONSOLE in box64 writes to stdin and returns bytes
+  appended to loader.log within 2.5 s as JSON "output" (works for "list"; commands that print
+  nothing report no new output). STATUS/loader_mode "box64". headless/jni modes unchanged.
+  root_daemon.sh: accept box64, stop waits 450 x 0.1 s = 45 s (BDS save ~7 s); copies in
+  android_app/scripts/, android_app/app/src/main/assets/, native_bds/dist/ and dist/armeabi-v7a/.
+
+Builds (rebuilt after all changes):
+  dist/armeabi-v7a/bds_rootd          545232 B sha256 a4ee754309e087fbb4ac9f7e40a9ffea6f5ec1c796136e45bec0e0fd6046707f
+  dist/armeabi-v7a/bds_android_loader 595976 B sha256 093c91c69793420e36d45e514b6f4ceb8b0ad549b27ce524a996b0f32e82825c
+  dist/armeabi-v7a/root_daemon.sh      10542 B sha256 5fa85fb0f71709465c25fcc041ad1f093244d9eb8e09f00e827c0e19570bb151
+  dist/bds_rootd                      880880 B sha256 f3aeab2f4bf403d861207da816a9bac03150e220f12d14f279d122e0ff9d1e64
+  dist/bds_android_loader             947408 B sha256 129246b968e03c25746f28f8230b26fb467c256d3eca0ce7bf76253a960e0bff
+  dist/root_daemon.sh                  10542 B sha256 5fa85fb0f71709465c25fcc041ad1f093244d9eb8e09f00e827c0e19570bb151
+  stubs unchanged; python analysis/verify_stubs.py: TOTAL strong=0 weak=0.
+
+Device RMX3235 (192.168.1.234:37245, userspace 32-bit, no /system/bin/linker64, Magisk root):
+  deployed /data/local/tmp/native_bds/bds_rootd = 545232 B new (a4ee7543...), root_daemon.sh =
+  10542 B new; backup of old 1.0.0 daemon/config: /data/local/tmp/native_bds_backup_20261231/.
+  data/server.properties = bdsbox/bds/server.properties = sha256 e2e4ef7a22c806d05803af99745b943ae0ee2bf9772f34ab3c0f89b0be8d22e1.
+  daemon 1.1.0 test sequence: pid 9413 -> 14655 (final, after console capture rebuild);
+  BDS live pid 14710 (via ld-linux-aarch64.so.1) started 20:13:28, "Server started." 20:14:48,
+  STATUS loader_running=true loader_mode=box64 rss_kb ~1327072 threads=20.
+  RakNet ping from Windows to 192.168.1.234:19140: PONG len=140 id=0x1c, MOTD
+  MCPE;Bedrock Android Box64;898;1.21.130;0;10;...;Bedrock level;Survival;1;19140;19141;0;
+  evidence/bds_live_loader.log, rootd.log, ping_19140_final.txt, final_device_state.txt.
+  CONSOLE list via socket -> {"ok":true,"output":"[2026-12-31 13:16:57:192 INFO] There are 0/10 players online:"}.
+  STOP graceful in isolated test base /data/local/tmp/bds_test: 7.0 s, exit_code=0, log "Quit correctly",
+  no SIGTERM/SIGKILL. Test daemon pid 6940 killed afterwards; live daemon/BDS left running.
+  Ports: /data/adb/dragonfly/dragonfly (pid 16465) holds UDP 19132 on all IPv4+IPv6 interfaces
+  (evidence/udp_19132_holder.txt) -> BDS uses 19140/19141 (not killed).
+
+App (android_app, rebuilt + installed on RMX3235):
+  app-debug.apk 17,765,021 B (2026-12-31 20:15:05) sha256 6db0e50c3e4d1fac2172a53e9bc25b5987038f67d38b7852a512b5a8f5254ced
+  changes: Dashboard default mode "box64", LaunchedEffect syncs mode from status.loaderMode,
+  box64 chip + warning text; Settings untouched (edits data/server.properties, daemon syncs);
+  Console hint updated for box64 stdin/log output; JNI native log parser accepts BDS format
+  "[YYYY-MM-DD HH:MM:SS:mmm LEVEL] msg" with tag BDS (and keeps loader "[ts][LEVEL][TAG]" format).
+  UI verified via uiautomator: Dashboard daemon OK / loader RUNNING / box64_bds selected / PID 14710
+  RAM ~1.2 GB; Console chip list shows "bds> list" + BDS output line; Settings shows
+  "Bedrock Android Box64", view-distance 4, level-name "Bedrock level"
+  (evidence/app_ui_dashboard.xml, app_ui_console_list.xml, app_ui_settings.xml).
+  Not verified: real Minecraft Bedrock client login (only RakNet ping), online-mode=true auth,
+  Worlds & Packs tab still points to <base>/worlds|<base>/packs instead of bdsbox/bds/...
+
+--- BDS 1.26.70.3 (game 26.70) + dragonfly off + port 19132 + bds_rootd 1.2.0 + full console (2026-12-31 dot 2) ---
+Game/version: Bedrock Edition 26.70 "Deep Freeze" (release 2026-12-08; server version 1.26.70.3,
+  protocol 2259 per minecraft.wiki; BDS log: Version 1.26.70.3, Build ID 53798479, Branch r/26_u7).
+Download: https://www.minecraft.net/bedrockdedicatedserver/bin-linux/bedrock-server-1.26.70.3.zip
+  (curl -A "Mozilla/5.0"; 101,997,733 B, sha256 495b0440c31fe2eb721fe9a3c57144456dda202e70c464fac96dc501670560fb;
+  bedrock_server 266,257,312 B sha256 99974bcda94f033a3b715e159a2b6b55da684a9fbe2eb9dfec1d4506f5ed46d7).
+  All DT_NEEDED libs present in bdsbox/x64 (libdl, libm, libgcc_s, libpthread, libc, ld-linux, librt);
+  GLIBC required <= 2.26 vs x64 glibc 2.35.
+Dragonfly OFF (was holding UDP 19132): stopped supervisor + dragonfly, /data/adb/service.d/dragonfly.sh
+  renamed to dragonfly.sh.disabled (other service.d scripts untouched), /data/adb/dragonfly/ data kept.
+  No dragonfly process after stop; port 19132/19133 free (original stop_dragonfly.sh output).
+  Evidence: evidence/final_device_state_2670.txt.
+Deployed BDS 26.70.3 into bdsbox/bds (old 1.21.130.4 kept as bdsbox/bds_1.21.130.4); kept worlds/
+  (BDS auto-upgraded "Bedrock level" LevelDB on first open) and data/server.properties synced at start.
+  server.properties.sample: server-port=19132 (removed server-portv6; BDS 26.70 NetherNet ignores it).
+BDS 26.70 transport = NetherNet (since 26.50/26.60, RakNet deprecated): dual-stack TCP listener on
+  [::]:19132 (/proc/net/tcp6 :4ABC LISTEN) + UDP 7551 LAN discovery (/proc/net/udp6 :1D7F), both
+  owned by BDS pid. check_nethernet.py 192.168.1.234 19132 -> "OK: TCP connect ... in 14.4-37.7 ms",
+  no server bytes before client offer (expected). RakNet UDP ping (ping_bds.py) no longer applies.
+Timeline: run 1 (daemon 1.1.0) spawn 20:30:19 -> Server started. 20:36:10 (5m51s);
+  run 2 (daemon 1.2.0, pid 32305) spawn 20:40:09 -> Pack Stack 20:40:37 -> Server started. 20:47:20
+  (7m11s); RSS ~2.0-2.3 GB, 28 threads; MemAvailable ~0.86-0.94 GB (zram/swap active, 4 GB RAM).
+bds_rootd 1.2.0 changes (native_bds/rootd/bds_rootd.cpp):
+  - CONSOLE box64: collects ALL newly appended loader.log bytes until 500 ms quiet (max 8 s, 256 KiB),
+    strips ANSI ESC sequences (keeps BDS '§' colour codes); verified "help 2" returns full 10 lines.
+  - STOP box64: waits up to 30 s (old 12 s window raced with BDS 26.70 save at ~11-12 s -> SIGTERM/exit 143);
+    with 30 s: "Server stop requested" 13:53:19.154 -> exit code=0 at 20:53:30.373 (~11.2 s, clean).
+  - LOGTAIL: reads at most last 4 MiB of loader.log (max 5000 lines) before splitting.
+  - kVersion "1.2.0".
+Builds (rebuilt after changes):
+  dist/armeabi-v7a/bds_rootd          546160 B sha256 652b85c54f0538eb8fbc8c9a43496d1f693aff01ad5a2469d5dea655b450d713
+  dist/armeabi-v7a/bds_android_loader 595976 B sha256 093c91c69793420e36d45e514b6f4ceb8b0ad549b27ce524a996b0f32e82825c
+  dist/armeabi-v7a/root_daemon.sh      10542 B sha256 5fa85fb0f71709465c25fcc041ad1f093244d9eb8e09f00e827c0e19570bb151
+  dist/bds_rootd                      881904 B sha256 19d281ca56722563c9c8af30e457c873c167bca37fc08478df5ae8847e571bd5
+  dist/bds_android_loader             947408 B sha256 129246b968e03c25746f28f8230b26fb467c256d3eca0ce7bf76253a960e0bff
+  dist/root_daemon.sh                  10542 B sha256 5fa85fb0f71709465c25fcc041ad1f093244d9eb8e09f00e827c0e19570bb151
+  stubs untouched; python analysis/verify_stubs.py -> TOTAL strong=0 weak=0.
+Device RMX3235 (192.168.1.234:37245): deployed /data/local/tmp/native_bds/bds_rootd = 1.2.0
+  (652b85c5...), backup 1.1.0 at /data/local/tmp/native_bds_backup_20261231/bds_rootd.1.1.0.
+  STATUS daemon 1.2.0 pid 32259, loader pid 32305 mode box64 running (evidence/status_2670_daemon_1.2.0.txt).
+  CONSOLE list -> {"ok":true,"output":"[2026-12-31 13:47:40:903 INFO] There are 0/10 players online:"}
+  (evidence/console_2670_list.txt); CONSOLE help 2 -> 10 lines complete (evidence/console_2670_help2.txt).
+  Loader/rootd logs: evidence/bds_2670_loader.log, rootd_1.2.0.log; device state + listeners + meminfo:
+  evidence/final_device_state_2670.txt; TCP check: evidence/nethernet_tcp_19132.txt.
+  Note: after evidence capture, user edited Settings in the app (server-name "Dinhmc's Server",
+  view-distance=16, online-mode=true; backups data/backups/server.properties.20261231-205159.bak and
+  -205315.bak) and restarted BDS via the app at 20:53:19-20:53:30: clean STOP exit code=0, config
+  resynced, new BDS pid 10481 spawned 20:53:30 (booting ~6-7 min).
+App (android_app, rebuilt + installed):
+  app-debug.apk 17,765,021 B (2026-12-31 20:51:50) sha256 aa074e473feab53fb46ff80707d0393159cfa2590adc14251cc5c7ef1dd58e4e
+  changes: ConsoleScreen.kt rewritten: Live log pane (default) with LOGTAIL 2000 lines, 1.5 s polling,
+  auto-scroll switch, auto-refresh switch, Refresh log button, status line (daemon/loader), per-level
+  colours, full-line monospace wrapping; "Lệnh" tab keeps command transcript/history/quick chips
+  (quick commands updated: list/status/help/op/gamemode/time/weather/say/offsets; "save" removed).
+  BdsRootClient.kt: console() timeout 12 s, stop() 45 s, restart() 60 s.
+  DashboardScreen.kt box64 description updated to 1.26.70.3 / 26.70 / protocol 2259 / NetherNet TCP 19132
+  / ~6 min startup.
+  UI verified via uiautomator: Dashboard daemon OK / loader RUNNING / mode 1.26.70.3 / PID 32305 /
+  RAM 2109,1 MB (`app_ui_dashboard_2670.xml`); Console tab Live log (306) + "Loader RUNNING • mode box64"
+  + full BDS lines incl. list/help output (`app_ui_console_live_2670.xml`, `app_ui_console_list_2670.xml`);
+  Lệnh tab shows "20:49:31  bds> list" + output (`app_ui_console_cmd_2670.xml`); header shows "1.5 giây".
+  Still not verified: real Minecraft Bedrock 26.70 client joining via NetherNet (only TCP connect +
+  Server started. + daemon console verified); Worlds & Packs tab still points to <base>/worlds|<base>/packs.
+online-mode=true test (RMX3235, 2026-12-31 21:02-21:04, loader pid 13211 started 20:57:46):
+  log: "Signed in to signaling service successfully" 21:02:47 -> "Waiting for Minecraft services..."
+  21:03:16 -> "ERROR Could not connect to Minecraft services. This is required to accept connections
+  in online mode." 21:04:23 -> "Server stop requested." / "Quit correctly", exit code 3 (rootd log
+  21:04:27.786). So online-mode=true makes BDS 26.70 abort on this device/network; reverted
+  data/server.properties to online-mode=false (backup data/backups/server.properties.before_online_off.bak),
+  kept user's server-name "Dinhmc's Server" and view-distance=16, START box64 21:05:21 (pid 17847).
+  Boot pid 17847: spawn 21:05:21 -> Server started. 21:10:51 (5m30s), RSS ~2.25-2.40 GB, 26 threads;
+  data/server.properties == bdsbox/bds/server.properties sha256 4c9a8a32...4d76.
+REAL CLIENT JOIN VERIFIED (online-mode=false, 2026-12-31 21:11-21:12):
+  loader.log: "Player connected: ItsDinhmcReal, xuid:" 21:11:39.043 -> "Player Spawned:
+  ItsDinhmcReal xuid: , pfid:" 21:12:06.015; CONSOLE list -> {"ok":true,"output":
+  "[2026-12-31 14:12:01:457 INFO] There are 1/10 players online:\nItsDinhmcReal"}
+  (evidence/console_2670_list_onlineoff.txt); app Live log shows full lines incl. player
+  connected/spawned (evidence/app_ui_console_live_2670_final.xml, 413 lines);
+  Dashboard PID 17847 / RAM 2246,7 MB / CPU 42,4% (evidence/app_ui_dashboard_2670_final.xml);
+  Settings shows server-name Dinhmc's Server, view-distance=16 (app_ui_settings_2670_final.xml).
+  Sockets after join: /proc/net/tcp6 :4ABC LISTEN + /proc/net/udp6 :1D7F (LAN 7551) + UDP 19132
+  on LAN IPv4 (192.168.1.234), Tailscale IPv4 (100.113.116.86) and Tailscale IPv6, all owned by
+  BDS pid 17847 (LinuxBDS binds UDP 19132 on local interfaces for NetherNet ICE/WebRTC once a
+  client connects). Before any client, only TCP6 19132 + UDP6 7551 are bound.
+  evidence/final_device_state_2670_onlineoff.txt, check_ports_2670_onlineoff.txt, nethernet_tcp_19132_onlineoff.txt,
+  bds_2670_loader_full.log, rootd_1.2.0_full.log, status_2670_onlineoff_daemon_1.2.0.txt.
+  Real client join and online-mode=true failure verified on 2026-12-31; dragonfly remains off.
+
+--- Helix 1.26.70 native ARM64 replaces BDS+box64; bds_rootd 1.3.0; app helix mode (2026-12-31 dot 3) ---
+Switch over (device /data/local/tmp/native_bds, RMX3235 Android 11 armeabi-v7a userspace, kernel aarch64):
+- BDS pid 17847 stopped via CONSOLE STOP (ctl_stop_sent=true, exit code 0); 0 players online before stop.
+- Backups: backups/bds2670_world_before_helix_20261231-213943.tar.gz (2,717,872 B, worlds/Bedrock level),
+  backups/server.properties.bds2670.20261231-213943 (1,029 B), backups/server.properties.before_helix.20261231-214428.
+- bdsbox/arm64/box64 -> bdsbox/arm64/box64.disabled (box64 no longer executable in operation; BDS tree
+  bdsbox/bds kept as non-running backup). 0 box64/ld-linux/bedrock_server/dragonfly processes afterwards.
+- Helix: github.com/helix-bedrock/helix commit d750f8b93c1bd50cd6938080cc98461617194dc2 (Go 1.27.5,
+  GOOS=linux GOARCH=arm64 CGO_ENABLED=0, -ldflags="-checklinkname=0 -s -w"), ELF64 AArch64 static,
+  58,327,200 B. Repo patch experiments/helix_native/patches/0001-save-identity-key-automatically.patch sets
+  conf.NetherNet.SaveIdentityKey = true (BDS "serveridentity save" command not implemented in Helix yet).
+  Installed /data/local/tmp/native_bds/helix/helix sha256 938507aa2530dbf341be40b694412986e728b7eb7f916f2f5ef9a8c72437d9f1;
+  original build kept as helix.v1 sha256 a1d939ff945a7a6975de08188b3997619621d0bea3449ecf4d8f906ec2c36950.
+  (Note: the process that served the live join ran helix.v1; helix.v2 was swapped in later on disk, no
+  restart was done while a player was online.)
+- Layout: helix/helix, helix/worlds/Bedrock level, helix/keys/, helix/permissions.json etc; <base>/worlds is
+  now a symlink -> /data/local/tmp/native_bds/helix/worlds (app Worlds & Packs LIST worlds shows "Bedrock level").
+- Config: <base>/data/server.properties from experiments/helix_native/server.properties.sample
+  (server-port=19132, online-mode=false, level-name=Bedrock level, level-type=vanilla, view-distance=16,
+  tick-distance=4, max-players=10, allow-cheats=false, difficulty=easy, default-player-permission-level=member).
+World conversion (real BDS 1.26.70 world):
+- loader.log 2026-12-31T14:44:35Z: "Converting the BDS world to Helix's format; the BDS world is kept as it is";
+  14:44:36.861Z phase=orphans chunks=486 MB=14 "block entities"=1292 entities=33; 14:44:36.993Z phase=done;
+  14:44:36.993Z "World converted" time=2s; "The BDS world is kept" dir="worlds/Bedrock level-bds";
+  14:44:41.432Z "World opened" dir="worlds/Bedrock level" name="Bedrock level" new=false type=vanilla
+  seed=4916548460936364551 spawn="[53 35]"; 14:44:42.709Z "NetherNet listening" addr=[::]:19132;
+  14:44:42.709Z "Server started".
+- Original BDS world backup created by Helix moved to backups/helix_bds_original/Bedrock level-bds.
+- Second start (after STOP): 14:45:29.784Z memory watchdog on -> 14:45:36.419Z "World opened ... new=false
+  type=vanilla seed=4916548460936364551" -> 14:45:37.752Z Server started (~8 s, no reconversion).
+- Identity key + RESTART verified after the real client left on its own (14:59:06.152Z "Player disconnected"
+  name=ItsDinhmcReal) and CONSOLE list showed 0/10:
+  15:00:18.490Z STOP -> exit 0; 15:00:23.714Z rootd spawned helix pid 21387 (new binary, SaveIdentityKey=true);
+  15:00:30.285Z World opened new=false; 15:00:31.610Z Plugin enabled chat; 15:00:31.614Z "server identity key
+  generated and saved" path=keys/server_identity_key.pem (288 B, mode 0600, sha256 a8cefb99542ce8007cbd24b76c892b9cce70e88c5d62676b4b1cd243b85d923b);
+  15:00:31.619Z Server started.
+  15:00:39.280Z RESTART helix -> stop exit 0 at 15:00:39.481Z (375 ms), spawned pid 21621 at 15:00:39.485Z;
+  15:00:46.091Z World opened new=false; 15:00:47.383Z "server identity key loaded" path=keys/server_identity_key.pem;
+  15:00:47.388Z Server started. RESTART reply: {"ok":true,"restart":true,"stop":{...,"exit_code":0,...},
+  "start":{"ok":true,"started":true,"loader_pid":21621,"mode":"helix",...}}.
+  STATUS after restart: pid 21621, rss_kb 78016 (idle), threads 15; CONSOLE list 15:01:07Z -> params="[0 10]" [].
+Native rootd 1.3.0 (native_bds/rootd/bds_rootd.cpp):
+- kVersion "1.3.0"; modes helix|headless|jni (default helix, autostart); mode box64 removed from code/help/CLI.
+- helix_runtime_ok() checks <base>/helix/helix exists+X_OK, helix dir, helix/worlds dir; start_helix() forks/setsid,
+  stdin pipe (game_stdin_fd) for CONSOLE/STOP, stdout/stderr append to <base>/data/logs/loader.log,
+  chdir <base>/helix, exec helix -config <base>/data/server.properties, GOMEMLIMIT default 1024MiB, nice.
+- stop_loader(): mode helix writes "stop\n" to stdin, waits up to 15 s then SIGTERM/SIGKILL; ctl_response
+  "helix: sent 'stop' to server stdin". console_cmd(): mode helix writes stdin and collects new loader.log
+  bytes until 500 ms quiet (max 8 s / 256 KiB), strips ANSI. START/RESTART default mode helix.
+- ensure_layout also creates <base>/helix, <base>/helix/worlds.
+- Builds: armeabi-v7a bds_rootd 544,852 B ELF32 ARM sha256 261e7da4ebc014189e8beb07c726f209fcff34a34406d8b947b207c9e1b0b540;
+  arm64 dist/bds_rootd 880,696 B ELF64 AArch64. Both --help show "--mode MODE default autostart mode: helix (default) | headless | jni".
+- root_daemon.sh (android_app/scripts, android_app/app/src/main/assets, native_bds/dist, native_bds/dist/armeabi-v7a;
+  all identical sha256 0a25b8090768eb37983c4d381b3979b9d8567f56e05caf0ef589b33c16c8288d): accepts helix|headless|jni,
+  default helix, creates helix/worlds, stop waits 45 s.
+Live device verification (evidence in native_bds/experiments/helix_native/evidence/):
+- Daemon: bds_rootd 1.3.0 pid 10751 (args --mode helix --autostart --uid 10193 --gid 10193 ...); helix pid 11499
+  (args: helix -config /data/local/tmp/native_bds/data/server.properties). STATUS: loader_mode helix,
+  rss_kb 283800..410668, threads 16, temp ~31-32 C (status.json, device_state.txt).
+- Ports: /proc/net/tcp6 [::]:19132 LISTEN (4ABC), /proc/net/udp6 [::]:7551 (1D7F); check_nethernet.py
+  192.168.1.234 19132 -> "OK: TCP connect 192.168.1.234:19132 in 236.4 ms".
+- Boot: first 14:44:33.463Z -> Server started 14:44:42.709Z (~9 s incl. 2 s conversion); second 14:45:29.784Z
+  -> 14:45:37.752Z (~8 s). MemAvailable 2,048,116 kB - 2,392,068 kB, MemTotal 3,975,152 kB.
+- Console: CONSOLE list -> output commands.players.list params="[0 10]" / names [] (and later [1 10] + [ItsDinhmcReal]);
+  CONSOLE help -> 46 command lines (evidence/loader.log, console_list.json). Helix logs raw message keys+params
+  to console (client would translate them); no English console text yet.
+- STOP/START: STOP 14:45:23.924Z "Server stop requested" -> ctl_stop_sent true, exit code 0; START helix 14:45:29Z
+  new pid 11499; world reopened new=false; no reconversion. STOP while a player is online not tested (player was online).
+  Subsequent STOP (0 players), START, RESTART and identity key save/load verified - see above.
+- Real client on Helix: 14:46:03.152Z "Player connected name=ItsDinhmcReal xuid=2535459810351338"
+  (udp6 host [2402:800:61e6:4721:9487:d7ff:fe68:ddd5]:50757), 14:46:14.469Z "Player spawned name=ItsDinhmcReal",
+  14:48:15.112Z region tick log dimension=nether (player travelled to Nether); CONSOLE list 14:50:45.947Z shows
+  1/10 players [ItsDinhmcReal]. Logs: loader.log. (No box64 involved.)
+App (android_app, rebuilt + installed):
+- app-debug.apk 17,765,021 B (2026-12-31 21:48) sha256 49654871b4e09bd3981b5bee83b4a3923feea3503f7748570041710f01f80c3a.
+- Changes: DashboardScreen.kt default mode helix, chips helix_native (Helix 1.26.70) / headless_loader /
+  jni_gameactivity_host (box64 chip+text removed), Helix description; LaunchedEffect syncs helix|headless|jni;
+  RootLauncher.kt/BdsRootClient.kt/Models.kt default mode helix; ConsoleScreen.kt hint stdin Helix.
+- UI dump (uiautomator, evidence/app_ui_helix_dashboard.xml + dashboard_helix.png): daemon OK, loader RUNNING,
+  "helix_native (Helix 1.26.70)" selected, Helix text, Start/Stop, socket/base/daemon pid 10751.
+Stubs: python analysis/verify_stubs.py re-run after changes: TOTAL strong=0 weak=0.
+Docs: native_bds/experiments/helix_native/README.md (new), bds_box64/README.md marked deprecated/history,
+native_bds/README.md, docs/NATIVE_APP_LIMITATIONS.md (section 4c), android_app/README.md, analysis/bootstrap_graph.md updated.
+Not verified / known gaps: Helix early dev (STATUS.md 2026-12-29: 8 commands missing incl. /serveridentity, /reload,
+/script, /scriptevent, /sendshowstoreoffer, /wsserver, /editor-allowlist, /gametest; plugin API not started; mobs being
+tested); no resource/behavior pack loading (<base>/packs not used by Helix); console raw keys; online-mode=true untested
+with Helix; STOP with a player still online (STOP was run after the client left), multiple clients, mobs/redstone/farming
+parity vs BDS not tested. Box64 rollback only as offline data backup (rootd 1.3.0 has no box64 mode).
+Evidence note: evidence/loader.log, device_state.txt, status.json, console_list.json, rootd_tail.log are from AFTER the
+identity-key/RESTART test; *_during_player_session.json / *_before_identity_key_restart.log / *_before_restart.log keep
+the earlier live-session snapshots.
+
+--- Export .mcworld: bds_rootd 1.4.0 + Helix patch 0002 + app export button (2027-01-01) ---
+Helix patch 0002 (patches/0002-console-export-bds-command.patch, cmd/helix/console.go, on top of 0001):
+- console line "__bds_export <dst>" (private, not a Minecraft command): logs bds_export_start, calls
+  srv.ExportBDS(dst, nil) while the server keeps running, logs bds_export_ok dst=... time=... or
+  bds_export_failed, then debug.FreeOSMemory().
+- build helix-arm64-export: go1.27.5, GOOS=linux GOARCH=arm64 CGO_ENABLED=0, -ldflags "-checklinkname=0 -s -w",
+  58,327,200 B sha256 bd6d95c0729437b0575d878286f8744bc155215e9993a922566d3afff016f21c.
+  Deployed on device: /data/local/tmp/native_bds/helix/helix (sha256 matches); previous 0001-only build kept
+  as helix.v2-identity (sha256 938507aa...37d9f1); original at helix.v1; identity key still loaded after RESTART.
+- isolated test on a world copy (base /data/local/tmp/nb_export_test, port 19133, uid 0):
+  live export ok (10.1 s incl. zip, loader bds_export_ok time=8.892s, 88,991,393 B zip, testzip None, 9 entries);
+  missing world -> {"ok":false,"error":"world not found: worlds/Nope"}; bad ext -> destination must end with
+  .mcworld; STOP -> offline export ok (9.8 s); export of non-active world while running -> offline ok (10.7 s);
+  staging/config/log cleaned; test daemons and temp dirs removed afterwards.
+Native rootd 1.4.0 (native_bds/rootd/bds_rootd.cpp):
+- kVersion "1.4.0"; EXPORTBDS <world_folder>\t<dest_abs.mcworld>; ensure_layout creates <base>/exports.
+- live path: stdin "__bds_export <staging>" + poll loader.log from prior offset for bds_export_ok/failed with
+  dst=<staging>, timeout 240 s; offline path: copy server.properties with level-name=<folder>, exec
+  helix -config <tmp> -export-bds <staging> -memwatch-dir= (cwd <base>/helix, GOMEMLIMIT=512MiB), timeout 240 s.
+- store-only ZIP writer (CRC32, local header incl. file name, central directory, EOCD, UTF-8 flag 0x0800,
+  relative '/' names, level.dat at root, rejects symlinks/non-regular files, ZIP32 < 4 GiB), temp .part.<pid> + rename.
+- dest must be under path_allowed_for_host and end .mcworld; app-sandbox dest chowned to --uid/--gid + chmod 0600.
+- binaries: armeabi-v7a dist/armeabi-v7a/bds_rootd 587,384 B sha256
+  97db36c945886885ac5b9db6e48a8d6adcb140f0f3c069c0f24d1a4b17b7b0f9 (deployed; 1.3.0 backed up on device as
+  backups/bds_rootd_1.3.0.bak sha256 261e7da4...b540); arm64 dist/bds_rootd 923,456 B sha256
+  66e4e0c0332624cd6d629b6d811087c20d627c9f9879fb3fc0ad85abd45da0ce.
+- build warning unchanged: bds_rootd.cpp:1397 unused-but-set 'full_size'.
+App (android_app, rebuilt 2027-01-01 06:57, installed):
+- app-debug.apk 17,765,021 B sha256 e07931ec45cb5efad504da7bc3bd0ffa8e1d074152151a4d16cb9916e2ec7cbf.
+- BdsRootClient.exportBds(worldFolder, destAbsPath) -> requestSync("EXPORTBDS <folder>\t<dest>", 300000);
+  WorldManager.exportMcWorld(folder, destFile) (deletes stale cache file, returns response + cache_file);
+  WorldsScreen.kt: "Export .mcworld" button per world, SAF ActivityResultContracts.CreateDocument, suggested
+  name "<folder>-<yyyyMMdd-HHmmss>.mcworld", exporting/exportingFolder/pendingExportFolder states disable
+  Import/Refresh/Backup/Clone/Rename/Delete/pack toggles, status text + Toast on success/failure, copies cache
+  file to SAF Uri in 256 KiB chunks and deletes cache file; note text explains live/offline behaviour.
+Production verification (RMX3235, rootd 1.4.0 pid 31677 + helix pid 6019, 0 players online during tests):
+- 06:58 deploy + daemon restart (0 players); Server started 23:58:13Z; identity key loaded.
+- 06:59:53-07:00:06 live export via UI (SAF picker -> LƯU): rootd exportbds ok method=live files=9
+  bytes=60388972 mcworld=60389908 duration_ms=12747; loader bds_export_ok time=12.011s; output
+  /sdcard/Download/Bedrock level-20270101-065937.mcworld 60,389,908 B sha256 598a148b...7bfb0b, testzip None,
+  9 entries (level.dat 3273 B at root, db/ LevelDB files, levelname.txt "Bedrock level").
+  RSS after export 577,832 kB (heap retained) -> added debug.FreeOSMemory() to patch 0002, rebuilt/deployed/restarted.
+- 07:06:56-07:07:08 live export via UI again: loader bds_export_ok time=10.94s; rootd duration_ms=11723;
+  file /sdcard/Download/Bedrock level-20270101-070644.mcworld 60,389,908 B sha256 7e33d5b0...48a5d5, testzip None;
+  RSS after export 120,016 kB (same 10 s / 3 min later); server stayed running (pid 6019).
+- UI evidence: export_ui_picker.png, export_ui_exporting.png, export_ui_done.png; app_ui_export_{worlds,picker,
+  exporting,done}.xml + app_ui_export_texts.txt (button "Export .mcworld" -> "Exporting…" -> message
+  "Đã export 'Bedrock level' → .mcworld (57.6 MB, live, server vẫn chạy, 12.7s, 9 file)").
+- staging <base>/exports and app cache/exports empty after export; no box64/ld-linux/bedrock_server processes.
+- evidence files: evidence/device_state_export.txt, rootd_1.4.0_build_info.txt, helix_export_build_info.txt,
+  export_test_results.txt, export_zip_listing.txt, loader_export.log, rootd_export.log.
+Stubs: python analysis/verify_stubs.py re-run: TOTAL strong=0 weak=0 (stubs unchanged).
+Not verified / limits: export while a player is online (tested with 0 players only); worlds > ~2 GB (ZIP32
+4 GiB cap); destination disk-full; cancelling mid-export; rootd single-threaded main loop blocks other
+STATUS/CONSOLE requests ~10-15 s during export; exported .mcworld not opened in a Bedrock client on this device
+(ZIP/CRC/structure verified only). Helix plugin API not started (no WASM/Script API; Go plugins only compiled
+into binary; builtins() = chat); behaviour packs: Helix loads only functions + NPC dialogues listed in
+world_behavior_packs.json from <world>/behavior_packs, <cwd>/development_behavior_packs, <cwd>/behavior_packs
+(cwd=<base>/helix) - app's <base>/packs is not wired there and pack loading is untested; resource packs not sent
+(network.Config.Packs never populated by cmd/helix).
+
+================================================================================
+2027-01-01 đợt 5 - sửa import .mcaddon/.mcpack + bds_rootd 1.4.1
+================================================================================
+- root cause: (1) VeinMiner .mcaddon là ZIP dạng thư mục (VeinMiner_BP/manifest.json,
+  VeinMiner_RP/manifest.json), không có .mcpack lồng -> app cũ chỉ tìm .mcpack, báo
+  "No .mcpack entries found in .mcaddon". (2) ZenXveda .mcaddon có 2 .mcpack lồng nhưng
+  header.name chứa § + khoảng trắng -> rootd 1.4.0 COPYIN split theo khoảng trắng cắt dest
+  tại khoảng trắng đầu, ghi đè vào file rác packs/*/§l§bZenXveda. Cùng lỗi tiềm ẩn ở
+  WRITE (world folder "Bedrock level" có khoảng trắng), RENAME, COPY, EXPORT.
+- fix rootd 1.4.1 (native_bds/rootd/bds_rootd.cpp): kVersion = "1.4.1"; helper
+  split_pair(rest, first, second) ưu tiên TAB (	) rồi fallback split_ws(rest, 3) cho
+  WRITE/RENAME/COPY/COPYIN/EXPORT (EXPORTBDS vốn đã TAB).
+  binaries: armeabi-v7a dist/armeabi-v7a/bds_rootd 587,992 B sha256
+  08fa5a0b901e0815cbfb635e738a83bc72259a03bbef50b1902bf19a1b96c68b (deployed 07:26,
+  backup 1.4.0 at backups/bds_rootd_1.4.0.bak sha256 97db36c9...7b0f9); arm64
+  dist/bds_rootd 924,096 B sha256 62d5da0802e6e3619f7ba0626e10c3c3df217b0e40b542a877b9ce6885c96e05.
+  loaders rebuilt unchanged code: armeabi 595,976 B 093c91c6..., arm64 947,408 B 129246b9...
+  warning cũ vẫn còn: bds_rootd.cpp:1397 unused-but-set 'full_size'.
+- fix script root_daemon.sh (4 bản copy giống hệt sha256
+  6a6806a8cba4c0f45fec8eb262a5ae2dd47a8fa96d7ab26f8c00a87e0f91eeda, sh -n OK): ensure_layout
+  khi MODE=helix tạo symlink <base>/helix/behavior_packs -> <base>/packs/behavior_packs.
+- fix app: WorldImporter.kt (importMcAddon nhận .mcpack lồng + pack dạng thư mục qua
+  findPackDirs; importPackDir; cleanPackName bỏ §./control/gộp space; sanitizeEntryName;
+  manifest strip BOM; thông báo lỗi mới), JsonExt.parseJsonObject strip BOM, PackManager bỏ
+  §. khi hiển thị, BdsRootClient gửi TAB cho WRITE/RENAME/COPY/COPYIN/EXPORT + chặn 
+/.
+  APK debug universal 17,765,021 B (2027-01-01 07:27:22) sha256
+  a7fac7c60068d2769277fdb53d8d0da07eadce9df376eb337215e94190ea31e8; adb install -r Success;
+  assets/root_daemon.sh sha256 6a6806a8...f91eeda.
+- rootd 1.4.1 isolated parse test (evidence/pack_import_rootd_parse_test.txt): PASS all —
+  PING v1.4.1; MKDIR/COPYIN/LIST/READ dest "packs/behavior_packs/§l§bVein Miner BP/..." TAB;
+  COPYIN legacy; WRITE TAB "worlds/Bedrock level/test.txt" + legacy; RENAME TAB; COPY TAB;
+  EXPORT TAB -> "out file.txt" content abc.
+- production (RMX3235, rootd 1.4.1 pid 20154 --mode helix, helix pid 29947
+  sha256 bd6d95c0..., 0 players): xoá 4 mục pack hỏng (file rác §l§bZenXveda + dir rỗng).
+  UI SAF import (DocumentsUI dùng DPAD_DOWN/DPAD_CENTER) VeinMiner .mcaddon:
+  "Imported 2 pack(s): behavior pack 'Vein Miner + Tree Capitator' (4 files)..., resource
+  pack 'Vein Miner + Tree Capitator' (19 files)" -> packs/{behavior,resource}_packs/Vein Miner + Tree Capitator;
+  ZenXveda .mcaddon: behavior pack 'ZenXveda Java Regeneration Pro BP' (4 files), resource
+  pack 'ZenXveda Java Regeneration Pro RP' (13 files) -> packs/{behavior,resource}_packs/
+  ZenXveda Java Regeneration Pro BP|RP (tên sạch, không còn file rác §l§bZenXveda).
+  Bật 4 pack ON qua UI -> worlds/Bedrock level/world_behavior_packs.json (229 B: ids
+  58f06f71-ea71-423d-a6cc-1b40fdf015f9 [1,1,0], 3f0dbd1d-4698-4d86-98d0-1c7820e47ff9 [2,0,7])
+  + world_resource_packs.json (229 B: 4b1e2871-0692-4665-84b5-f1f6f46210d5 [1,1,0],
+  6504f45a-74e9-43dd-addd-e441c6e9e8c9 [2,0,7]).
+  Symlink <base>/helix/behavior_packs -> /data/local/tmp/native_bds/packs/behavior_packs (07:26).
+  RESTART helix 07:38:32 (0 player) -> loader.log 00:38:34.876Z "Behaviour pack" place=0
+  name="Vein Miner + Tree Capitator" id=58f06f71... version=1.1.0
+  path="behavior_packs/Vein Miner + Tree Capitator"; place=1 name="§l§bZenXveda §aJava
+  Regeneration §6Pro BP" id=3f0dbd1d... version=2.0.7 path="behavior_packs/ZenXveda Java
+  Regeneration Pro BP"; 00:38:39.157Z "World opened" dir="worlds/Bedrock level" new=false
+  type=vanilla; 00:38:40.436Z "Server started"; CONSOLE list 0/10 players; không cảnh báo pack.
+- evidence: native_bds/experiments/helix_native/evidence/{rootd_1.4.1_build_info.txt,
+  pack_import_test_results.txt, pack_import_rootd_parse_test.txt, device_state_packs.txt,
+  pack_import_vein_ui.png, pack_import_zen_ui.png, pack_import_enabled_ui.png,
+  app_ui_packs_enabled.xml, app_ui_packs_enabled_texts.txt}.
+- LIMITS: VeinMiner BP module script scripts/main.js dep @minecraft/server 1.14.0; ZenXveda BP
+  module script scripts/index.js dep @minecraft/server 2.1.0. Helix d750f8b9 pack.go +
+  host.LoadFunctions/LoadDialogues chỉ nạp functions + NPC dialogue -> KHÔNG chạy Script API,
+  nên trong game KHÔNG có veinminer/regeneration thực sự (chỉ import/toggle/log pack OK).
+  Resource pack chưa được gửi cho client (network.Config.Packs không set trong cmd/helix).
+
+=== 2027-01-01 dot 6: plugin Go localmods bien dich vao Helix (patch 0003) ===
+- Why: Vein Miner + Tree Capitator BP (v1.1.0, scripts/main.js + scripts/logic.js) and
+  ZenXveda Java Regeneration Pro BP (v2.0.7, scripts/index.js + PlayerTracker.js) need the
+  Script API @minecraft/server (1.14.0 / 2.1.0), which Helix d750f8b9 does not implement.
+  Helix does support Go plugins compiled into the binary (helix.Plugin: Info/Setup/Enable,
+  config.Plugins). Added package plugin/localmods (8 .go files incl. tests) and registered
+  conf.Plugins = append(conf.Plugins, &localmods.VeinMiner{}, &localmods.ZenRegeneration{})
+  in cmd/helix/main.go. This is NOT the Script API; the two BP scripts still do not run.
+- Files in plugin/localmods:
+  localmods.go   VeinMiner plugin skeleton, region ticker (ForRegion(...).Every(TickDuration)),
+                 regionProgress cancels the task when the leaf cleanup returns false.
+  tables.go      port of logic.js: ores 21, logs 25, leaf drops 15, soils 4, crops 7, limits
+                 (ore 128, soil 128, tree 640, crop 96, leaves 768), tool tiers/enchant rules,
+                 Fortune/Silk Touch drops, XP, leaf decay drops, action bar text, flash codes.
+  veinminer.go   onBlockDrops (player.OnBlockDrops Normal + IgnoreCancelled): sneak + correct
+                 tool + game mode checks, mature crops only (incl. two-block pitcher), BFS
+                 26-neighbour chain nearest first, drops at origin center (stacks <= 64),
+                 XP, durability per extra block (Unbreaking 1/(lvl+1)), tool break
+                 (clear held slot, random.break sound, "alat rusak!"), action bar + sound,
+                 tree leaf cleanup waves (16 leaves + 8 log seeds per tick, radius 5,
+                 skip persistent_bit, decay drops gathered at origin).
+  regen.go       ZenRegeneration: Enable resets tick counter, disables NaturalRegeneration,
+                 server tick increments z.now, re-forces NaturalRegeneration=false, runs each
+                 online player's process on their region. process: peaceful tops saturation
+                 to 5; survival only; 12-point priority score; saturation heal first when
+                 hunger >= 18 (spends 1.2 sat, +1 hp), else hunger heal when hunger > 18
+                 (spends 1 hunger, +1 hp); peaceful spends nothing; flash code 6 ticks;
+                 action bar !zxsat.<sat> with 20-tick heartbeat; non-survival/dead -> §e.
+- Build (Go 1.27.5 windows/amd64, cross):
+  CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -ldflags="-checklinkname=0 -s -w" \
+    -o helix-arm64-localmod ./cmd/helix
+  -> ELF 64-bit LSB executable, ARM aarch64, statically linked, stripped
+  -> 58,392,736 B, sha256 08423f15d041ee438002e64202bc755345455329578d5148f3a61fbe746ec083
+  (go version -m: mod v0.0.0-20261231024416-d750f8b93c1b+dirty, same flags as the previous
+  production binary; evidence/localmods_helix_build_info.txt).
+- Patch: native_bds/experiments/helix_native/patches/0003-compiled-localmods-plugins.patch
+  (3,539 lines, LF, no BOM, 118,391 B, sha256 61ca5b75...04e302): plugin/localmods/*.go (8)
+  + 5-line registration in cmd/helix/main.go. Verified: applies cleanly with git apply on
+  upstream d750f8b after 0001 + 0002 (detached worktree test); does not include 0001/0002.
+  Note: stored 0001/0002 patches have BOM + CRLF; normalize before git apply on Linux.
+- Tests: gofmt -l clean; go vet ./plugin/localmods ./cmd/helix clean;
+  go test ./plugin/localmods -> ok 15.405s, 31 top-level tests PASS
+  (evidence/localmods_helix_test_results.txt, full -v output):
+  * tables_test.go: ClassifyTables (ores 21, logs 25, leafDrops 15, soils 4, crops 7),
+    CanChain, MatureCrops (truthyState), FindConnected, RollDropsOres/Other, RollExperience,
+    RollLeafDrops, TotalOrdered, ActionBarMessage, FlashCodesAndFormat.
+  * veinminer_test.go (playertest, real world/regions): OreChain (4 extra blocks, held
+    damage +4), Refusals (no sneak / wrong tool / spectator & adventure), Creative,
+    Crops (wheat, immature, pitcher two-block), Soils (sand/red sand/clay/gravel), Durability
+    (break after 3 extra blocks: held empty, sounds random.break + dig.stone, wear 1540->1543;
+    Unbreakable), Enchantments (Silk Touch, Fortune III + XP + action bar), Tree (4 blocks,
+    dig.wood, oak_log drops at origin, leaf cleanup ticks clear non-persistent leaves, keep
+    persistent/spruce/far leaves, stack <= 64, drop at (8.5,0.5,8.5)), SingleLogTree,
+    NoLeavesGroup, LeafCleanupDirect.
+  * regen_test.go: Peaceful, HungerAndThresholds, SaturationHealing (heal at tick 12, 24,
+    flash, readout, heartbeat), Heartbeat, FlashRounding, ActionBarRules, OtherGameModesAndDeath.
+  * plugin_test.go (servertest, real server): both plugins PluginOn, logs "chain mining
+    active" + "regeneration active", host GameRules NaturalRegeneration=false, forced back
+    off when set true, z.now advances, Disable ZenRegeneration stops clock and Enable
+    restarts with rule still off, VeinMiner disable/enable; Info names/versions 1.1.0 / 2.0.7.
+- Deploy (RMX3235 via adb wireless, root through su -c deploy script):
+  backup current helix (patch 0001+0002, sha256 bd6d95c0...f016f21c) to
+  /data/local/tmp/native_bds/backups/helix_patch0001_0002_export.bak (sha256 verified);
+  install /data/local/tmp/nb_localmod/helix -> /data/local/tmp/native_bds/helix/helix
+  (sha256 08423f15...6ec083 verified on device, mode 755);
+  `live_root.sh RESTART helix` at 2027-01-01 08:49:14 +07 (08:49:14.943 rootd spawns helix
+  pid 6602; old pid 29947 exited code 0 via ctl stop).
+- Production verification (loader.log from 01:49:14Z, evidence/localmods_helix_deploy_evidence.txt):
+  01:49:17.012Z Registry frozen; 01:49:17.177Z Behaviour pack place=0 (Vein Miner + Tree
+  Capitator 1.1.0) and place=1 (ZenXveda ... 2.0.7); 01:49:21.601Z World opened
+  dir="worlds/Bedrock level" new=false type=vanilla seed=4916548460936364551 spawn="[53 35]";
+  01:49:22.910Z Plugin enabled plugin=chat; 01:49:22.910Z chain mining active plugin=VeinMiner
+  features="vein miner, tree capitator, leaf cleanup"; Plugin enabled plugin=VeinMiner
+  version=1.1.0; regeneration active plugin=ZenRegeneration cooldown_ticks=12
+  natural_regeneration=false; Plugin enabled plugin=ZenRegeneration version=2.0.7;
+  server identity key loaded; NetherNet listening addr=[::]:19132; Server started 01:49:22.918Z.
+  0 lines level=WARN/ERROR from 01:49:14Z to 08:52 +07. CONSOLE list: 0/10 players.
+  STATUS: bds_rootd 1.4.1 pid 20154 unchanged, loader_running true, loader_pid 6602, mode
+  helix, uptime 161 s, RSS 96,864 kB, 14 threads. ps: only bds_rootd + helix (ppid 20154);
+  no box64/ld-linux/bedrock_server/dragonfly. TCP 4ABC (19132) LISTEN, UDP 1D7F (7551).
+- LIMITS: no real Bedrock client joined after 08:49 +07, so in-game feel was not observed
+  yet (behaviour verified by unit/playertest/servertest + production enable logs only).
+  Script API still absent: the behaviour pack JS scripts do not run, effects come from the
+  compiled Go plugin. Resource packs still not sent to clients. Minor JS differences:
+  formatSaturation uses float32 formatting; UpdateNeighbours called after block placement;
+  unknown item ids skipped when spawning drops. Not tested on production: plugin disable/
+  enable via console, multiple players, performance of large chains.
+- Evidence: evidence/{localmods_helix_build_info.txt, localmods_helix_test_results.txt,
+  localmods_helix_deploy_evidence.txt}; patch 0003 in patches/.
+
+================================================================================
+=== 2027-01-01 dot 7: RP delivery + LAN discovery + dark oak sapling + offline LAN join + kept-BDS pack lists (patches 0004..0008) ===
+================================================================================
+- Why: (a) resource packs were never sent to clients (network.Config.Packs not set);
+  (b) the server did not appear in the client 1.26.70+ Worlds tab (LAN discovery): the client
+  sends discovery packet ID 3 (ReliablePacket) and the nethernet fork Helix uses logged
+  `decode: unknown packet ID: 3 from=192.168.1.83:7551`; (c) dark oak sapling drop chance was
+  vanilla 0.05 and the user asked for a slightly higher chance; (d) after patch 0005 the real
+  client found the server and sent a NetherNet offer without identity assertion, rejected with
+  `rejecting anonymous identity because AllowAnonymous is false` / `anonymous identity not
+  allowed [signaling with code 37]`; (e) after Helix converted the BDS world, the pack lists
+  stayed in <world>-bds while the Helix world folder had none, so restarts lost the packs.
+- Patch 0004-send-resource-packs-to-clients.patch (28,887 B, LF no BOM, sha256 9ae83342d57ec40364fe1d805213e78254aafa3d9e16ea1c76f6914349012b76):
+  sets network.Config.Packs and adds the ResourcePacksInfo/Stack/Download flow +
+  ResourcePackClientResponse handling (server/network/packs.go, inside.go, transport.go,
+  server.go, config.go, server/config/{properties,settings}.go) and server/pack/resource.go
+  (OpenResourcePacks reads world_resource_packs.json incl. subpacks).
+  Tests: 29 top-level PASS (test/server/pack, test/server/network incl. TestResourcePackDownload,
+  test/server/config); gofmt/vet/build clean (evidence/resourcepack_helix_test_results.txt,
+  resourcepack_helix_build_info.txt).
+  Build: 58,458,272 B, sha256 8990c52d8ecd8017d489787a2e6ceb16eeb724877b9c13edaace170fae71214b.
+  Deploy 09:33-09:37 +07 (backup patch 0003 binary at backups/helix_patch0001_0002_0003_localmod.bak,
+  sha256 08423f15...); root_daemon.sh also gained symlink <base>/helix/resource_packs ->
+  <base>/packs/resource_packs (4 copies, 11,173 B, sha256 0a5c0f7d0642cd4c8d503c3801cb804f67324b3b3f78be2a47f4442c317de381).
+  Real client ItsDinhmcReal joined with packs=2: 02:42:10Z offered/downloaded/loaded packs=2
+  required=true, Player connected 02:42:10.758Z, Player spawned 02:42:17.422Z; again at
+  02:53:45Z-02:53:59Z after worlds/SinhTon was converted (10,177 chunks, 236 MB, 22 s; BDS world
+  kept as worlds/SinhTon-bds). At that point the pack lists had to be copied by hand into the
+  Helix world folder (fixed permanently by patch 0008).
+- Patch 0005-lan-discovery-reliable-signals.patch (70,954 B, LF no BOM, sha256 98a1edc206c3664a83144f914b1cfa6a7a4a63c56e97189d76fa6a5c76be896c):
+  adds server/network/lan (Request/Response/Message/ReliablePacket/AcknowledgementPacket,
+  retransmission, local-only hardening isLocal/maxPeers/AllowPublic/LocalAddr()/Notify(nil),
+  hmac.Equal) and switches transport.go/inside.go to it. No directed broadcast/IPv6 multicast;
+  background request to BroadcastAddress/255.255.255.255:7551 every 2 s.
+  Patch 0006-dark-oak-sapling-chance.patch (2,662 B, LF no BOM, sha256 1c676d7fbea7fbca3039d03ab29d9ea6691d4f9037f7ca560d533bd4d02c33b0):
+  plugin/localmods/tables.go: const darkOakSaplingChance = 0.1 (vanilla 0.05) used for
+  minecraft:dark_oak_leaves (apple: true kept); other species unchanged (jungle 0.025).
+  Tests: ./server/network/lan + ./test/server/network + ./plugin/localmods -> 64 top-level PASS,
+  47 subtests PASS; gofmt -l empty; go vet and go build ./... clean
+  (evidence/lan_sapling_helix_test_results.txt, lan_sapling_helix_build_info.txt).
+  Build: 58,458,272 B, sha256 acdff257164bf9eb9d317d412fa9731892520b07e28739cdb2c810ba29070a80.
+  Deploy 10:12 +07 (backup patch 0004 binary at backups/helix_patch0001_0004_rp.bak, sha256
+  8990c52d...); START helix 03:13:08Z. Live probe from a PC (UDP 7551): ResponsePacket senderID
+  3289337465509221057 (0x2da612ff4a0f92c1), 192 B, 60 B appdata hex
+  070f44696e686d63277320536572766572a62307312e32362e37300753696e68546f6e00140000000001106561303961623663663634623932656608,
+  ServerData{ServerName:"Dinhmc's Server", Protocol:2259, Version:"1.26.70", LevelName:"SinhTon",
+  PlayerCount:0, MaxPlayerCount:10, GameType:0, AcceptsOnlineAuth:false, AcceptsSelfSignedAuth:true,
+  Nonce:"ea09ab6cf64b92ef", ConnectionType:4}; MessagePacket Ping ignored; ReliablePacket nonce
+  0x5566778899aabbcc seq 1 acknowledged with match=true.
+- Patch 0007-allow-anonymous-offline-lan-offers.patch (905 B, LF no BOM, sha256
+  43c3f67b750c153bac5f29974034226e0195f2b044ba78355ef1be5ab6ea1909):
+  cmd/helix/main.go: conf.NetherNet.AllowAnonymous = !conf.OnlineMode (only this + comment).
+  Offline mode accepts the LAN offers sent from the Worlds tab; online mode still requires an
+  identity. Build: 58,458,272 B, sha256 8476a849ba21fc206609356c1cb21a572015fe266490efbd2249d61b826eaa80.
+  Deploy 10:18 +07 (backup patch 0006 binary at backups/helix_patch0001_0006_lan_sapling.bak,
+  sha256 acdff257...); RESTART helix loader_pid 27854, Server started 03:18:34.635Z.
+  Real client join via LAN from the Worlds tab: 03:18:55.290Z resource packs offered packs=2
+  required=true; 03:18:58.617Z requested [4b1e2871-..._1.1.0 6504f45a-..._2.0.7]; 03:18:59.542Z
+  downloaded packs=2; 03:19:00.299Z loaded packs=2; 03:19:00.308Z Player connected
+  name=ItsDinhmcReal; 03:19:06.815Z Player spawned; 03:28:14.707Z Player disconnected. No
+  anonymous identity errors and no unknown packet ID 3 afterwards.
+  Earlier failures kept as evidence: 03:13:37.843Z / 03:13:44.001Z rejecting anonymous identity
+  because AllowAnonymous is false + error handling offer "nethernet: anonymous identity not
+  allowed [signaling with code 37]"; 03:14:14Z join with packs=0 (missing pack list in the
+  Helix world folder).
+- Patch 0008-read-pack-lists-from-kept-bds-world.patch (5,542 B, LF no BOM, sha256
+  0189cd6de82f667a39389e0653c97ec56f57035ea1c03b3c688115f771a83d8e):
+  server/pack/pack.go adds bdsSuffix = "-bds" and readList(worldDir, name): read the list in
+  the Helix world dir, fall back to <worldDir>-bds/<name> when missing; server/pack/resource.go
+  uses readList. A list in the Helix world itself still wins. New tests TestOpenKeptBDSList
+  (test/server/pack/pack_test.go) and TestOpenResourcePacksKeptBDSList
+  (test/server/pack/resource_test.go).
+  Tests: ./test/server/pack 8/8 PASS; go vet ./cmd/helix ./server/pack ./test/server/pack clean;
+  go build ./... clean; gofmt -l empty (evidence/lan_join_helix_test_results.txt,
+  lan_join_helix_build_info.txt). All 8 patches verified to apply in order 0001..0008 on a clean
+  worktree at d750f8b93c1bd50cd6938080cc98461617194dc2 (only 0001 needs BOM/CRLF stripped).
+  Build: 58,458,272 B, sha256 decdd6f722577e0a7e20f16e8b08f1d724370cdd6f4db82d5c7f4019bbaa0e2e.
+  Deploy 10:37 +07 (backup patch 0007 binary at backups/helix_patch0001_0007_lanjoin.bak,
+  sha256 8476a849...); removed the manually copied world_resource_packs.json and
+  world_resource_pack_history.json from worlds/SinhTon (originals remain in worlds/SinhTon-bds);
+  RESTART helix -> loader_pid 9614. Log 03:41:39.116Z Resource pack place=0/1 (ZenXveda 2.0.7
+  32185 B, VeinMiner 1.1.0 155681 B), 03:41:39.315Z Behaviour pack place=0/1 (VeinMiner 1.1.0,
+  ZenXveda 2.0.7) read from SinhTon-bds; 03:41:44.062Z World opened dir=worlds/SinhTon
+  new=false type=vanilla seed=-7221017933139774913 spawn="[-25 -68]"; 03:41:45.330Z Server started.
+  Live LAN probe repeated on this build at ~03:42Z: ResponsePacket and ReliablePacket Ack OK.
+  State at 03:43Z: bds_rootd 1.4.1 pid 20154, helix pid 9614, 0 players, RSS 118,152 kB,
+  14 threads; worlds/SinhTon has no pack json, worlds/SinhTon-bds has both lists.
+  LIMIT: no real client joined again after 03:41:45Z on the patch 0001..0008 binary yet; the
+  last real LAN join with packs=2 + spawn was on patch 0007 at 03:18:55-03:19:06Z.
+- APK: rebuilt 10:45 +07 with the new root_daemon.sh (resource_packs symlink):
+  app/build/outputs/apk/debug/app-debug.apk 17,765,021 B, sha256
+  8fafa234285427f0a34466d4dd5394c661a0844d4aaf289319573a564dbfe481;
+  assets/root_daemon.sh 11,173 B sha256 0a5c0f7d0642cd4c8d503c3801cb804f67324b3b3f78be2a47f4442c317de381;
+  lib/arm64-v8a/libbds_ctrl_jni.so 445,744 B, lib/armeabi-v7a/libbds_ctrl_jni.so 270,376 B
+  (unchanged); testzip() = None. Build with ANDROID_NDK_HOME=<temp>\ndk\android-ndk-r27c
+  (the toolchain path earlier listed under android_toolchain no longer holds the NDK).
+  stubs/ unchanged, so verify_stubs.py was not rerun for this dot (last result: TOTAL strong=0
+  weak=0).
+- Script API status unchanged: the two behaviour packs' JS still does not run in Helix; in-game
+  effects come from the compiled Go plugin. Resource pack delivery now works (patches 0004+0008);
+  in-game UI confirmation by the user (saturation HUD/heart flash/VeinMiner buttons) and a real
+  dark oak sapling drop test are still pending.
+- Evidence: evidence/{resourcepack_helix_build_info.txt, resourcepack_helix_test_results.txt,
+  resourcepack_helix_deploy_evidence.txt, lan_sapling_helix_build_info.txt,
+  lan_sapling_helix_test_results.txt, lan_join_helix_build_info.txt,
+  lan_join_helix_test_results.txt, lan_join_helix_deploy_evidence.txt}; patches 0004..0008.
+
+=== 2027-01-01 12:13-12:30 +07: patch 0009 (Off-hand Parity, experiments, mob-spawning/farm,
+    live settings) + app Live tab ===
+- Patch 0009-offhand-parity-experiments-live-settings.patch (58,747 B, LF no BOM, sha256
+  e3fb0dc1949f6a3bb82b74c68006f5376ccfff4104a81fd3fdbf62aa6b3053f8; 49 files, +536/-99; applies
+  cleanly on upstream d750f8b93c1bd50cd6938080cc98461617194dc2 + patches 0001..0008):
+  * Experiments: actor/player/experiments.go (ExperimentOffhandParity = "offhand_parity",
+    Host.ExperimentEnabled/offhandParity), world/open/world.go + player_join.go copy
+    level.dat experiments + experiments_ever_used, server.go calls listener.SetExperiments,
+    server/network/network.go atomic experimentSet + Get/Set, packs.go/player_send.go send
+    them in ResourcePackStack and StartGame. World SinhTon level.dat already has
+    offhand_parity:1 and nether_spawning_balance:1.
+  * Off-hand Parity behaviour: offhand_parity.go swapOffhand (hotbar <-> offhand, dedup 2
+    ticks), container_player_items.go heldSlot()/actingOffhand, block_placing.go enterHand/
+    leaveHand (UseItem/UseItemOnEntity/ReleaseItem Hand; attacks/jabs/UseAsAttack stay main),
+    item_food/bucket/trident/durability/bottle/firework/lodestone/map, combat_crossbow/
+    armoruse, entity_armorstand, mob_bucket/interact/piglin/ride, block_cauldron/vault,
+    containers, effect_potion etc. use heldSlot() so offhand stacks work.
+  * Swap input: PlayerAuthInput InputFlagSwapOffhand (player_input.go) and PlayerAction
+    SwapOffhand (combat_death.go handlePlayerAction) -> swapOffhand().
+  * mob-spawning default: config.go DefaultConfig() MobSpawning: true (was zero false ->
+    level.NoMobSpawning -> naturalSpawning() false: no natural mobs -> iron farm dead);
+    server/config/settings.go description mentions /changesetting mob-spawning true.
+    actor/player/player_serversettings.go Host.MobSpawning()/SetMobSpawning() atomic override
+    (0 level,1 off,2 on; until restart); naturalSpawning() uses it.
+  * /changesetting mob-spawning true|false: command/vanilla/server.go settingMobSpawning added
+    to boolSetting.Options(); changeCheats.Run handles it via SetMobSpawning; success key
+    commands.change-setting.success params=[mob-spawning].
+  Tests: go test ./actor/player -run "TestActingHand|TestUsingStackOffhand|TestMobSpawningLive"
+  PASS; go test ./test/debug/sim -run TestServerCommands PASS (adds changesetting mob-spawning
+  false/true + Host.MobSpawning checks); gofmt -l empty, go vet clean (go1.27.5)
+  (evidence/offhand_settings_helix_test_results.txt, offhand_settings_helix_build_info.txt).
+  Build: helix-arm64-localmod 58,523,808 B, sha256
+  21939eda572c4d775319166cb46fe82ca5e7d7fab94dde328bf2f186e049b07d (GOOS=linux GOARCH=arm64
+  CGO_ENABLED=0 -ldflags="-checklinkname=0 -s -w").
+  Deploy 12:13 +07: backup patch 0008 binary -> backups/helix_patch0001_0008_lanjoin.bak
+  (sha256 decdd6f7...); backup server.properties -> backups/server.properties.before_0009
+  (old file lacked mob-spawning -> Helix default false; difficulty=peaceful); new file adds
+  mob-spawning=true, difficulty=easy, keeps tick-distance=4; RESTART helix -> loader_pid
+  28225. loader.log 05:13:56.728Z Experiments enabled="[nether_spawning_balance
+  offhand_parity]" previously_toggled=true; packs + VeinMiner 1.1.0 + ZenRegeneration 2.0.7;
+  05:14:02.835Z NetherNet listening [::]:19132; 05:14:02.835Z Server started. Console:
+  changesetting mob-spawning false -> success, changesetting mob-spawning true -> success,
+  changesetting difficulty easy -> success, changesetting allow-cheats true -> success.
+  Root cause of broken iron farm: missing mob-spawning key (Helix default false ->
+  NoMobSpawning) plus world difficulty peaceful.
+  LIMIT: Wi-Fi/adb to the phone went offline right after 12:14 +07 (ping timeout, adb
+  connect 192.168.1.234:37245 fails) -> not yet re-queried after Server started: gamerule
+  doMobSpawning / gamerule list / simdistance, difficulty persisted in level.dat after
+  save/restart; no real client joined after patch 0009 -> offhand parity (F swap, offhand
+  block place/eat/axe/shield, HUD) and actual mob/iron-golem spawning in game are UNVERIFIED
+  on-device. Evidence: evidence/offhand_settings_helix_deploy_evidence.txt.
+- APK (12:30:11 +07): rebuilt with Settings -> Live (world) tab (LiveSettingsScreen.kt,
+  third tab in SettingsScreen.kt; ServerPropertiesRepository adds mob-spawning):
+  app/build/outputs/apk/debug/app-debug.apk 17,765,021 B, sha256
+  c50117fc8b876c405883cb2f35beb6d6c441eb5906734780b7839c47604db84a; classes7.dex 656,864 B
+  contains "Live (world)", "changesetting mob-spawning", "overrides"; root_daemon.sh and
+  native libs unchanged. NOT installed (adb offline); no on-device UI test yet.
+  Evidence: evidence/offhand_settings_apk_build_info.txt.
+- Patches 0001..0009 all apply in order on a clean d750f8b9 worktree (0001 needs BOM/CRLF
+  stripped as noted earlier). server.properties.sample now 36 lines with mob-spawning=true.
+
+=== 2027-01-01 13:02-13:10 +07: re-check device after ADB/Wi-Fi dropout (patch 0009) ===
+- Phone came back online by itself (user did not touch it): ping 192.168.1.234 OK, adb
+  connect 192.168.1.234:37245 OK; helix pid 28225 (from 12:13 RESTART) and bds_rootd pid
+  20154 still running, uptime 18 days (no reboot).
+- Console after Server started: gamerule doMobSpawning -> text="doMobSpawning = true";
+  gamerule (list) -> 40+ rules incl. doMobSpawning = true, keepInventory = false,
+  showCoordinates = true, naturalRegeneration = false; simdistance -> "The simulation
+  distance is 4 chunks."; changesetting allow-cheats true, changesetting mob-spawning
+  false/true, changesetting difficulty easy, difficulty easy -> all success
+  (commands.difficulty.success [EASY]). Bare `difficulty` is a syntax WARN (no query form;
+  app sends `difficulty <name>` only).
+- level.dat (pulled via su, parsed NBT): Difficulty=1 (easy), domobspawning=1,
+  showcoordinates=1, keepinventory=0, naturalregeneration=0, cheatsEnabled=1,
+  commandsEnabled=1, serverChunkTickRange=4, spawnMobs=1, experiments{experiments_ever_used:1,
+  nether_spawning_balance:1, offhand_parity:1, saved_with_toggled_experiments:1}.
+- APK 12:30 installed 13:03:45 +07 (lastUpdateTime 2027-01-01 13:03:45). On-device UI test
+  of Settings -> Live (world) via ADB tap + uiautomator dump (dumps: evidence/app_ui_live_*):
+  tab shows "Helix đang chạy" + "props đã tải"; refresh issues gamerule + simdistance
+  (06:04:55Z/06:04:56Z); difficulty easy chip -> difficulty easy success (06:06:17Z);
+  gamerule showCoordinates false -> success (06:05:46Z), true restore -> success
+  (06:05:59Z); switch mob-spawning off -> changesetting mob-spawning false success
+  (06:06:28Z) + writes server.properties (backup server.properties.20270101-130629.bak),
+  on -> true success (06:07:20Z) + backup ...130721.bak; custom command box sends
+  simdistance -> OK "The simulation distance is 4 chunks." (06:09:31Z); typo command shows
+  UI "Lỗi" + commands.generic.syntax (06:08:17Z).
+- level.dat after tests: showcoordinates=1 (restored), Difficulty=1, domobspawning=1,
+  experiments unchanged. server.properties snapshot (1058 B, LF): difficulty=easy,
+  allow-cheats=true, tick-distance=4, mob-spawning=true.
+- RESTART helix 13:10:32 +07 -> helix pid 19600 (rootd 20154 unchanged); log 06:10:41.176Z
+  NetherNet listening [::]:19132 / Server started; 06:10:35.171Z Experiments enabled=
+  "[nether_spawning_balance offhand_parity]" previously_toggled=true; World opened
+  worlds/SinhTon new=false; packs enabled. After restart: CONSOLE list 0/10,
+  gamerule doMobSpawning = true, simdistance = 4 chunks; listeners TCP 19132 + UDP 7551.
+- STILL UNVERIFIED (needs real client join): off-hand parity in game (F/off-hand button,
+  HUD, offhand block place/eat/axe/shield/bucket, attacks main hand) and actual natural
+  mob/iron-golem/villager spawning near the farm (0 players online during checks, chunks
+  around farm were not ticking). Evidence: evidence/offhand_settings_device_recheck.txt,
+  evidence/app_ui_live_{tab,mobspawning_on,custom_ok}.xml, evidence/app_ui_live_texts.txt.

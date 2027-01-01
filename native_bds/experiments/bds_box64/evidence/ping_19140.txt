@@ -1,0 +1,10 @@
+﻿PONG from 192.168.1.234:19140 len=139 id=0x1c
+MOTD raw: MCPE;Bedrock Android Box64;898;1.21.130;0;10;9815547953864598206;Bedrock level;Survival;1;19140;19141;0;
+edition    : MCPE
+serverName : Bedrock Android Box64
+protocol   : 898
+version    : 1.21.130
+players    : 0 / 10
+levelName  : Bedrock level
+gameType   : Survival
+port4/port6: 19140 / 19141

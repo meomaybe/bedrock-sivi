@@ -1,0 +1,17 @@
+﻿diff --git a/cmd/helix/main.go b/cmd/helix/main.go
+index cb25687..24f9e46 100644
+--- a/cmd/helix/main.go
++++ b/cmd/helix/main.go
+@@ -102,6 +102,12 @@ func main() {
+ 	conf.NetherNet.SignInID = *nethernetID
+ 	conf.NetherNet.ApplicationID = *applicationID
+ 	conf.NetherNet.ApplicationTenantID = *applicationTenantID
++	// Local mod for the Android local server: BDS saves the identity key on
++	// the "serveridentity save" command, which Helix does not implement yet
++	// (it is one of the remaining commands). Save the first generated key to
++	// keys/server_identity_key.pem so players do not have to trust the server
++	// again after every restart.
++	conf.NetherNet.SaveIdentityKey = true
+ 	// The flag wins over the settings file only when given.
+ 	flag.Visit(func(f *flag.Flag) {
+ 		if f.Name == "tick-distance" {

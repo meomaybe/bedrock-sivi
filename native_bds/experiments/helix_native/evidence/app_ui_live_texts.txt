@@ -1,0 +1,274 @@
+=== 13:04 Live tab vua mo (ui_03_live.xml) ===
+[49,212][226,247]  server.properties
+[296,212][419,247]  Live (world)
+[489,212][664,247]  bds_offsets.json
+[38,304][194,332]  Helix ─æang chß║íy
+[238,304][355,332]  props ─æ├ú tß║úi
+[566,301][658,336]  L├ám mß╗¢i
+[21,373][699,457]  ─Éß╗òi setting realtime: app gß╗¡i lß╗çnh console tß╗¢i Helix ─æang chß║íy, kh├┤ng cß║ºn restart. Key server.properties ─æ╞░ß╗úc l╞░u lß║íi ─æß╗â giß╗» sau restart; difficulty v├á gamerule l╞░u trong world (level.dat).
+[21,481][322,516]  Thß╗¡ nghiß╗çm world (level.dat)
+[21,533][699,673]  Off-hand Parity (offhand_parity) v├á Nether Spawning Balance: Helix ─æß╗ìc tß╗½ level.dat cß╗ºa world hiß╗çn tß║íi v├á gß╗¡i trong StartGame (log c├│ d├▓ng Experiments enabled). Trong game: n├║t ─æß╗òi tay tr├íi (F / n├║t mß║╖t tr├íi) ─æß╗â ─æß╗òi main Γåö offhand; ─æß║╖t block, ─ân uß╗æng, r├¼u, khi├¬n... d├╣ng ─æ╞░ß╗úc tß╗½ offhand. ─Éß╗òi experiment trong app ch╞░a hß╗ù trß╗ú (phß║úi sß╗¡a level.dat).
+[21,697][116,732]  Difficulty
+[49,773][129,808]  peaceful
+[195,773][239,808]  easy
+[305,773][369,808]  normal
+[435,773][477,808]  hard
+[21,845][699,957]  Helix l╞░u difficulty trong level.dat (kh├┤ng ─æß╗ìc key difficulty cß╗ºa server.properties); app ghi th├¬m key ─æ├│ cho ─æß╗ông bß╗Ö. Peaceful tß║»t hß║┐t hostile mob ΓÇö farm sß║»t kiß╗âu dß╗ìa zombie sß║╜ ─æß╗⌐ng; d├╣ng easy/normal/hard.
+[21,981][699,1051]  Mob spawning tß╗▒ nhi├¬n (server) ΓÇö /changesetting mob-spawning
+[21,1068][239,1096]  Natural mob spawning
+[21,1096][596,1180]  Bß║¡t ─æß╗â mob / d├ón l├áng / golem spawn tß╗▒ nhi├¬n (farm sß║»t cß║ºn). L╞░u key mob-spawning trong server.properties; gamerule doMobSpawning c┼⌐ng phß║úi bß║¡t.
+[21,1204][557,1239]  Simulation distance ΓÇö /simdistance (tick-distance)
+[56,1280][69,1315]  4
+[148,1280][161,1315]  6
+[240,1280][253,1315]  8
+[326,1280][350,1315]  10
+[418,1280][442,1315]  12
+[21,1352][699,1374]  Hiß╗çn tß║íi: 4 chunks (4ΓÇô12). T─âng gi├║p chunk quanh farm tick xa h╞ín nh╞░ng tß╗æn CPU/RAM h╞ín; app l╞░u tick-distance v├áo server.properties.
+[28,81][367,129]  BDS Local Controller
+[28,129][407,157]  Bedrock server ΓÇó arm64/armv7 ΓÇó root helper
+[0,0][0,0]  Dashboard
+[0,0][0,0]  Console
+[0,0][0,0]  Settings
+[0,0][0,0]  Worlds &amp; Packs
+CHECKED [268,188][447,271]
+CHECKED [167,749][267,832]
+CHECKED [610,1083][699,1166]
+CHECKED [21,1256][104,1339]
+
+=== 13:05 man hinh giua: mob-spawning, allow-cheats, gamerules (ui_05_live_mid.xml) ===
+[49,212][226,247]  server.properties
+[296,212][419,247]  Live (world)
+[489,212][664,247]  bds_offsets.json
+[21,277][699,336]  Mob spawning tß╗▒ nhi├¬n (server) ΓÇö /changesetting mob-spawning
+[21,353][239,381]  Natural mob spawning
+[21,381][596,465]  Bß║¡t ─æß╗â mob / d├ón l├áng / golem spawn tß╗▒ nhi├¬n (farm sß║»t cß║ºn). L╞░u key mob-spawning trong server.properties; gamerule doMobSpawning c┼⌐ng phß║úi bß║¡t.
+[21,489][557,524]  Simulation distance ΓÇö /simdistance (tick-distance)
+[56,565][69,600]  4
+[148,565][161,600]  6
+[240,565][253,600]  8
+[326,565][350,600]  10
+[418,565][442,600]  12
+[21,637][699,693]  Hiß╗çn tß║íi: 4 chunks (4ΓÇô12). T─âng gi├║p chunk quanh farm tick xa h╞ín nh╞░ng tß╗æn CPU/RAM h╞ín; app l╞░u tick-distance v├áo server.properties.
+[21,717][484,752]  Allow cheats ΓÇö /changesetting allow-cheats
+[21,769][231,797]  Cho ph├⌐p lß╗çnh cheats
+[21,797][596,881]  L╞░u key allow-cheats trong server.properties. Tß║»t sß║╜ chß║╖n lß╗çnh trong game cß╗ºa ng╞░ß╗¥i ch╞íi; world ─æ├ú tß╗½ng bß║¡t cheats vß╗æn kh├┤ng c├▓n th├ánh tß╗▒u.
+[21,905][304,940]  Gamerule (l╞░u trong world)
+[21,970][279,998]  doMobSpawning = true
+[21,998][489,1026]  Spawn mob tß╗▒ nhi├¬n ΓÇö cß║ºn bß║¡t cho farm sß║»t / villager
+[532,981][566,1016]  true
+[629,981][671,1016]  false
+[21,1066][305,1094]  doDayLightCycle = true
+[21,1094][173,1122]  Chu kß╗│ ng├áy ─æ├¬m
+[532,1077][566,1112]  true
+[629,1077][671,1112]  false
+[21,1162][292,1190]  doWeatherCycle = true
+[21,1190][181,1218]  Chu kß╗│ m╞░a / sß║Ñm
+[532,1173][566,1208]  true
+[629,1173][671,1208]  false
+[21,1258][292,1286]  keepInventory = false
+[21,1286][155,1314]  Giß╗» ─æß╗ô khi chß║┐t
+[532,1269][566,1304]  true
+[629,1269][671,1304]  false
+[21,1354][253,1374]  mobGriefing = true
+[532,1365][566,1374]  true
+[629,1365][671,1374]  false
+[28,81][367,129]  BDS Local Controller
+[28,129][407,157]  Bedrock server ΓÇó arm64/armv7 ΓÇó root helper
+[0,0][0,0]  Dashboard
+[0,0][0,0]  Console
+[0,0][0,0]  Settings
+[0,0][0,0]  Worlds &amp; Packs
+CHECKED [268,188][447,271]
+CHECKED [610,368][699,451]
+CHECKED [21,541][104,624]
+CHECKED [610,784][699,867]
+CHECKED [504,957][594,1040]
+CHECKED [504,1053][594,1136]
+CHECKED [504,1149][594,1232]
+CHECKED [601,1245][699,1328]
+CHECKED [504,1341][594,1388]
+
+=== 13:06 difficulty easy OK (ui_09_after_easy.xml) ===
+[49,212][226,247]  server.properties
+[296,212][419,247]  Live (world)
+[489,212][664,247]  bds_offsets.json
+[38,304][194,332]  Helix ─æang chß║íy
+[238,304][355,332]  props ─æ├ú tß║úi
+[566,301][658,336]  L├ám mß╗¢i
+[21,373][699,457]  ─Éß╗òi setting realtime: app gß╗¡i lß╗çnh console tß╗¢i Helix ─æang chß║íy, kh├┤ng cß║ºn restart. Key server.properties ─æ╞░ß╗úc l╞░u lß║íi ─æß╗â giß╗» sau restart; difficulty v├á gamerule l╞░u trong world (level.dat).
+[38,481][68,509]  OK
+[99,481][253,509]  difficulty = easy
+[21,523][421,545]  Γ£ô commands.difficulty.success [EASY]
+[21,569][322,604]  Thß╗¡ nghiß╗çm world (level.dat)
+[21,621][699,761]  Off-hand Parity (offhand_parity) v├á Nether Spawning Balance: Helix ─æß╗ìc tß╗½ level.dat cß╗ºa world hiß╗çn tß║íi v├á gß╗¡i trong StartGame (log c├│ d├▓ng Experiments enabled). Trong game: n├║t ─æß╗òi tay tr├íi (F / n├║t mß║╖t tr├íi) ─æß╗â ─æß╗òi main Γåö offhand; ─æß║╖t block, ─ân uß╗æng, r├¼u, khi├¬n... d├╣ng ─æ╞░ß╗úc tß╗½ offhand. ─Éß╗òi experiment trong app ch╞░a hß╗ù trß╗ú (phß║úi sß╗¡a level.dat).
+[21,785][116,820]  Difficulty
+[49,861][129,896]  peaceful
+[195,861][239,896]  easy
+[305,861][369,896]  normal
+[435,861][477,896]  hard
+[21,933][699,1045]  Helix l╞░u difficulty trong level.dat (kh├┤ng ─æß╗ìc key difficulty cß╗ºa server.properties); app ghi th├¬m key ─æ├│ cho ─æß╗ông bß╗Ö. Peaceful tß║»t hß║┐t hostile mob ΓÇö farm sß║»t kiß╗âu dß╗ìa zombie sß║╜ ─æß╗⌐ng; d├╣ng easy/normal/hard.
+[21,1069][699,1139]  Mob spawning tß╗▒ nhi├¬n (server) ΓÇö /changesetting mob-spawning
+[21,1156][239,1184]  Natural mob spawning
+[21,1184][596,1268]  Bß║¡t ─æß╗â mob / d├ón l├áng / golem spawn tß╗▒ nhi├¬n (farm sß║»t cß║ºn). L╞░u key mob-spawning trong server.properties; gamerule doMobSpawning c┼⌐ng phß║úi bß║¡t.
+[21,1292][557,1327]  Simulation distance ΓÇö /simdistance (tick-distance)
+[56,1368][69,1374]  4
+[148,1368][161,1374]  6
+[240,1368][253,1374]  8
+[326,1368][350,1374]  10
+[418,1368][442,1374]  12
+[28,81][367,129]  BDS Local Controller
+[28,129][407,157]  Bedrock server ΓÇó arm64/armv7 ΓÇó root helper
+[0,0][0,0]  Dashboard
+[0,0][0,0]  Console
+[0,0][0,0]  Settings
+[0,0][0,0]  Worlds &amp; Packs
+CHECKED [268,188][447,271]
+CHECKED [167,837][267,920]
+CHECKED [610,1171][699,1254]
+CHECKED [21,1344][104,1388]
+
+=== 13:06 mob-spawning=false + da luu props (ui_10_mob_off.xml) ===
+[49,212][226,247]  server.properties
+[296,212][419,247]  Live (world)
+[489,212][664,247]  bds_offsets.json
+[38,304][194,332]  Helix ─æang chß║íy
+[238,304][355,332]  props ─æ├ú tß║úi
+[566,301][658,336]  L├ám mß╗¢i
+[21,373][699,457]  ─Éß╗òi setting realtime: app gß╗¡i lß╗çnh console tß╗¢i Helix ─æang chß║íy, kh├┤ng cß║ºn restart. Key server.properties ─æ╞░ß╗úc l╞░u lß║íi ─æß╗â giß╗» sau restart; difficulty v├á gamerule l╞░u trong world (level.dat).
+[38,488][68,516]  OK
+[99,474][699,530]  mob-spawning = false ┬╖ ─æ├ú l╞░u mob-spawning=false v├áo server.properties
+[21,537][553,559]  Γ£ô commands.change-setting.success [mob-spawning]
+[21,583][322,618]  Thß╗¡ nghiß╗çm world (level.dat)
+[21,635][699,775]  Off-hand Parity (offhand_parity) v├á Nether Spawning Balance: Helix ─æß╗ìc tß╗½ level.dat cß╗ºa world hiß╗çn tß║íi v├á gß╗¡i trong StartGame (log c├│ d├▓ng Experiments enabled). Trong game: n├║t ─æß╗òi tay tr├íi (F / n├║t mß║╖t tr├íi) ─æß╗â ─æß╗òi main Γåö offhand; ─æß║╖t block, ─ân uß╗æng, r├¼u, khi├¬n... d├╣ng ─æ╞░ß╗úc tß╗½ offhand. ─Éß╗òi experiment trong app ch╞░a hß╗ù trß╗ú (phß║úi sß╗¡a level.dat).
+[21,799][116,834]  Difficulty
+[49,875][129,910]  peaceful
+[195,875][239,910]  easy
+[305,875][369,910]  normal
+[435,875][477,910]  hard
+[21,947][699,1059]  Helix l╞░u difficulty trong level.dat (kh├┤ng ─æß╗ìc key difficulty cß╗ºa server.properties); app ghi th├¬m key ─æ├│ cho ─æß╗ông bß╗Ö. Peaceful tß║»t hß║┐t hostile mob ΓÇö farm sß║»t kiß╗âu dß╗ìa zombie sß║╜ ─æß╗⌐ng; d├╣ng easy/normal/hard.
+[21,1083][699,1153]  Mob spawning tß╗▒ nhi├¬n (server) ΓÇö /changesetting mob-spawning
+[21,1170][239,1198]  Natural mob spawning
+[21,1198][596,1282]  Bß║¡t ─æß╗â mob / d├ón l├áng / golem spawn tß╗▒ nhi├¬n (farm sß║»t cß║ºn). L╞░u key mob-spawning trong server.properties; gamerule doMobSpawning c┼⌐ng phß║úi bß║¡t.
+[21,1306][557,1341]  Simulation distance ΓÇö /simdistance (tick-distance)
+[28,81][367,129]  BDS Local Controller
+[28,129][407,157]  Bedrock server ΓÇó arm64/armv7 ΓÇó root helper
+[0,0][0,0]  Dashboard
+[0,0][0,0]  Console
+[0,0][0,0]  Settings
+[0,0][0,0]  Worlds &amp; Packs
+CHECKED [268,188][447,271]
+CHECKED [167,851][267,934]
+CHECKED [21,1358][104,1388]
+
+=== 13:07 mob-spawning=true + da luu props (ui_11_mob_on.xml) ===
+[49,212][226,247]  server.properties
+[296,212][419,247]  Live (world)
+[489,212][664,247]  bds_offsets.json
+[38,304][194,332]  Helix ─æang chß║íy
+[238,304][355,332]  props ─æ├ú tß║úi
+[566,301][658,336]  L├ám mß╗¢i
+[21,373][699,457]  ─Éß╗òi setting realtime: app gß╗¡i lß╗çnh console tß╗¢i Helix ─æang chß║íy, kh├┤ng cß║ºn restart. Key server.properties ─æ╞░ß╗úc l╞░u lß║íi ─æß╗â giß╗» sau restart; difficulty v├á gamerule l╞░u trong world (level.dat).
+[38,488][68,516]  OK
+[99,474][699,530]  mob-spawning = true ┬╖ ─æ├ú l╞░u mob-spawning=true v├áo server.properties
+[21,537][553,559]  Γ£ô commands.change-setting.success [mob-spawning]
+[21,583][322,618]  Thß╗¡ nghiß╗çm world (level.dat)
+[21,635][699,775]  Off-hand Parity (offhand_parity) v├á Nether Spawning Balance: Helix ─æß╗ìc tß╗½ level.dat cß╗ºa world hiß╗çn tß║íi v├á gß╗¡i trong StartGame (log c├│ d├▓ng Experiments enabled). Trong game: n├║t ─æß╗òi tay tr├íi (F / n├║t mß║╖t tr├íi) ─æß╗â ─æß╗òi main Γåö offhand; ─æß║╖t block, ─ân uß╗æng, r├¼u, khi├¬n... d├╣ng ─æ╞░ß╗úc tß╗½ offhand. ─Éß╗òi experiment trong app ch╞░a hß╗ù trß╗ú (phß║úi sß╗¡a level.dat).
+[21,799][116,834]  Difficulty
+[49,875][129,910]  peaceful
+[195,875][239,910]  easy
+[305,875][369,910]  normal
+[435,875][477,910]  hard
+[21,947][699,1059]  Helix l╞░u difficulty trong level.dat (kh├┤ng ─æß╗ìc key difficulty cß╗ºa server.properties); app ghi th├¬m key ─æ├│ cho ─æß╗ông bß╗Ö. Peaceful tß║»t hß║┐t hostile mob ΓÇö farm sß║»t kiß╗âu dß╗ìa zombie sß║╜ ─æß╗⌐ng; d├╣ng easy/normal/hard.
+[21,1083][699,1153]  Mob spawning tß╗▒ nhi├¬n (server) ΓÇö /changesetting mob-spawning
+[21,1170][239,1198]  Natural mob spawning
+[21,1198][596,1282]  Bß║¡t ─æß╗â mob / d├ón l├áng / golem spawn tß╗▒ nhi├¬n (farm sß║»t cß║ºn). L╞░u key mob-spawning trong server.properties; gamerule doMobSpawning c┼⌐ng phß║úi bß║¡t.
+[21,1306][557,1341]  Simulation distance ΓÇö /simdistance (tick-distance)
+[28,81][367,129]  BDS Local Controller
+[28,129][407,157]  Bedrock server ΓÇó arm64/armv7 ΓÇó root helper
+[0,0][0,0]  Dashboard
+[0,0][0,0]  Console
+[0,0][0,0]  Settings
+[0,0][0,0]  Worlds &amp; Packs
+CHECKED [268,188][447,271]
+CHECKED [167,851][267,934]
+CHECKED [610,1185][699,1268]
+CHECKED [21,1358][104,1388]
+
+=== 13:08 lenh go sai bi bao Loi (ui_14_custom.xml) ===
+[49,212][226,247]  server.properties
+[296,212][419,247]  Live (world)
+[489,212][664,247]  bds_offsets.json
+[38,304][194,332]  Helix ─æang chß║íy
+[238,304][355,332]  props ─æ├ú tß║úi
+[566,301][658,336]  L├ám mß╗¢i
+[21,373][699,457]  ─Éß╗òi setting realtime: app gß╗¡i lß╗çnh console tß╗¢i Helix ─æang chß║íy, kh├┤ng cß║ºn restart. Key server.properties ─æ╞░ß╗úc l╞░u lß║íi ─æß╗â giß╗» sau restart; difficulty v├á gamerule l╞░u trong world (level.dat).
+[38,481][69,509]  Lß╗ùi
+[100,481][354,509]  gamerule dooMbSpawning
+[21,523][594,545]  Γ£ù commands.generic.syntax [gamerule  dooMbSpawning ]
+[21,569][322,604]  Thß╗¡ nghiß╗çm world (level.dat)
+[21,621][699,761]  Off-hand Parity (offhand_parity) v├á Nether Spawning Balance: Helix ─æß╗ìc tß╗½ level.dat cß╗ºa world hiß╗çn tß║íi v├á gß╗¡i trong StartGame (log c├│ d├▓ng Experiments enabled). Trong game: n├║t ─æß╗òi tay tr├íi (F / n├║t mß║╖t tr├íi) ─æß╗â ─æß╗òi main Γåö offhand; ─æß║╖t block, ─ân uß╗æng, r├¼u, khi├¬n... d├╣ng ─æ╞░ß╗úc tß╗½ offhand. ─Éß╗òi experiment trong app ch╞░a hß╗ù trß╗ú (phß║úi sß╗¡a level.dat).
+[21,785][116,820]  Difficulty
+[49,861][129,896]  peaceful
+[195,861][239,896]  easy
+[305,861][369,896]  normal
+[435,861][477,896]  hard
+[21,933][699,1045]  Helix l╞░u difficulty trong level.dat (kh├┤ng ─æß╗ìc key difficulty cß╗ºa server.properties); app ghi th├¬m key ─æ├│ cho ─æß╗ông bß╗Ö. Peaceful tß║»t hß║┐t hostile mob ΓÇö farm sß║»t kiß╗âu dß╗ìa zombie sß║╜ ─æß╗⌐ng; d├╣ng easy/normal/hard.
+[21,1069][699,1139]  Mob spawning tß╗▒ nhi├¬n (server) ΓÇö /changesetting mob-spawning
+[21,1156][239,1184]  Natural mob spawning
+[21,1184][596,1268]  Bß║¡t ─æß╗â mob / d├ón l├áng / golem spawn tß╗▒ nhi├¬n (farm sß║»t cß║ºn). L╞░u key mob-spawning trong server.properties; gamerule doMobSpawning c┼⌐ng phß║úi bß║¡t.
+[21,1292][557,1327]  Simulation distance ΓÇö /simdistance (tick-distance)
+[56,1368][69,1374]  4
+[148,1368][161,1374]  6
+[240,1368][253,1374]  8
+[326,1368][350,1374]  10
+[418,1368][442,1374]  12
+[28,81][367,129]  BDS Local Controller
+[28,129][407,157]  Bedrock server ΓÇó arm64/armv7 ΓÇó root helper
+[0,0][0,0]  Dashboard
+[0,0][0,0]  Console
+[0,0][0,0]  Settings
+[0,0][0,0]  Worlds &amp; Packs
+CHECKED [268,188][447,271]
+CHECKED [167,837][267,920]
+CHECKED [610,1171][699,1254]
+CHECKED [21,1344][104,1388]
+
+=== 13:09 lenh tuy y simdistance OK (ui_15_custom_ok.xml) ===
+[49,212][226,247]  server.properties
+[296,212][419,247]  Live (world)
+[489,212][664,247]  bds_offsets.json
+[38,304][194,332]  Helix ─æang chß║íy
+[238,304][355,332]  props ─æ├ú tß║úi
+[566,301][658,336]  L├ám mß╗¢i
+[21,373][699,457]  ─Éß╗òi setting realtime: app gß╗¡i lß╗çnh console tß╗¢i Helix ─æang chß║íy, kh├┤ng cß║ºn restart. Key server.properties ─æ╞░ß╗úc l╞░u lß║íi ─æß╗â giß╗» sau restart; difficulty v├á gamerule l╞░u trong world (level.dat).
+[38,481][68,509]  OK
+[99,481][216,509]  simdistance
+[21,523][443,545]  Γ£ô The simulation distance is 4 chunks.
+[21,569][322,604]  Thß╗¡ nghiß╗çm world (level.dat)
+[21,621][699,761]  Off-hand Parity (offhand_parity) v├á Nether Spawning Balance: Helix ─æß╗ìc tß╗½ level.dat cß╗ºa world hiß╗çn tß║íi v├á gß╗¡i trong StartGame (log c├│ d├▓ng Experiments enabled). Trong game: n├║t ─æß╗òi tay tr├íi (F / n├║t mß║╖t tr├íi) ─æß╗â ─æß╗òi main Γåö offhand; ─æß║╖t block, ─ân uß╗æng, r├¼u, khi├¬n... d├╣ng ─æ╞░ß╗úc tß╗½ offhand. ─Éß╗òi experiment trong app ch╞░a hß╗ù trß╗ú (phß║úi sß╗¡a level.dat).
+[21,785][116,820]  Difficulty
+[49,861][129,896]  peaceful
+[195,861][239,896]  easy
+[305,861][369,896]  normal
+[435,861][477,896]  hard
+[21,933][699,1045]  Helix l╞░u difficulty trong level.dat (kh├┤ng ─æß╗ìc key difficulty cß╗ºa server.properties); app ghi th├¬m key ─æ├│ cho ─æß╗ông bß╗Ö. Peaceful tß║»t hß║┐t hostile mob ΓÇö farm sß║»t kiß╗âu dß╗ìa zombie sß║╜ ─æß╗⌐ng; d├╣ng easy/normal/hard.
+[21,1069][699,1139]  Mob spawning tß╗▒ nhi├¬n (server) ΓÇö /changesetting mob-spawning
+[21,1156][239,1184]  Natural mob spawning
+[21,1184][596,1268]  Bß║¡t ─æß╗â mob / d├ón l├áng / golem spawn tß╗▒ nhi├¬n (farm sß║»t cß║ºn). L╞░u key mob-spawning trong server.properties; gamerule doMobSpawning c┼⌐ng phß║úi bß║¡t.
+[21,1292][557,1327]  Simulation distance ΓÇö /simdistance (tick-distance)
+[56,1368][69,1374]  4
+[148,1368][161,1374]  6
+[240,1368][253,1374]  8
+[326,1368][350,1374]  10
+[418,1368][442,1374]  12
+[28,81][367,129]  BDS Local Controller
+[28,129][407,157]  Bedrock server ΓÇó arm64/armv7 ΓÇó root helper
+[0,0][0,0]  Dashboard
+[0,0][0,0]  Console
+[0,0][0,0]  Settings
+[0,0][0,0]  Worlds &amp; Packs
+CHECKED [268,188][447,271]
+CHECKED [167,837][267,920]
+CHECKED [610,1171][699,1254]
+CHECKED [21,1344][104,1388]
+

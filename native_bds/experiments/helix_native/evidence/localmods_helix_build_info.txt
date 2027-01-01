@@ -1,0 +1,105 @@
+Helix 1.26.70 ARM64 + compiled localmods plugins (patch 0003) - build info
+Built on 2027-01-01 (local +07) from Helix upstream d750f8b93c1bd50cd6938080cc98461617194dc2
+Toolchain: go version go1.27.5 windows/amd64
+
+== patches applied on upstream d750f8b == 
+0d05089d6921c01e8bad5551943ceab83260336a0c6137cee704e7fe4330b24a       835 B  0001-save-identity-key-automatically.patch
+d1d988a10e8d17d22215b07a0729b136ac1efc3b78f223ab4c7671b3e40119b4      1604 B  0002-console-export-bds-command.patch
+61ca5b75ef96cef8ffec4e34197dff5c32bbd99aa03994ff6fdaf8da8504e302    118391 B  0003-compiled-localmods-plugins.patch
+
+== helix worktree git status ==
+ M cmd/helix/console.go
+ M cmd/helix/main.go
+?? helix-arm64
+?? helix-arm64-export
+?? helix-arm64-localmod
+?? helix-arm64-savekey
+?? plugin/
+HEAD: d750f8b93c1bd50cd6938080cc98461617194dc2 2026-12-30 20:44:16 -0600 fix(xp-orb): move through water and bubble columns like items
+
+== plugin/localmods files ==
+ae30ad94c26e6d5999f05fcd584ac697ec775d6ffe56f59c7acab84f7178ba53      3161 B  localmods.go
+ff40f873d2900d40b8b757b19a2fbcbbaf68379d51b42215fd9aa189c676a4fb      4788 B  plugin_test.go
+1a16d7d3585935efe30c0753c6a443f3e0e245394cfd4348745154eb9ebdeeee      7396 B  regen.go
+d63c5812c74756087466384b54b44866218a5e4bc9e070d5689175aaf3404ede     14263 B  regen_test.go
+eb027c5b31514c36df7dcdcf9eafb77acc5a784c5972a13d521cb8b427601005     16923 B  tables.go
+e70b7d184104ee68843caefe7fecae0a9b6d7ce3593fb32abe65dee54ed4c0df     19792 B  tables_test.go
+98a44ab83a4880f3e593e85c64cb315a294a52b7b0b500ac20ca751135e4b740     15583 B  veinminer.go
+545cf5193953b2a6ac43adac5696ca830ab49c6d3ce18dc147b942478014adfa     30538 B  veinminer_test.go
+
+== build command ==
+CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -ldflags="-checklinkname=0 -s -w" -o helix-arm64-localmod ./cmd/helix
+
+== file ==
+C:\Users\Dinhmc\AppData\Local\Temp\opencode\helix\helix-arm64-localmod: ELF 64-bit LSB executable, ARM aarch64, version 1 (SYSV), statically linked, Go BuildID=aVZZ-fihrolGSKUKnj4D/TIBi5rNdDmaXCww7CNih/fct6rQC6Ps59-LFCIU4F/HWfHNydIOpoNXIwFb0nH, BuildID[sha1]=f0e43a9ebf7d3a8b71ec484478872f6a1db7790a, stripped
+size = 58392736 bytes
+sha256 = 08423f15d041ee438002e64202bc755345455329578d5148f3a61fbe746ec083
+
+== go version -m helix-arm64-localmod ==
+C:\Users\Dinhmc\AppData\Local\Temp\opencode\helix\helix-arm64-localmod: go1.27.5
+	path	github.com/helix-bedrock/helix/cmd/helix
+	mod	github.com/helix-bedrock/helix	v0.0.0-20261231024416-d750f8b93c1b+dirty	
+	dep	github.com/THEBOSS9345/bedrock-skin-go	v0.2.7	h1:YHrAcYeyfXwcYga+YcPERn1Vnb3gDRvy/Fezhfx3tvY=
+	dep	github.com/andreburgaud/crypt2go	v1.8.0	h1:J73vGTb1P6XL69SSuumbKs0DWn3ulbl9L92ZXBjw6pc=
+	dep	github.com/fogleman/fauxgl	v0.0.0-20250110135958-abf826acbbbd	h1:8bZGm26jDoW+JQ1ZPugRU0ADy5k45DRb42sOxEeufNo=
+	dep	github.com/fogleman/simplify	v0.0.0-20170216171241-d32f302d5046	h1:n3RPbpwXSFT0G8FYslzMUBDO09Ix8/dlqzvUkcJm4Jk=
+	dep	github.com/go-gl/mathgl	v1.2.0	h1:v2eOj/y1B2afDxF6URV1qCYmo1KW08lAMtTbOn3KXCY=
+	dep	github.com/go-jose/go-jose/v4	v4.1.9	h1:pKfeQkig1NmgK4hJrZYXLEYURXfoJB61Larw0uIW4gY=
+	dep	github.com/golang/snappy	v1.0.0	h1:Oy607GVXHs7RtbggtPBnr2RmDArIsAefDwvrdWvRhGs=
+	dep	github.com/google/uuid	v1.6.0	h1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=
+	dep	github.com/helix-bedrock/entity	v0.0.0-20261230060459-f16bbdacc499	h1:K6q6f6y/FEJZvgWZHS44gxKM6SZWxfqcg/B4XVEM2CM=
+	dep	github.com/helix-bedrock/helix-data	v0.0.0-20261228192254-8cdc9ff48237	h1:SWAfCsajgXCg32RX1Omt2OB8b8HnFP5xaYDGGm2Y9Mc=
+	dep	github.com/helix-bedrock/nethernet	v0.0.0-20261205175001-b6f1fcd9e047	h1:2Co9jYRyKpEvE2M4/VDuApW9d6e8tIJN+eSVA/ILYWU=
+	dep	github.com/helix-bedrock/protocol	v0.0.0-20261229222257-3f57f16e1b8f	h1:6/rgN3bzZ9Y943golmbBhnKBc587xdsXuNziNzfDljg=
+	dep	github.com/helix-bedrock/raknet	v0.0.0-20261203184535-bc6f52a13018	h1:1viZX8G474l3DU+NR40BLUkHPGa+jxpgolDgGYX6rNY=
+	dep	github.com/helix-bedrock/redstone	v0.0.0-20261226193521-236d3544029a	h1:p5i4N/9beW4s3+ke6rHLv1unLANa8SGuGdPSmrsOdI4=
+	dep	github.com/helix-bedrock/world	v0.0.0-20261229182914-7d3d17f2afea	h1:ZB2M6v2BXHYCsykWqKVw6veLxufvy1RJVvhMU+PHAhQ=
+	dep	github.com/helix-bedrock/worldgen	v0.0.0-20261230072455-2be8265daf8d	h1:vLTYCyUoEAAimLSLPx0WOVZxFNd5tio2i6B0Ou/UEdY=
+	dep	github.com/klauspost/compress	v1.21.0	h1:sGk6j2IOVftytfzKQhHFlCqk29knNsn5S4tp4k0vNGw=
+	dep	github.com/pion/datachannel	v1.6.4	h1:yFynqnFQ2Z+R01+kJmcU6SAMemRst972ZjKJVtb8/4Y=
+	dep	github.com/pion/dtls/v3	v3.1.16	h1:xZgZsNO24nM3wNGHvmKCt/6J6nwy6KORjFY0YlQGDdA=
+	dep	github.com/pion/ice/v4	v4.4.10	h1:UP4izFQIMWo8U6/bf9iko39SFw44sewY7OuTiQfen8Q=
+	dep	github.com/pion/interceptor	v0.1.53	h1:W00SNb3dy49iduRTFcXm5uy9nSF3nNp+QiHjWQOAEjA=
+	dep	github.com/pion/logging	v0.2.4	h1:tTew+7cmQ+Mc1pTBLKH2puKsOvhm32dROumOZ655zB8=
+	dep	github.com/pion/mdns/v2	v2.2.2	h1:qq9Kj3PnjF0mfSwd8Icu0CXy5aoYdQKnNUIsGPeUpgk=
+	dep	github.com/pion/randutil	v0.1.0	h1:CFG1UdESneORglEsnimhUjf33Rwjubwj6xfiOXBa3mA=
+	dep	github.com/pion/rtcp	v1.2.21	h1:E+h47KOxpAjIt4x3v2vULufFvR/dGMULl2jTEBlmIGU=
+	dep	github.com/pion/rtp	v1.10.6	h1:1qs356bmniSc89gTF1KFdI0kej7qTdIUSnHOXu3P2EY=
+	dep	github.com/pion/sctp	v1.12.3	h1:aiQueEsPrQ5XCCkBnpyfaCo/bUzFvWXhX4zLI46F6Og=
+	dep	github.com/pion/sdp/v3	v3.0.20	h1:TS6DViqcmp+49f0+mjw9anbr9xY3vJtsZewxAvlMCRQ=
+	dep	github.com/pion/srtp/v3	v3.1.3	h1:O3sfbfWfq/OyEaXRbX02Z0SNQRijS9nDdc/DEb8jxlU=
+	dep	github.com/pion/stun/v4	v4.0.1	h1:S2ggK4hsUJJKoZfpL90uIqIRTj6xJ0NOIEkXgcpQif0=
+	dep	github.com/pion/transport/v5	v5.1.7	h1:cE0CkAEx6jEco/XExkh5Ghv6y0YPoGIKlORQrpktkfs=
+	dep	github.com/pion/turn/v5	v5.1.4	h1:8/PKMwSHxy5QvgolkzD5sggFk9NysJd9kJLKvhxYyyU=
+	dep	github.com/pion/webrtc/v4	v4.2.30	h1:qQPRWJRy2H7YBrV8x8UdVmW8jmITvUrgIrjknKfUG1M=
+	dep	github.com/wlynxg/anet	v0.0.5	h1:J3VJGi1gvo0JwZ/P1/Yc/8p63SoW98B5dHkYDmpgvvU=
+	dep	golang.org/x/crypto	v0.61.0	h1:+NM0C+V6ik1W6g+IfnOCluS/oMe9xRcsUPWL5QRmLqU=
+	dep	golang.org/x/exp	v0.0.0-20261011100332-faecfb24eb49	h1:pQo5TwmxKJvI8k39uYS2Gqkk8OXWxX/TMSis2Twp1AQ=
+	dep	golang.org/x/image	v0.44.0	h1:+tDekMZED9+LrtB3G5xzRggpVh9CARjZqROla3R3R+I=
+	dep	golang.org/x/net	v0.65.0	h1:NiZK95UyWpPSIeZVsl5H2z+a8qIkbdgqW0FklA2Bpmw=
+	dep	golang.org/x/sys	v0.51.0	h1:GiQbI5SIsPK6ijvHbEJTccHfVpu1NeUOzk2I0ojkU/s=
+	dep	golang.org/x/text	v0.45.0	h1:cld7bVBlRl50y3P0xk8sJHwwJGrV9w1Nl2dBJV9SHvs=
+	dep	golang.org/x/time	v0.14.0	h1:MRx4UaLrDotUKUdCIqzPC48t1Y9hANFKIRpNx+Te8PI=
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	-ldflags="-checklinkname=0 -s -w"
+	build	DefaultGODEBUG=tracebacklabels=0,x509sslcertoverrideplatform=0
+	build	CGO_ENABLED=0
+	build	GOARCH=arm64
+	build	GOOS=linux
+	build	GOARM64=v8.0
+	build	vcs=git
+	build	vcs.revision=d750f8b93c1bd50cd6938080cc98461617194dc2
+	build	vcs.time=2026-12-31T02:44:16Z
+	build	vcs.modified=true
+
+== earlier Helix binaries (same build flags) ==
+helix-arm64  58327200 B  sha256 a1d939ff945a7a6975de08188b3997619621d0bea3449ecf4d8f906ec2c36950
+helix-arm64-savekey  58327200 B  sha256 938507aa2530dbf341be40b694412986e728b7eb7f916f2f5ef9a8c72437d9f1
+helix-arm64-export  58327200 B  sha256 bd6d95c0729437b0575d878286f8744bc155215e9993a922566d3afff016f21c
+
+== formatting / vet / tests ==
+gofmt -l: '' (exit 0)
+go vet ./plugin/localmods ./cmd/helix: exit 0, output ''
+go test -v ./plugin/localmods: 31 top-level PASS, 0 top-level FAIL
+ok  	github.com/helix-bedrock/helix/plugin/localmods	15.405s

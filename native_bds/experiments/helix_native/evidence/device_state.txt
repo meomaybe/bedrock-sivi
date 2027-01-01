@@ -1,0 +1,118 @@
+== date ==
+Thu Dec 31 22:01:06 +07 2026
+== uname ==
+Linux localhost 4.14.193+-ab538 #1 SMP PREEMPT Thu May 9 20:28:29 CST 2024 armv8l
+== props ==
+RMX3235
+11
+30
+armeabi-v7a,armeabi
+== processes ==
+ 10751      1 bds_rootd                   bds_rootd --base /data/local/tmp/native_bds --socket /data/data/com.bedrock.localbds/files/rootd.sock --token-file /data/data/com.bedrock.localbds/files/rootd.token --mode helix --pairip-policy warn --uid 10193 --gid 10193 --autostart
+ 21621  10751 helix                       helix -config /data/local/tmp/native_bds/data/server.properties
+ 22012    513 su                          su -c sh /data/local/tmp/bds_test_bin/collect_helix_evidence.sh
+ 22018  22017 app_process                 app_process /system/bin com.android.commands.content.Content call --uri content://com.topjohnwu.magisk.provider --user 0 --method log --extra from.uid:i:2000 --extra to.uid:i:0 --extra pid:i:22012 --extra policy:i:2 --extra target:i:-1 --extra context:s: --extra gids:s: --extra command:s:sh /data/local/tmp/bds_test_bin/collect_helix_evidence.sh --extra notify:b:false
+ 22019    414 sh                          sh /data/local/tmp/bds_test_bin/collect_helix_evidence.sh
+== ports 19132 (4ABC), 7551 (1D7F) ==
+/proc/net/tcp6:   2: 00000000000000000000000000000000:4ABC 00000000000000000000000000000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0 115721162 1 0000000000000000 100 0 0 10 0
+/proc/net/udp6: 1096: 00000000000000000000000000000000:1D7F 00000000000000000000000000000000:0000 07 00000000:00000000 00:00000000 00000000     0        0 115721163 2 0000000000000000 0
+== meminfo ==
+MemTotal:        3975152 kB
+MemFree:         1223040 kB
+MemAvailable:    2487368 kB
+SwapFree:        2327340 kB
+== helix proc status ==
+helix pid=21621
+VmHWM:	   78016 kB
+VmRSS:	   78016 kB
+Threads:	15
+== helix dir ==
+total 114076
+drwxr-xr-x  4 root root     3452 2026-12-31 21:56 .
+drwxr-xr-x 14 root root     3452 2026-12-31 21:44 ..
+-rw-r--r--  1 root root        3 2026-12-31 21:44 allowlist.json
+-rw-r--r--  1 root root        3 2026-12-31 21:44 banned-ips.json
+-rw-r--r--  1 root root        3 2026-12-31 21:44 banned-players.json
+-rwxr-xr-x  1 root root 58327200 2026-12-31 21:56 helix
+-rwxr-xr-x  1 root root 58327200 2026-12-31 21:56 helix.v1
+drwxr-xr-x  2 root root     3452 2026-12-31 22:00 keys
+-rw-r--r--  1 root root        3 2026-12-31 21:44 permissions.json
+drwxr-xr-x  3 root root     3452 2026-12-31 21:45 worlds
+== helix keys ==
+total 10
+drwxr-xr-x 2 root root 3452 2026-12-31 22:00 .
+drwxr-xr-x 4 root root 3452 2026-12-31 21:56 ..
+-rw------- 1 root root  288 2026-12-31 22:00 server_identity_key.pem
+a8cefb99542ce8007cbd24b76c892b9cce70e88c5d62676b4b1cd243b85d923b  /data/local/tmp/native_bds/helix/keys/server_identity_key.pem
+== helix worlds ==
+total 9
+drwxr-xr-x 3 root root 3452 2026-12-31 21:45 .
+drwxr-xr-x 4 root root 3452 2026-12-31 21:56 ..
+drwxr-xr-x 6 root root 3452 2026-12-31 22:00 Bedrock level
+== world dir ==
+total 302
+drwxr-xr-x 6 root root   3452 2026-12-31 22:00 .
+drwxr-xr-x 3 root root   3452 2026-12-31 21:45 ..
+-rw-r--r-- 1 root root      0 2026-12-31 21:44 .lock
+drwxr-xr-x 2 root root   3452 2026-12-31 21:44 bds
+-rw-r--r-- 1 root root 203520 2026-12-31 22:00 blocks.hx
+drwxr-xr-x 2 root root   3452 2026-12-31 22:00 journal
+-rw------- 1 root root   3273 2026-12-31 22:00 level.dat
+-rw-r--r-- 1 root root  34688 2026-12-31 22:00 level.hx
+-rw-r--r-- 1 root root     13 2026-12-31 22:00 levelname.txt
+drwxr-xr-x 2 root root   3452 2026-12-31 21:48 nether
+drwxr-xr-x 2 root root   3452 2026-12-31 21:47 overworld
+-rw-r--r-- 1 root root  19200 2026-12-31 22:00 players.hx
+-rw-r--r-- 1 root root  18240 2026-12-31 22:00 world.hx
+== worlds symlink ==
+lrwxrwxrwx 1 root root 50 2026-12-31 21:44 /data/local/tmp/native_bds/worlds -> /data/local/tmp/native_bds/helix/worlds
+== binary sha256 ==
+938507aa2530dbf341be40b694412986e728b7eb7f916f2f5ef9a8c72437d9f1  /data/local/tmp/native_bds/helix/helix
+a1d939ff945a7a6975de08188b3997619621d0bea3449ecf4d8f906ec2c36950  /data/local/tmp/native_bds/helix/helix.v1
+261e7da4ebc014189e8beb07c726f209fcff34a34406d8b947b207c9e1b0b540  /data/local/tmp/native_bds/bds_rootd
+0a25b8090768eb37983c4d381b3979b9d8567f56e05caf0ef589b33c16c8288d  /data/local/tmp/native_bds/root_daemon.sh
+== box64 disabled ==
+-rwxr-xr-x 1 shell shell 28745440 2026-12-31 19:42 box64.disabled
+-rwxr-xr-x 1 shell shell   187776 2026-12-31 19:42 ld-linux-aarch64.so.1
+== backups ==
+total 2673
+drwxr-xr-x  3 root root    3452 2026-12-31 21:45 .
+drwxr-xr-x 14 root root    3452 2026-12-31 21:44 ..
+-rw-r--r--  1 root root 2717872 2026-12-31 21:39 bds2670_world_before_helix_20261231-213943.tar.gz
+drwxr-xr-x  3 root root    3452 2026-12-31 21:45 helix_bds_original
+-rw-r--r--  1 root root    1029 2026-12-31 21:39 server.properties.bds2670.20261231-213943
+-rw-r--r--  1 root root    1029 2026-12-31 21:44 server.properties.before_helix.20261231-214428
+== server.properties ==
+# server.properties for bds_rootd mode "helix" (Helix 1.26.70 native ARM64,
+# Go rewrite built from decompiled BDS; game 26.70 "Deep Freeze" / protocol
+# 2259, NetherNet transport: TCP 19132 + LAN discovery UDP 7551).
+# The app Settings screen edits <base>/data/server.properties; Helix reads
+# this file via -config on every start. World is <base>/helix/worlds/<level-name>.
+# level-type=vanilla keeps newly generated terrain as a normal (non-flat) world;
+# an existing world keeps its own generator/seed.
+server-name=Dinhmc's Server
+gamemode=survival
+force-gamemode=false
+difficulty=easy
+allow-cheats=false
+max-players=10
+online-mode=false
+allow-list=false
+server-port=19132
+enable-lan-visibility=true
+level-name=Bedrock level
+level-type=vanilla
+level-seed=
+view-distance=16
+tick-distance=4
+player-idle-timeout=0
+max-threads=6
+compression-threshold=1
+texturepack-required=false
+content-log-file-enabled=false
+default-player-permission-level=member
+chat-restriction=None
+disable-player-interaction=false
+client-side-chunk-generation-enabled=true
+== rootd --help (mode lines) ==
+  --mode MODE          default autostart mode: helix (default) | headless | jni

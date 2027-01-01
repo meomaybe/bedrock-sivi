@@ -1,0 +1,66 @@
+Helix patch 0001..0009 deployment & verification (RMX3235, 2027-01-01 ~12:13-12:14 +07 / 05:13-05:14 UTC)
+================================================================================================================
+
+Build / patch
+- helix-arm64-localmod: 58,523,808 B, sha256 21939eda572c4d775319166cb46fe82ca5e7d7fab94dde328bf2f186e049b07d
+  (go1.27.5, GOOS=linux GOARCH=arm64 CGO_ENABLED=0, -ldflags="-checklinkname=0 -s -w")
+- patches/0009-offhand-parity-experiments-live-settings.patch: 58,747 B,
+  sha256 e3fb0dc1949f6a3bb82b74c68006f5376ccfff4104a81fd3fdbf62aa6b3053f8
+  49 files changed, 536 insertions(+), 99 deletions(-); applies cleanly on clean upstream
+  d750f8b93c1bd50cd6938080cc98461617194dc2 + patches 0001..0008 (verified with git apply --check).
+
+Deploy (~12:13 +07)
+- Backup previous binary (patch 0001..0008, sha256 decdd6f722577e0a7e20f16e8b08f1d724370cdd6f4db82d5c7f4019bbaa0e2e,
+  58,458,272 B) -> /data/local/tmp/native_bds/backups/helix_patch0001_0008_lanjoin.bak
+- /data/local/tmp/native_bds/helix/helix now 58,523,808 B, sha256
+  21939eda572c4d775319166cb46fe82ca5e7d7fab94dde328bf2f186e049b07d
+- Backup server.properties -> /data/local/tmp/native_bds/backups/server.properties.before_0009
+- server.properties updated (device):
+    line 11: difficulty=easy        (was peaceful)
+    line 12: allow-cheats=true
+    line 18: level-name=SinhTon
+    line 22: tick-distance=4
+    line 33: mob-spawning=true     (new key; previously absent -> Helix Config.MobSpawning=false)
+- RESTART helix via bds_rootd 1.4.1 control socket:
+    {"ok":true,"restart":true,"stop":{"ok":true,"stopped":true,"was_running":true,...,"exit_code":0},
+     "start":{"ok":true,"started":true,"loader_pid":28225,"mode":"helix",...}}
+    STATUS after restart: loader_running=true, loader_pid=28225, loader_mode=helix,
+    version=1.4.1, daemon_pid=20154.
+
+loader.log after restart (all times UTC, 2027-01-01)
+- 05:13:54.257Z "Server stop requested" -> plugins disabled -> exit code 0 (graceful RESTART)
+- 05:13:56.498Z Registry frozen block states=25047 items=2109 biomes=90 entity types=139
+- 05:13:56.515Z Resource pack place=0 ZenXveda RP (2.0.7, 32185 B), place=1 VeinMiner RP (1.1.0, 155681 B)
+- 05:13:56.728Z Behaviour pack place=0 VeinMiner BP (1.1.0), place=1 ZenXveda BP (2.0.7)
+- 05:13:56.728Z Experiments enabled="[nether_spawning_balance offhand_parity]" previously_toggled=true
+- 05:14:01.519Z World opened dir=worlds/SinhTon name=SinhTon new=false type=vanilla
+                seed=-7221017933139774913 spawn="[-25 -68]"
+- 05:14:02.785Z Command part=console command="changesetting mob-spawning false"
+                key=commands.change-setting.success params=[mob-spawning]
+- 05:14:02.828Z Plugin enabled chat; chain mining active plugin=VeinMiner features="vein miner, tree capitator, leaf cleanup";
+                Plugin enabled VeinMiner 1.1.0; regeneration active plugin=ZenRegeneration cooldown_ticks=12
+                natural_regeneration=false; Plugin enabled ZenRegeneration 2.0.7
+- 05:14:02.830Z server identity key loaded path=keys/server_identity_key.pem
+- 05:14:02.835Z NetherNet listening addr=[::]:19132
+- 05:14:02.835Z Server started
+- 05:14:03.427Z Command part=console command="changesetting mob-spawning true"  key=commands.change-setting.success params=[mob-spawning]
+- 05:14:04.071Z Command part=console command="changesetting difficulty easy"       key=commands.change-setting.success params=[difficulty]
+
+Notes
+- The two startup-time queries (CONSOLE list / gamerule doMobSpawning / difficulty sent around
+  05:14:00-05:14:02 before "Server started") hit "The server is still starting; try the command again";
+  they were not repeated because the Wi-Fi adb connection to 192.168.1.234:37245 dropped right after
+  05:14 UTC (ping timeout, adb connect fails). The changesetting commands at 05:14:02-04 did execute
+  on the open world and were logged as success after/before "Server started" as shown above.
+- Not yet recaptured after restart (pending device back online):
+  * CONSOLE gamerule doMobSpawning / gamerule list / simdistance values
+  * CONSOLE changesetting mob-spawning false|true and difficulty after Server started
+    (same commands already succeeded in the automated `go test ./test/debug/sim -run TestServerCommands`
+     run and once each on this device during startup as above)
+  * real client join test of offhand parity and iron farm mob spawning.
+- APK final build 12:30:11 +07 (17,765,021 B, sha256
+  c50117fc8b876c405883cb2f35beb6d6c441eb5906734780b7839c47604db84a; classes7.dex 656,864 B contains
+  "Live (world)", "changesetting mob-spawning" and "overrides"; earlier 12:23 build sha256
+  1bd4484d...1d833 was rebuilt after adding local display overrides) was NOT installed on the
+  device because adb was offline; install with `adb install -r -d app-debug.apk` when reachable.
+  See offhand_settings_apk_build_info.txt.

@@ -1,0 +1,1 @@
+{"ok":true,"output":"time=2026-12-31T15:01:07.689Z level=INFO msg=Command part=console command=list key=commands.players.list params=\"[0 10]\"\ntime=2026-12-31T15:01:07.689Z level=INFO msg=Command part=console command=list key=commands.players.list.names params=[]"}

@@ -1,0 +1,759 @@
+diff --git a/config.go b/config.go
+index 13491f4..d795d93 100644
+--- a/config.go
++++ b/config.go
+@@ -283,7 +283,8 @@ func (c *Config) LoadProperties(path string) error {
+ 	return config.Properties{
+ 		Name: &c.Name, LevelName: &c.LevelName, MaxPlayers: &c.MaxPlayers,
+ 		OnlineMode: &c.OnlineMode, Allowlist: &c.Allowlist, MobSpawning: &c.MobSpawning, Achievements: &c.Achievements, AllowCheats: &c.AllowCheats,
+-		ViewDistance: &c.ViewDistance, TickDistance: &c.TickDistance, DefaultPermission: &c.DefaultPermission,
++		TexturePackRequired: &c.Network.PacksRequired,
++		ViewDistance:        &c.ViewDistance, TickDistance: &c.TickDistance, DefaultPermission: &c.DefaultPermission,
+ 		Seed: &c.Seed, WorldType: &c.WorldType, WorldTypeOptions: &c.WorldTypeOptions,
+ 		RakNetAddress: &c.RakNet.Address, NetherNetAddress: &c.NetherNet.Address,
+ 		LevelSaveInterval: &c.LevelSaveInterval, SaveAllTimeout: &c.SaveAllTimeout, SprintTimeout: &c.SprintTimeout, PluginStopWait: &c.PluginStopWait,
+diff --git a/server.go b/server.go
+index 8cb7d07..d9e700c 100644
+--- a/server.go
++++ b/server.go
+@@ -17,6 +17,7 @@ import (
+ 	"math"
+ 	"net/netip"
+ 	"os"
++	"path/filepath"
+ 	"runtime/debug"
+ 	"strings"
+ 	"sync"
+@@ -39,6 +40,7 @@ import (
+ 	"github.com/helix-bedrock/helix/server/config"
+ 	"github.com/helix-bedrock/helix/server/network"
+ 	"github.com/helix-bedrock/helix/server/ops"
++	"github.com/helix-bedrock/helix/server/pack"
+ 	"github.com/helix-bedrock/helix/server/plugin"
+ 	"github.com/helix-bedrock/helix/server/plugin/manager"
+ 	"github.com/helix-bedrock/helix/server/registry"
+@@ -143,8 +145,23 @@ func New(conf Config) (*Server, error) {
+ 		OverwriteOperatorBlocks: conf.OverwriteOperatorBlocks,
+ 	})
+ 
++	// The resource packs the world's world_resource_packs.json lists are sent to every client so it
++	// applies their UI, textures and other resources when it joins.
++	resourcePacks, err := pack.OpenResourcePacks(filepath.Dir(conf.WorldsDir), filepath.Join(conf.WorldsDir, conf.LevelName))
++	if err != nil {
++		s.log.Warn("resource packs left out", "err", err)
++	}
++	for i, p := range resourcePacks {
++		s.log.Info("Resource pack", "place", i, "name", p.Name, "id", p.ID, "version", p.Version, "path", p.Path, "size", p.Info().Size)
++	}
+ 	nc := conf.Network
+ 	nc.Log = conf.Log.With("part", "network")
++	if len(resourcePacks) > 0 {
++		nc.Packs = make([]network.Pack, len(resourcePacks))
++		for i, p := range resourcePacks {
++			nc.Packs[i] = p
++		}
++	}
+ 	if shield, ok := s.reg.Items.ByName(itemname.Shield); ok {
+ 		nc.ShieldID = int32(shield.ID)
+ 	}
+diff --git a/server/config/properties.go b/server/config/properties.go
+index 89678c2..94b5d38 100644
+--- a/server/config/properties.go
++++ b/server/config/properties.go
+@@ -43,6 +43,8 @@ type Properties struct {
+ 	// OnlineMode is online-mode, MobSpawning mob-spawning, Achievements achievements and
+ 	// AllowCheats allow-cheats, Allowlist allow-list.
+ 	OnlineMode, Allowlist, MobSpawning, Achievements, AllowCheats *bool
++	// TexturePackRequired is texturepack-required.
++	TexturePackRequired *bool
+ 	// ViewDistance is view-distance and TickDistance tick-distance, in chunks.
+ 	ViewDistance, TickDistance *int32
+ 	// DefaultPermission is default-player-permission-level; it points to nil until one is set.
+diff --git a/server/config/settings.go b/server/config/settings.go
+index b55f757..5c7277f 100644
+--- a/server/config/settings.go
++++ b/server/config/settings.go
+@@ -44,6 +44,8 @@ const (
+ 	KeyDefaultPermission Key = "default-player-permission-level"
+ 	// KeyAllowCheats is whether players may run cheat commands.
+ 	KeyAllowCheats Key = "allow-cheats"
++	// KeyTexturePackRequired is whether players must accept the server's resource packs to join.
++	KeyTexturePackRequired Key = "texturepack-required"
+ 	// KeyLevelName is the world's folder.
+ 	KeyLevelName Key = "level-name"
+ 	// KeyLevelSeed is the seed of a new world.
+@@ -150,6 +152,8 @@ permissions.json and what a player was given since win over it.`,
+ 	},
+ 	toggle(KeyAllowCheats, `Players may run cheat commands (/give, /time and most others) at the permission each needs.
+ With false they are left with the likes of /list, /tell and /kick; the console runs everything.`, func(p Properties) *bool { return p.AllowCheats }),
++	toggle(KeyTexturePackRequired, `Players must accept the resource packs the world's world_resource_packs.json lists to join.
++With false they may join without downloading them.`, func(p Properties) *bool { return p.TexturePackRequired }),
+ 	words(KeyLevelName, "The world's folder in worlds/, and the name of a new world.", func(p Properties) *string { return p.LevelName }),
+ 	{
+ 		key:     KeyLevelSeed,
+diff --git a/server/network/packs.go b/server/network/packs.go
+index 736fcc5..baaf073 100644
+--- a/server/network/packs.go
++++ b/server/network/packs.go
+@@ -50,6 +50,9 @@ func resourcePacks(ctx context.Context, lg *Login) error {
+ 	if err := lg.Write(info); err != nil {
+ 		return err
+ 	}
++	if len(conf.Packs) > 0 {
++		lg.log.Info("resource packs offered", "packs", len(conf.Packs), "required", conf.PacksRequired)
++	}
+ 	var sending []Pack
+ 	// Every chunk is sent once, and other packets may only come so often, so a client cannot keep
+ 	// its login open or have packs sent again and again. Helix's own rule, beyond BDS.
+@@ -85,8 +88,10 @@ func resourcePacks(ctx context.Context, lg *Login) error {
+ 		case *packet.ResourcePackClientResponse:
+ 			switch pk.Response {
+ 			case packet.PackResponseRefused:
++				lg.log.Warn("client refused the resource packs")
+ 				return errors.New("client refused the resource packs")
+ 			case packet.PackResponseSendPacks:
++				lg.log.Info("resource packs requested", "packs", pk.PacksToDownload)
+ 				sending = sending[:0]
+ 				for _, id := range pk.PacksToDownload {
+ 					p, ok := findPack(conf.Packs, id)
+@@ -105,10 +110,12 @@ func resourcePacks(ctx context.Context, lg *Login) error {
+ 					return err
+ 				}
+ 			case packet.PackResponseAllPacksDownloaded:
++				lg.log.Info("resource packs downloaded", "packs", len(conf.Packs))
+ 				if err := lg.Write(packStack(conf)); err != nil {
+ 					return err
+ 				}
+ 			case packet.PackResponseCompleted:
++				lg.log.Info("resource packs loaded", "packs", len(conf.Packs))
+ 				return nil
+ 			default:
+ 				return fmt.Errorf("unknown resource pack response %d", pk.Response)
+diff --git a/server/pack/pack.go b/server/pack/pack.go
+index 10294a5..ad08c48 100644
+--- a/server/pack/pack.go
++++ b/server/pack/pack.go
+@@ -131,6 +131,11 @@ type manifest struct {
+ 		// Version is the pack's.
+ 		Version Version `json:"version"`
+ 	} `json:"header"`
++	// SubPacks are the subpacks a resource pack's manifest lists.
++	SubPacks []struct {
++		// FolderName is the subpack's folder under "subpacks".
++		FolderName string `json:"folder_name"`
++	} `json:"subpacks"`
+ }
+ 
+ // Open finds the packs the world in the folder worldDir uses, in the order of its list. They stand in the
+diff --git a/server/pack/resource.go b/server/pack/resource.go
+new file mode 100644
+index 0000000..37d7aae
+--- /dev/null
++++ b/server/pack/resource.go
+@@ -0,0 +1,264 @@
++package pack
++
++import (
++	"archive/zip"
++	"bytes"
++	"crypto/sha256"
++	"encoding/json"
++	"errors"
++	"fmt"
++	"io"
++	"io/fs"
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++
++	"github.com/google/uuid"
++	"github.com/helix-bedrock/protocol"
++	"github.com/helix-bedrock/protocol/packet"
++)
++
++// The names of the files and folders resource packs are kept in.
++const (
++	// ResourceListFile lists, in a world's folder, the resource packs it uses, the topmost first.
++	ResourceListFile = "world_resource_packs.json"
++	// ResourceFolder holds resource packs, in the server's folder and in a world's.
++	ResourceFolder = "resource_packs"
++	// ResourceDevelopmentFolder holds the server's resource packs that are being worked on.
++	ResourceDevelopmentFolder = "development_resource_packs"
++)
++
++// ResourcePack is a resource pack sent to clients: its zip archive, held whole in memory, and
++// what its manifest says. It is a network.Pack: a client downloads it in chunks from ReadAt.
++type ResourcePack struct {
++	// Name is the pack's name, from its manifest.
++	Name string
++	// ID is the pack's UUID, from its manifest; a world's list names it by it.
++	ID uuid.UUID
++	// Version is the pack's own version.
++	Version Version
++	// Path is where the pack is: its folder or its file.
++	Path string
++	// SubPackName is the subpack a world's list picks, empty for none.
++	SubPackName string
++	// SubPacks are the folder names of the subpacks the manifest lists.
++	SubPacks []string
++	// data is the pack as one zip archive, what a client downloads.
++	data []byte
++	// sum is the SHA-256 of data.
++	sum [32]byte
++}
++
++// Info describes the pack to clients, as ResourcePacksInfo and ResourcePackStack carry it.
++func (p *ResourcePack) Info() protocol.TexturePackInfo {
++	return protocol.TexturePackInfo{
++		UUID:            p.ID,
++		Version:         p.Version.String(),
++		Size:            uint64(len(p.data)),
++		SubPackName:     p.SubPackName,
++		ContentIdentity: p.ID.String(),
++	}
++}
++
++// Type is the pack's kind in ResourcePackDataInfo: a resource pack.
++func (p *ResourcePack) Type() byte { return packet.ResourcePackTypeResources }
++
++// Checksum is the SHA-256 of the zip archive the client downloads.
++func (p *ResourcePack) Checksum() [32]byte { return p.sum }
++
++// ReadAt reads the zip archive.
++func (p *ResourcePack) ReadAt(b []byte, off int64) (int, error) {
++	return bytes.NewReader(p.data).ReadAt(b, off)
++}
++
++// resourceListed is one pack of a world's resource pack list.
++type resourceListed struct {
++	// ID is the pack's.
++	ID uuid.UUID `json:"pack_id"`
++	// Version is the version the list was made for.
++	Version Version `json:"version"`
++	// SubPack is the subpack's folder name, if the list picks one. subpack_name is accepted too.
++	SubPack     string `json:"subpack"`
++	SubPackName string `json:"subpack_name"`
++}
++
++// OpenResourcePacks finds the resource packs the world in the folder worldDir uses, in the order
++// of its list: the packs stand in the world's own folder or in one of serverDir's, as folders or
++// .mcpack files. As with behaviour packs a pack is found by its ID and of several copies the
++// newest counts; a subpack the list picks is kept only when it is one the pack's manifest lists.
++// It returns what could be opened together with what was wrong with the rest.
++func OpenResourcePacks(serverDir, worldDir string) ([]*ResourcePack, error) {
++	raw, err := os.ReadFile(filepath.Join(worldDir, ResourceListFile)) //nolint:gosec // the server's own world folder
++	if errors.Is(err, fs.ErrNotExist) {
++		return nil, nil
++	}
++	if err != nil {
++		return nil, fmt.Errorf("pack: %w", err)
++	}
++	var list []resourceListed
++	if err := json.Unmarshal(raw, &list); err != nil {
++		return nil, fmt.Errorf("pack: %s: %w", ResourceListFile, err)
++	}
++	if len(list) == 0 {
++		return nil, nil
++	}
++	used := make(map[uuid.UUID]*ResourcePack, len(list))
++	for _, l := range list {
++		used[l.ID] = nil
++	}
++	var errs []error
++	for _, dir := range []string{
++		filepath.Join(worldDir, ResourceFolder), filepath.Join(serverDir, ResourceDevelopmentFolder), filepath.Join(serverDir, ResourceFolder),
++	} {
++		errs = append(errs, findResources(dir, used))
++	}
++	var stack []*ResourcePack
++	for _, l := range list {
++		p := used[l.ID]
++		if p == nil {
++			errs = append(errs, fmt.Errorf("pack: %s: %w", l.ID, ErrMissing))
++			continue
++		}
++		if slices.Contains(stack, p) {
++			continue
++		}
++		sub := l.SubPack
++		if sub == "" {
++			sub = l.SubPackName
++		}
++		if sub != "" && (l.Version != (Version{}) && l.Version != p.Version || !slices.Contains(p.SubPacks, sub)) {
++			sub = ""
++		}
++		p.SubPackName = sub
++		stack = append(stack, p)
++	}
++	return stack, errors.Join(errs...)
++}
++
++// findResources opens the resource packs of a folder that used asks for, and keeps the newest of each.
++func findResources(dir string, used map[uuid.UUID]*ResourcePack) error {
++	entries, err := os.ReadDir(dir)
++	if errors.Is(err, fs.ErrNotExist) {
++		return nil
++	}
++	if err != nil {
++		return fmt.Errorf("pack: %w", err)
++	}
++	var errs []error
++	for _, e := range entries {
++		p, err := openResource(filepath.Join(dir, e.Name()))
++		if err != nil {
++			errs = append(errs, err)
++			continue
++		}
++		if p == nil {
++			continue
++		}
++		old, wanted := used[p.ID]
++		if !wanted || old != nil && slices.Compare(p.Version[:], old.Version[:]) <= 0 {
++			continue
++		}
++		used[p.ID] = p
++	}
++	return errors.Join(errs...)
++}
++
++// openResource reads the pack at path: a folder, which is zipped into the archive a client
++// downloads, or a .mcpack file; nil for something that is no pack.
++func openResource(path string) (*ResourcePack, error) {
++	p := &ResourcePack{Path: path}
++	if strings.EqualFold(filepath.Ext(path), archiveSuffix) {
++		data, err := os.ReadFile(path) //nolint:gosec // the server's own pack folder
++		if err != nil {
++			return nil, fmt.Errorf("pack: %s: %w", path, err)
++		}
++		z, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
++		if err != nil {
++			return nil, fmt.Errorf("pack: %s: %w", path, err)
++		}
++		m, err := readManifest(z)
++		if err != nil {
++			if errors.Is(err, fs.ErrNotExist) {
++				return nil, nil
++			}
++			return nil, fmt.Errorf("pack: %s: %w", path, err)
++		}
++		p.data = data
++		p.setManifest(m)
++	} else {
++		m, err := readManifest(os.DirFS(path))
++		if err != nil {
++			if errors.Is(err, fs.ErrNotExist) {
++				return nil, nil
++			}
++			return nil, fmt.Errorf("pack: %s: %w", path, err)
++		}
++		data, err := zipFolder(path)
++		if err != nil {
++			return nil, fmt.Errorf("pack: %s: %w", path, err)
++		}
++		p.data = data
++		p.setManifest(m)
++	}
++	p.sum = sha256.Sum256(p.data)
++	return p, nil
++}
++
++// setManifest takes the pack's name, ID, version and subpacks from its manifest.
++func (p *ResourcePack) setManifest(m manifest) {
++	p.Name, p.ID, p.Version = m.Header.Name, m.Header.ID, m.Header.Version
++	p.SubPacks = p.SubPacks[:0]
++	for _, s := range m.SubPacks {
++		if s.FolderName != "" {
++			p.SubPacks = append(p.SubPacks, s.FolderName)
++		}
++	}
++}
++
++// zipFolder packs the files of a pack folder into one zip archive, with names relative to the
++// folder and `/` separators, as a client expects to unzip it.
++func zipFolder(dir string) ([]byte, error) {
++	var buf bytes.Buffer
++	zw := zip.NewWriter(&buf)
++	err := filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
++		if err != nil {
++			return err
++		}
++		if d.IsDir() || !d.Type().IsRegular() {
++			return nil
++		}
++		rel, err := filepath.Rel(dir, path)
++		if err != nil {
++			return err
++		}
++		info, err := d.Info()
++		if err != nil {
++			return err
++		}
++		hdr, err := zip.FileInfoHeader(info)
++		if err != nil {
++			return err
++		}
++		hdr.Name = filepath.ToSlash(rel)
++		hdr.Method = zip.Deflate
++		w, err := zw.CreateHeader(hdr)
++		if err != nil {
++			return err
++		}
++		f, err := os.Open(path) //nolint:gosec // the server's own pack folder
++		if err != nil {
++			return err
++		}
++		_, err = io.Copy(w, f)
++		return errors.Join(err, f.Close())
++	})
++	if err != nil {
++		_ = zw.Close()
++		return nil, err
++	}
++	if err := zw.Close(); err != nil {
++		return nil, err
++	}
++	return buf.Bytes(), nil
++}
+diff --git a/test/server/config/settings_test.go b/test/server/config/settings_test.go
+index 7826890..828ff44 100644
+--- a/test/server/config/settings_test.go
++++ b/test/server/config/settings_test.go
+@@ -88,6 +88,9 @@ func TestSettingsReachConfig(t *testing.T) {
+ 	if c, err := load(t, config.KeyAllowList, "true"); err != nil || !c.Allowlist {
+ 		t.Errorf("%s: %v, %v", config.KeyAllowList, c.Allowlist, err)
+ 	}
++	if c, err := load(t, config.KeyTexturePackRequired, "true"); err != nil || !c.Network.PacksRequired {
++		t.Errorf("%s: %v, %v", config.KeyTexturePackRequired, c.Network.PacksRequired, err)
++	}
+ 	if c, err := load(t, config.KeySubChunkRate, "2048"); err != nil || c.SubChunkRate != 2048 {
+ 		t.Errorf("%s: %d, %v", config.KeySubChunkRate, c.SubChunkRate, err)
+ 	}
+diff --git a/test/server/network/packs_test.go b/test/server/network/packs_test.go
+new file mode 100644
+index 0000000..3ac2fb3
+--- /dev/null
++++ b/test/server/network/packs_test.go
+@@ -0,0 +1,93 @@
++package network_test
++
++import (
++	"bytes"
++	"crypto/sha256"
++	"testing"
++
++	"github.com/google/uuid"
++	"github.com/helix-bedrock/helix/server/network"
++	"github.com/helix-bedrock/protocol"
++	"github.com/helix-bedrock/protocol/packet"
++)
++
++// servedPack is a resource pack a login offers to clients.
++type servedPack struct {
++	info protocol.TexturePackInfo
++	data []byte
++	sum  [32]byte
++}
++
++func (p *servedPack) Info() protocol.TexturePackInfo { return p.info }
++func (p *servedPack) Type() byte                     { return packet.ResourcePackTypeResources }
++func (p *servedPack) Checksum() [32]byte             { return p.sum }
++func (p *servedPack) ReadAt(b []byte, off int64) (int, error) {
++	return bytes.NewReader(p.data).ReadAt(b, off)
++}
++
++// TestResourcePackDownload checks that a login lists a configured resource pack, sends its data
++// in the chunks the client asks for after SendPacks, and puts it in the stack once downloaded.
++func TestResourcePackDownload(t *testing.T) {
++	id := uuid.New()
++	data := make([]byte, 300<<10)
++	for i := range data {
++		data[i] = byte(i * 31)
++	}
++	p := &servedPack{
++		info: protocol.TexturePackInfo{UUID: id, Version: "1.2.3", Size: uint64(len(data)), SubPackName: "default", ContentIdentity: id.String()},
++		data: data, sum: sha256.Sum256(data),
++	}
++	conf := network.DefaultConfig()
++	conf.Packs = []network.Pack{p}
++	conf.PacksRequired = true
++	l, tr := listen(t, conf)
++	cl := newClient(t, dialMemory(t, tr))
++	cl.requestSettings(protocol.CurrentProtocol)
++	cl.login()
++	cl.encrypt()
++	if ps := read[*packet.PlayStatus](cl); ps.Status != packet.PlayStatusLoginSuccess {
++		t.Fatalf("play status %d", ps.Status)
++	}
++	info := read[*packet.ResourcePacksInfo](cl)
++	if !info.TexturePackRequired || len(info.TexturePacks) != 1 {
++		t.Fatalf("info required %v, packs %d", info.TexturePackRequired, len(info.TexturePacks))
++	}
++	got := info.TexturePacks[0]
++	if got.UUID != id || got.Version != "1.2.3" || got.Size != uint64(len(data)) || got.SubPackName != "default" || got.ContentIdentity != id.String() {
++		t.Fatalf("pack info %+v", got)
++	}
++	name := id.String() + "_" + got.Version
++	cl.send(&packet.ResourcePackClientResponse{Response: packet.PackResponseSendPacks, PacksToDownload: []string{name}})
++	di := read[*packet.ResourcePackDataInfo](cl)
++	if di.UUID != name || di.Size != uint64(len(data)) || di.ChunkCount != 2 || di.DataChunkSize != 256<<10 ||
++		di.PackType != packet.ResourcePackTypeResources || !bytes.Equal(di.Hash, p.sum[:]) {
++		t.Fatalf("data info %+v", di)
++	}
++	var downloaded []byte
++	for i := int32(0); i < int32(di.ChunkCount); i++ {
++		cl.send(&packet.ResourcePackChunkRequest{UUID: name, ChunkIndex: i})
++		ch := read[*packet.ResourcePackChunkData](cl)
++		if ch.UUID != name || ch.ChunkIndex != uint32(i) || ch.DataOffset != uint64(i)*(256<<10) {
++			t.Fatalf("chunk %d header %+v", i, ch)
++		}
++		downloaded = append(downloaded, ch.Data...)
++	}
++	if !bytes.Equal(downloaded, data) {
++		t.Fatalf("downloaded %d bytes, not the pack's", len(downloaded))
++	}
++	cl.send(&packet.ResourcePackClientResponse{Response: packet.PackResponseAllPacksDownloaded})
++	st := read[*packet.ResourcePackStack](cl)
++	if !st.TexturePackRequired || len(st.TexturePacks) != 1 {
++		t.Fatalf("stack required %v, packs %d", st.TexturePackRequired, len(st.TexturePacks))
++	}
++	if sp := st.TexturePacks[0]; sp.UUID != id.String() || sp.Version != "1.2.3" || sp.SubPackName != "default" {
++		t.Fatalf("stack pack %+v", sp)
++	}
++	if st.BaseGameVersion != protocol.CurrentVersion {
++		t.Fatalf("stack base game version %q", st.BaseGameVersion)
++	}
++	cl.send(&packet.ResourcePackClientResponse{Response: packet.PackResponseCompleted})
++	if c := accept(t, l); c.Identity().Identity != cl.id.Identity {
++		t.Fatalf("identity %+v", c.Identity())
++	}
++}
+diff --git a/test/server/pack/resource_test.go b/test/server/pack/resource_test.go
+new file mode 100644
+index 0000000..d095870
+--- /dev/null
++++ b/test/server/pack/resource_test.go
+@@ -0,0 +1,223 @@
++package pack_test
++
++import (
++	"archive/zip"
++	"bytes"
++	"crypto/sha256"
++	"errors"
++	"fmt"
++	"io"
++	"io/fs"
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++
++	"github.com/helix-bedrock/helix/server/pack"
++	"github.com/helix-bedrock/protocol/packet"
++)
++
++// resourceManifest is a resource pack's manifest, with the subpack folder names given.
++func resourceManifest(name, id string, version [3]int, subpacks ...string) string {
++	sub := ""
++	if len(subpacks) > 0 {
++		parts := make([]string, len(subpacks))
++		for i, folder := range subpacks {
++			parts[i] = fmt.Sprintf(`{"folder_name":%q,"name":%q,"memory_tier":0}`, folder, folder)
++		}
++		sub = `,"subpacks":[` + strings.Join(parts, ",") + `]`
++	}
++	return fmt.Sprintf(`{"format_version":2,"header":{"name":%q,"uuid":%q,"version":[%d,%d,%d]},`+
++		`"modules":[{"type":"resources","uuid":"99999999-8888-4777-8666-555555555555","version":[%d,%d,%d]}]%s}`,
++		name, id, version[0], version[1], version[2], version[0], version[1], version[2], sub)
++}
++
++// zipEntries reads a pack's zip archive into its files by name.
++func zipEntries(t *testing.T, data []byte) map[string]string {
++	t.Helper()
++	z, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
++	if err != nil {
++		t.Fatalf("pack is not a zip: %v", err)
++	}
++	files := map[string]string{}
++	for _, f := range z.File {
++		if f.FileInfo().IsDir() {
++			continue
++		}
++		rc, err := f.Open()
++		if err != nil {
++			t.Fatal(err)
++		}
++		raw, err := io.ReadAll(rc)
++		if err != nil {
++			t.Fatal(err)
++		}
++		if err := rc.Close(); err != nil {
++			t.Fatal(err)
++		}
++		files[f.Name] = string(raw)
++	}
++	return files
++}
++
++// TestOpenResourcePacks checks that a world's resource packs are found as folders and .mcpack
++// files in each folder they may stand in, the newest copy of each, in the order of the list, and
++// that each is sent as a zip archive of its files with the subpack the list picks.
++func TestOpenResourcePacks(t *testing.T) {
++	t.Parallel()
++	server := t.TempDir()
++	world := filepath.Join(server, "worlds", "w")
++	const (
++		idTwo  = "22222222-2222-4222-8222-000000000002"
++		idZip  = "33333333-3333-4333-8333-000000000003"
++		idOne  = "11111111-1111-4111-8111-000000000001"
++		idGone = "44444444-4444-4444-8444-000000000004"
++	)
++	// An older copy in server/resource_packs and a newer one in development_resource_packs.
++	write(t, filepath.Join(server, pack.ResourceFolder, "one", "manifest.json"), resourceManifest("old", idOne, [3]int{1, 0, 0}))
++	write(t, filepath.Join(server, pack.ResourceDevelopmentFolder, "one", "manifest.json"), resourceManifest("new", idOne, [3]int{1, 2, 0}))
++	write(t, filepath.Join(server, pack.ResourceDevelopmentFolder, "one", "ui", "a.json"), `{"a":1}`)
++	// A folder pack in the world's own folder, with subpacks.
++	write(t, filepath.Join(world, pack.ResourceFolder, "two", "manifest.json"), resourceManifest("two", idTwo, [3]int{2, 0, 7}, "only_sat", "default"))
++	write(t, filepath.Join(world, pack.ResourceFolder, "two", "ui", "x.json"), `{"x":1}`)
++	// A .mcpack file in server/resource_packs.
++	f, err := os.Create(filepath.Join(server, pack.ResourceFolder, "zip.mcpack")) //nolint:gosec // the test's folder
++	if err != nil {
++		t.Fatal(err)
++	}
++	z := zip.NewWriter(f)
++	for name, text := range map[string]string{"manifest.json": resourceManifest("zip", idZip, [3]int{0, 0, 1}), "ui/z.json": `{"z":1}`} {
++		e, err := z.Create(name)
++		if err != nil {
++			t.Fatal(err)
++		}
++		if _, err := e.Write([]byte(text)); err != nil {
++			t.Fatal(err)
++		}
++	}
++	if err := errors.Join(z.Close(), f.Close()); err != nil {
++		t.Fatal(err)
++	}
++	list := `[{"pack_id":"` + idTwo + `","version":[2,0,7],"subpack":"only_sat"},` +
++		`{"pack_id":"` + idGone + `","version":[1,0,0]},` +
++		`{"pack_id":"` + idZip + `","version":[0,0,1],"subpack":"nope"},` +
++		`{"pack_id":"` + idOne + `","version":[1,2,0],"subpack":"only_sat"}]`
++	write(t, filepath.Join(world, pack.ResourceListFile), list)
++	stack, err := pack.OpenResourcePacks(server, world)
++	if !errors.Is(err, pack.ErrMissing) {
++		t.Errorf("error %v, want the missing pack", err)
++	}
++	if len(stack) != 3 {
++		t.Fatalf("packs %d, want 3", len(stack))
++	}
++	got := []string{stack[0].Name + " " + stack[0].Version.String(), stack[1].Name + " " + stack[1].Version.String(), stack[2].Name + " " + stack[2].Version.String()}
++	if got[0] != "two 2.0.7" || got[1] != "zip 0.0.1" || got[2] != "new 1.2.0" {
++		t.Fatalf("packs %q", got)
++	}
++	for i, want := range []struct {
++		id        string
++		version   string
++		subPack   string
++		file, txt string
++	}{
++		{idTwo, "2.0.7", "only_sat", "ui/x.json", `{"x":1}`},
++		{idZip, "0.0.1", "", "ui/z.json", `{"z":1}`},
++		{idOne, "1.2.0", "", "ui/a.json", `{"a":1}`},
++	} {
++		p := stack[i]
++		info := p.Info()
++		if info.UUID.String() != want.id || info.Version != want.version || info.SubPackName != want.subPack || info.ContentIdentity != want.id {
++			t.Errorf("pack %d: info %+v, want id %s version %s subpack %q", i, info, want.id, want.version, want.subPack)
++		}
++		if p.Type() != packet.ResourcePackTypeResources {
++			t.Errorf("pack %d: type %d, want resources", i, p.Type())
++		}
++		if info.Size == 0 {
++			t.Fatalf("pack %d: size 0", i)
++		}
++		data := make([]byte, info.Size)
++		if _, err := p.ReadAt(data, 0); err != nil && !errors.Is(err, io.EOF) {
++			t.Fatalf("pack %d: read: %v", i, err)
++		}
++		if sum := sha256.Sum256(data); sum != p.Checksum() {
++			t.Errorf("pack %d: checksum is not the archive's SHA-256", i)
++		}
++		files := zipEntries(t, data)
++		if files[want.file] != want.txt {
++			t.Errorf("pack %d: file %s = %q, want %q", i, want.file, files[want.file], want.txt)
++		}
++		if _, ok := files["manifest.json"]; !ok {
++			t.Errorf("pack %d: archive has no manifest.json", i)
++		}
++	}
++	if got := stack[0].SubPacks; len(got) != 2 || got[0] != "only_sat" || got[1] != "default" {
++		t.Errorf("subpacks %q", got)
++	}
++}
++
++// TestOpenResourcePacksSubpackVersion checks that a subpack is only kept when the list entry is
++// for the pack's own version, while the pack itself is still sent.
++func TestOpenResourcePacksSubpackVersion(t *testing.T) {
++	t.Parallel()
++	server := t.TempDir()
++	world := filepath.Join(server, "worlds", "w")
++	const id = "55555555-5555-4555-8555-000000000005"
++	write(t, filepath.Join(server, pack.ResourceFolder, "p", "manifest.json"), resourceManifest("p", id, [3]int{1, 2, 0}, "only_sat"))
++	write(t, filepath.Join(world, pack.ResourceListFile), `[{"pack_id":"`+id+`","version":[1,0,0],"subpack":"only_sat"}]`)
++	stack, err := pack.OpenResourcePacks(server, world)
++	if err != nil || len(stack) != 1 {
++		t.Fatalf("packs %v, %v", stack, err)
++	}
++	if got := stack[0].Info().SubPackName; got != "" {
++		t.Errorf("subpack %q, want none for a list entry of another version", got)
++	}
++}
++
++// TestOpenResourcePacksNone checks a world without a resource pack list or with an empty one.
++func TestOpenResourcePacksNone(t *testing.T) {
++	t.Parallel()
++	if stack, err := pack.OpenResourcePacks(t.TempDir(), t.TempDir()); len(stack) != 0 || err != nil {
++		t.Errorf("%v, %v", stack, err)
++	}
++	server := t.TempDir()
++	world := filepath.Join(server, "worlds", "w")
++	write(t, filepath.Join(world, pack.ResourceListFile), `[]`)
++	if stack, err := pack.OpenResourcePacks(server, world); len(stack) != 0 || err != nil {
++		t.Errorf("%v, %v", stack, err)
++	}
++}
++
++// TestResourcePackZipIsReadable checks that a folder pack's archive reads as a normal zip of the
++// folder's files.
++func TestResourcePackZipIsReadable(t *testing.T) {
++	t.Parallel()
++	server := t.TempDir()
++	world := filepath.Join(server, "worlds", "w")
++	const id = "66666666-6666-4666-8666-000000000006"
++	dir := filepath.Join(server, pack.ResourceFolder, "folder")
++	write(t, filepath.Join(dir, "manifest.json"), resourceManifest("folder", id, [3]int{1, 0, 0}))
++	write(t, filepath.Join(dir, "ui", "_ui_defs.json"), `{"ui_defs":[]}`)
++	write(t, filepath.Join(world, pack.ResourceListFile), `[{"pack_id":"`+id+`","version":[1,0,0]}]`)
++	stack, err := pack.OpenResourcePacks(server, world)
++	if err != nil || len(stack) != 1 {
++		t.Fatalf("packs %v, %v", stack, err)
++	}
++	data := make([]byte, stack[0].Info().Size)
++	if _, err := stack[0].ReadAt(data, 0); err != nil {
++		t.Fatal(err)
++	}
++	z, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
++	if err != nil {
++		t.Fatal(err)
++	}
++	names := make([]string, 0, len(z.File))
++	for _, f := range z.File {
++		names = append(names, f.Name)
++	}
++	if len(names) != 2 || names[0] != "manifest.json" || names[1] != "ui/_ui_defs.json" {
++		t.Fatalf("zip files %q", names)
++	}
++	if _, err := fs.Stat(os.DirFS(dir), "ui/_ui_defs.json"); err != nil {
++		t.Fatal(err)
++	}
++}

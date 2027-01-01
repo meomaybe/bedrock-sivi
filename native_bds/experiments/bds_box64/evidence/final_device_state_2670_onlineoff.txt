@@ -1,0 +1,138 @@
+===== date / uptime =====
+Thu Dec 31 21:11:56 +07 2026
+ 21:11:56 up 17 days, 10:36,  0 users,  load average: 3.85, 3.50, 3.40
+===== processes =====
+  8924    441 u0_a193       84812 com.bedrock.localbds
+ 17847  32259 root         2295176 ld-linux-aarch64.so.1
+ 32259      1 root           2308 bds_rootd
+===== dragonfly processes (must be empty) =====
+(no dragonfly process)
+===== /data/adb/service.d =====
+total 34
+drwxr-xr-x 2 root root 3452 2026-12-31 20:28 .
+drwx------ 8 root root 3452 2026-12-15 17:44 ..
+-rwxr-xr-x 1 root root 1377 2026-12-15 17:52 dragonfly.sh.disabled
+-rwxr-xr-x 1 root root 2663 2026-12-13 11:10 nexus-adb.sh
+-rwxr-xr-x 1 root root  837 2026-10-19 06:27 nexus.sh
+-rwxr-xr-x 1 root root 9567 2026-12-13 10:32 vnm_5mhz_opt.sh
+-rwxr-xr-x 1 root root  317 2026-10-16 18:42 wifi-tun-route.sh
+===== /data/adb/dragonfly (data kept) =====
+total 26694
+drwxr-xr-x 6 root root     3452 2026-12-31 20:28 .
+drwx------ 8 root root     3452 2026-12-15 17:44 ..
+-rw-r--r-- 1 root root   716193 2026-12-15 17:52 cacert.pem
+-rw-r--r-- 1 root root      747 2026-12-15 17:44 config.toml
+-rwxr-xr-x 1 root root 26542242 2026-12-15 17:52 dragonfly
+-rw-r--r-- 1 root root     8213 2026-12-31 20:28 dragonfly.log
+drwxr-xr-x 2 root root     3452 2026-12-15 17:44 keys
+drwxr-xr-x 2 root root     3452 2026-12-15 17:52 players
+drwxr-xr-x 2 root root     3452 2026-12-15 17:44 resources
+-rwxr-xr-x 1 root root      413 2026-12-15 17:52 start.sh
+-rwxr-xr-x 1 root root      440 2026-12-15 17:52 stop.sh
+===== listeners port 19132 (0x4ABC) / 19133 (0x4ABD) / LAN 7551 (0x1D7F) =====
+--- tcp/udp 4ABC/4ABD ---
+/proc/net/tcp6:   2: 00000000000000000000000000000000:4ABC 00000000000000000000000000000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0 115228479 1 0000000000000000 100 0 0 10 0
+/proc/net/tcp6:  11: 0000000000000000FFFF0000EA01A8C0:4ABC 0000000000000000FFFF00005301A8C0:BBD2 06 00000000:00000000 03:000002CA 00000000     0        0 0 3 0000000000000000
+/proc/net/tcp6:  15: 0000000000000000FFFF0000EA01A8C0:4ABC 0000000000000000FFFF00005301A8C0:AF7A 06 00000000:00000000 03:00000914 00000000     0        0 0 3 0000000000000000
+/proc/net/udp:  389: 56747164:4ABC 00000000:0000 07 00000000:00000000 00:00000000 00000000     0        0 115275074 2 0000000000000000 0     
+/proc/net/udp:  389: EA01A8C0:4ABC 00000000:0000 07 00000000:00000000 00:00000000 00000000     0        0 115275073 2 0000000000000000 0     
+/proc/net/udp6:  389: 5C117AFD0000E0A100000000577432B9:4ABC 00000000000000000000000000000000:0000 07 00000000:00000000 00:00000000 00000000     0        0 115275075 2 0000000000000000 0
+--- udp 1D7F (LAN discovery 7551) ---
+/proc/net/udp6: 1096: 00000000000000000000000000000000:1D7F 00000000000000000000000000000000:0000 07 00000000:00000000 00:00000000 00000000     0        0 115228477 2 0000000000000000 0
+--- sockets of BDS pid ---
+pid=17847
+lrwx------ 1 root root 64 2026-12-31 21:11 17 -> socket:[115228477]
+lrwx------ 1 root root 64 2026-12-31 21:11 21 -> socket:[115228479]
+lrwx------ 1 root root 64 2026-12-31 21:11 37 -> socket:[115275073]
+lrwx------ 1 root root 64 2026-12-31 21:11 38 -> socket:[115275074]
+lrwx------ 1 root root 64 2026-12-31 21:11 39 -> socket:[115275075]
+===== meminfo =====
+MemTotal:        3975152 kB
+MemFree:           87680 kB
+MemAvailable:     750104 kB
+SwapTotal:       2981360 kB
+SwapFree:        2374672 kB
+===== data/server.properties (effective) =====
+server-name=Dinhmc's Server
+gamemode=survival
+force-gamemode=false
+difficulty=easy
+allow-cheats=false
+max-players=10
+online-mode=false
+allow-list=false
+server-port=19132
+enable-lan-visibility=true
+level-name=Bedrock level
+level-seed=
+view-distance=16
+tick-distance=4
+player-idle-timeout=0
+max-threads=6
+compression-threshold=1
+texturepack-required=false
+content-log-file-enabled=false
+default-player-permission-level=member
+chat-restriction=None
+disable-player-interaction=false
+client-side-chunk-generation-enabled=true
+===== sha256 data vs bdsbox server.properties =====
+4c9a8a3281d1611856ba09b29798791e067acbc6cf1f272e71b886e67aa24d76  /data/local/tmp/native_bds/data/server.properties
+4c9a8a3281d1611856ba09b29798791e067acbc6cf1f272e71b886e67aa24d76  /data/local/tmp/native_bds/bdsbox/bds/server.properties
+===== bdsbox/bds =====
+total 260405
+drwxrwxrwx 15 shell shell      3452 2026-12-31 21:05 .
+drwxrwxrwx  6 shell shell      3452 2026-12-31 20:30 ..
+-rw-r--r--  1 root  root          0 2026-12-31 21:10 Dedicated_Server.txt
+-rw-rw-rw-  1 shell shell         3 2026-11-19 23:02 allowlist.json
+-rwxrwxrwx  1 shell shell 266257312 2026-11-19 23:29 bedrock_server
+-rw-rw-rw-  1 shell shell     43868 2026-11-19 23:02 bedrock_server_how_to.html
+drwxrwxrwx 77 shell shell      3452 2026-12-31 20:29 behavior_packs
+drwxrwxrwx  3 shell shell      3452 2026-12-31 20:29 config
+drwxrwxrwx  2 shell shell      3452 2026-12-31 20:29 data
+drwxrwxrwx  9 shell shell      3452 2026-12-31 20:29 definitions
+drwxr-xr-x  2 root  root       3452 2026-12-31 20:30 development_behavior_packs
+drwxr-xr-x  2 root  root       3452 2026-12-31 20:30 development_resource_packs
+drwxr-xr-x  2 root  root       3452 2026-12-31 20:30 development_skin_packs
+drwxr-xr-x  2 root  root       3452 2026-12-31 20:30 minecraftpe
+-rw-r--r--  1 root  root        477 2026-12-31 20:53 packet-statistics.txt
+-rw-rw-rw-  1 shell shell      1121 2026-11-19 23:02 packetlimitconfig.json
+-rw-rw-rw-  1 shell shell         3 2026-11-19 23:02 permissions.json
+drwxr-xr-x  2 root  root       3452 2026-12-31 20:30 premium_cache
+-rw-rw-rw-  1 shell shell      8548 2026-11-19 23:05 profanity_filter.wlist
+-rw-rw-rw-  1 shell shell       398 2026-11-19 23:02 release-notes.txt
+drwxrwxrwx 69 shell shell      3452 2026-12-31 20:29 resource_packs
+===== bds versions on disk =====
+drwxrwxrwx 15 shell shell 3452 2026-12-31 21:05 /data/local/tmp/native_bds/bdsbox/bds
+drwxrwxrwx 14 shell shell 3452 2026-12-31 20:13 /data/local/tmp/native_bds/bdsbox/bds_1.21.130.4
+===== rootd / binaries =====
+-rwxr-xr-x 1 shell shell 546160 2026-12-31 20:40 /data/local/tmp/native_bds/bds_rootd
+-rw-r--r-- 1 root  root   37610 2026-12-31 21:11 /data/local/tmp/native_bds/data/logs/loader.log
+-rw-r--r-- 1 root  root    4877 2026-12-31 21:05 /data/local/tmp/native_bds/data/logs/rootd.log
+652b85c54f0538eb8fbc8c9a43496d1f693aff01ad5a2469d5dea655b450d713  /data/local/tmp/native_bds/bds_rootd
+===== tail rootd.log =====
+[2026-12-31 20:40:09.398][rootd] synced server.properties -> /data/local/tmp/native_bds/bdsbox/bds/server.properties
+[2026-12-31 20:40:09.399][rootd] spawned box64 BDS pid=32305 cwd=/data/local/tmp/native_bds/bdsbox/bds
+[2026-12-31 20:53:30.373][rootd] loader pid=32305 exited, code=0
+[2026-12-31 20:53:30.374][rootd] stop_loader ctl=1 sigterm=0 sigkill=0 exited=1
+[2026-12-31 20:53:30.376][rootd] synced server.properties -> /data/local/tmp/native_bds/bdsbox/bds/server.properties
+[2026-12-31 20:53:30.378][rootd] spawned box64 BDS pid=10481 cwd=/data/local/tmp/native_bds/bdsbox/bds
+[2026-12-31 20:57:33.425][rootd] loader pid=10481 exited, code=137
+[2026-12-31 20:57:46.709][rootd] synced server.properties -> /data/local/tmp/native_bds/bdsbox/bds/server.properties
+[2026-12-31 20:57:46.710][rootd] spawned box64 BDS pid=13211 cwd=/data/local/tmp/native_bds/bdsbox/bds
+[2026-12-31 21:04:27.786][rootd] loader pid=13211 exited, code=3
+[2026-12-31 21:05:21.509][rootd] synced server.properties -> /data/local/tmp/native_bds/bdsbox/bds/server.properties
+[2026-12-31 21:05:21.511][rootd] spawned box64 BDS pid=17847 cwd=/data/local/tmp/native_bds/bdsbox/bds
+===== tail loader.log =====
+[2026-12-31 14:05:48:536 INFO] Pack Stack - None
+[2026-12-31 14:10:22:927 INFO] Signed in to signaling service successfully
+[2026-12-31 14:10:51:688 INFO] Server started.
+[2026-12-31 14:10:51:722 INFO] ================ TELEMETRY MESSAGE ===================
+[2026-12-31 14:10:51:722 INFO] Server Telemetry is currently not enabled. 
+[2026-12-31 14:10:51:722 INFO] Enabling this telemetry helps us improve the game.
+[2026-12-31 14:10:51:722 INFO] 
+[2026-12-31 14:10:51:722 INFO] To enable this feature, add the line 'emit-server-telemetry=true'
+[2026-12-31 14:10:51:722 INFO] to the server.properties file in the handheld/src-server directory
+[2026-12-31 14:10:51:722 INFO] ======================================================
+[2026-12-31 14:11:39:043 INFO] Player connected: ItsDinhmcReal, xuid: 
+[2026-12-31 14:11:40:153 INFO] Player PartyIdUpdate:  pfid: , partyid: , isLeader: false

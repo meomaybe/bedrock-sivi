@@ -1,0 +1,18 @@
+﻿== Worlds & Packs screen (export button) ==
+'Active world (level-name): Bedrock level' clickable=False enabled=true bounds=[178,287][570,315]
+'Bedrock level' clickable=False enabled=true bounds=[38,415][211,457]
+'folder: Bedrock level' clickable=False enabled=true bounds=[38,457][288,485]
+'ACTIVE' clickable=False enabled=true bounds=[591,436][665,464]
+'Export .mcworld' clickable=False enabled=true bounds=[79,519][252,554]
+'Toggle pack sß╗¡a world_resource_packs.json / world_behavior_packs.json cß╗ºa world active (server.properties ΓåÆ level-name). World pack thß╗▒c sß╗▒ ─æ╞░ß╗úc Bedrock nß║íp khi world khß╗ƒi ─æß╗Öng, n├¬n cß║ºn Restart loader sau khi ─æß╗òi. Import ─æi qua SAF ΓåÆ cacheDir ΓåÆ rootd COPYIN (kh├┤ng cß║ºn quyß╗ün storage ngo├ái). Chß╗ë ├íp dß╗Ñng cho world/pack Bedrock hß╗úp lß╗ç (c├│ level.dat / manifest.json).' clickable=False enabled=true bounds=[21,844][699,984]
+'Export .mcworld: chß╗ìn n╞íi l╞░u qua SAF (CreateDocument). World ─æang active v├á server ─æang chß║íy ─æ╞░ß╗úc Helix export trß╗▒c tiß║┐p (kh├┤ng cß║ºn dß╗½ng server, th╞░ß╗¥ng ~10ΓÇô20 gi├óy, RAM server t─âng tß║ím thß╗¥i); world kh├íc hoß║╖c khi server ─æ├ú dß╗½ng sß║╜ export offline bß║▒ng tiß║┐n tr├¼nh helix ngß║»n. File .mcworld l├á ZIP kh├┤ng n├⌐n c├│ level.dat ß╗ƒ gß╗æc, mß╗ƒ ─æ╞░ß╗úc bß║▒ng Minecraft Bedrock/BDS.' clickable=False enabled=true bounds=[21,998][699,1138]
+== SAF CreateDocument picker ==
+'28 thg 10, 2026' clickable=False enabled=false bounds=[547,1235][659,1264]
+'Bedrock level-20270101-070644.mcworld' clickable=True enabled=true bounds=[123,1445][538,1461]
+'L╞»U' clickable=True enabled=true bounds=[545,1443][696,1461]
+== Exporting state ==
+'ExportingΓÇª' clickable=False enabled=true bounds=[79,582][198,617]
+== Done state ==
+"Đã export 'Bedrock level' → .mcworld (57.6 MB, live, server vẫn chạy, 12.7s, 9 file)"
+'Export .mcworld' clickable=False enabled=true bounds=[79,582][252,617]
+'Export .mcworld: chß╗ìn n╞íi l╞░u qua SAF (CreateDocument). World ─æang active v├á server ─æang chß║íy ─æ╞░ß╗úc Helix export trß╗▒c tiß║┐p (kh├┤ng cß║ºn dß╗½ng server, th╞░ß╗¥ng ~10ΓÇô20 gi├óy, RAM server t─âng tß║ím thß╗¥i); world kh├íc hoß║╖c khi server ─æ├ú dß╗½ng sß║╜ export offline bß║▒ng tiß║┐n tr├¼nh helix ngß║»n. File .mcworld l├á ZIP kh├┤ng n├⌐n c├│ level.dat ß╗ƒ gß╗æc, mß╗ƒ ─æ╞░ß╗úc bß║▒ng Minecraft Bedrock/BDS.' clickable=False enabled=true bounds=[21,1061][699,1201]

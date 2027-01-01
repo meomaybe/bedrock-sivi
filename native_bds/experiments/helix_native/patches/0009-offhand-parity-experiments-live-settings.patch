@@ -1,0 +1,1450 @@
+diff --git a/actor/player/block_cauldron.go b/actor/player/block_cauldron.go
+index ce4f1a5..19f7e9d 100644
+--- a/actor/player/block_cauldron.go
++++ b/actor/player/block_cauldron.go
+@@ -271,7 +271,7 @@ func (cu *cauldronUse) give(replacement ItemStack, n int) {
+ 	replacement = p.s.freshStack(replacement)
+ 	if !p.creative() {
+ 		inv := &p.inventory
+-		held := &inv.main[inv.held]
++		held := inv.heldSlot()
+ 		if int(held.Count) <= n {
+ 			*held = replacement
+ 			p.sendHeld()
+@@ -287,7 +287,7 @@ func (cu *cauldronUse) give(replacement ItemStack, n int) {
+ // setHeld puts the changed held item back.
+ func (cu *cauldronUse) setHeld(it ItemStack) {
+ 	inv := &cu.p.inventory
+-	inv.main[inv.held] = cu.p.s.freshStack(it)
++	*inv.heldSlot() = cu.p.s.freshStack(it)
+ 	cu.p.sendHeld()
+ 	cu.p.sendEquipment()
+ }
+diff --git a/actor/player/block_placing.go b/actor/player/block_placing.go
+index 5080d5f..96db354 100644
+--- a/actor/player/block_placing.go
++++ b/actor/player/block_placing.go
+@@ -95,13 +95,37 @@ func handleInventoryTransaction(p *Player, pk *packet.InventoryTransaction) {
+ 	case *protocol.NormalTransactionData:
+ 		p.handleNormalTransaction(pk.Actions)
+ 	case *protocol.UseItemOnEntityTransactionData:
++		// Attacks stay in the main hand; every other use follows the hand the client names
++		// when the Off-hand Parity experiment lets it use the off-hand.
++		if !p.enterHand(d.Hand, d.ActionType == protocol.UseItemOnEntityActionAttack) {
++			p.sendHeld()
++			p.sendOffhand()
++			p.flush()
++			return
++		}
++		defer p.leaveHand()
+ 		p.handleUseOnEntity(d)
+ 	case *protocol.ReleaseItemTransactionData:
++		if !p.enterHand(d.Hand, false) {
++			p.sendHeld()
++			p.sendOffhand()
++			p.flush()
++			return
++		}
++		defer p.leaveHand()
+ 		p.letGo()
+ 	case *protocol.UseItemTransactionData:
+ 		if p.dead() {
+ 			return
+ 		}
++		// Swings and jabs stay in the main hand, as attacks do.
++		if !p.enterHand(d.Hand, d.ActionType == protocol.UseItemActionUseAsAttack) {
++			p.sendHeld()
++			p.sendOffhand()
++			p.flush()
++			return
++		}
++		defer p.leaveHand()
+ 		switch d.ActionType {
+ 		case protocol.UseItemActionClickBlock:
+ 			p.handleClickBlock(d)
+@@ -568,10 +592,10 @@ func vanillaPlace(pl *Placement) bool {
+ 	return true
+ }
+ 
+-// useHeld takes one item from the held stack and tells the client.
++// useHeld takes one item from the held stack (the acting hand) and tells the client.
+ func (p *Player) useHeld() {
+ 	inv := &p.inventory
+-	s := &inv.main[inv.held]
++	s := inv.heldSlot()
+ 	if s.Count > 0 {
+ 		s.Count--
+ 	}
+@@ -597,12 +621,50 @@ func (p *Player) resendPlace(clicked cube.Pos, face int32) {
+ 	p.flush()
+ }
+ 
++// enterHand makes a transaction act through the hand the client names: the main hand as
++// always, or the off-hand while the Off-hand Parity experiment is on. mainOnly keeps the main
++// hand for actions that do not use the off-hand (attacks and spear jabs). It reports false for
++// a hand the server does not know, which refuses the transaction. leaveHand restores the main
++// hand.
++func (p *Player) enterHand(hand byte, mainOnly bool) bool {
++	inv := &p.inventory
++	inv.actingOffhand = false
++	if hand == protocol.HandSlotMainHand {
++		return true
++	}
++	if hand != protocol.HandSlotOffHand {
++		return false
++	}
++	if !mainOnly && p.offhandParity() {
++		inv.actingOffhand = true
++	}
++	return true
++}
++
++// leaveHand ends what enterHand began.
++func (p *Player) leaveHand() { p.inventory.actingOffhand = false }
++
+ // selectUsed applies item use's slot, as BDS selects the slot the client
+ // names, and checks the client thinks it holds the item the server has there.
+ // What is used is the server's stack either way; a client that names another
+ // item gets its slot back.
+ func (p *Player) selectUsed(d *protocol.UseItemTransactionData) bool {
+-	return p.selectSlot(d.HotBarSlot, d.HeldItem.Stack.NetworkID)
++	return p.selectHand(d.HotBarSlot, d.HeldItem.Stack.NetworkID)
++}
++
++// selectHand checks the client holds the item it names in the hand the transaction entered:
++// the hotbar slot it names is selected for the main hand (selectSlot); for the off-hand the
++// server's off-hand stack must be that item, and the selected hotbar slot is left alone.
++func (p *Player) selectHand(slot, networkID int32) bool {
++	if p.inventory.actingOffhand {
++		held := p.inventory.offhand[0]
++		if held.Empty() {
++			return networkID == 0
++		}
++		t, ok := p.s.reg.Items.ByName(held.Name)
++		return ok && int32(t.ID) == networkID
++	}
++	return p.selectSlot(slot, networkID)
+ }
+ 
+ // selectSlot applies the slot a client names and compares the item it thinks it
+diff --git a/actor/player/block_vault.go b/actor/player/block_vault.go
+index ea91fce..6399325 100644
+--- a/actor/player/block_vault.go
++++ b/actor/player/block_vault.go
+@@ -242,7 +242,7 @@ func (p *Player) useVault(r *world.Region, u *BlockUse) bool {
+ // useHeldCount takes n items from the held stack and tells the client.
+ func (p *Player) useHeldCount(n uint8) {
+ 	inv := &p.inventory
+-	s := &inv.main[inv.held]
++	s := inv.heldSlot()
+ 	s.Count -= min(s.Count, n)
+ 	if s.Count == 0 {
+ 		*s = ItemStack{}
+diff --git a/actor/player/combat_armoruse.go b/actor/player/combat_armoruse.go
+index 802ac90..9156209 100644
+--- a/actor/player/combat_armoruse.go
++++ b/actor/player/combat_armoruse.go
+@@ -89,7 +89,7 @@ func vanillaEquipArmor(p *Player, held ItemStack) bool {
+ 			return false
+ 		}
+ 	}
+-	inv.armor[t.ArmorSlot], inv.main[inv.held] = held, worn
++	inv.armor[t.ArmorSlot], *inv.heldSlot() = held, worn
+ 	p.playEquipSound(int(t.ArmorSlot), worn)
+ 	p.sendArmour()
+ 	p.sendHeld()
+diff --git a/actor/player/combat_attack.go b/actor/player/combat_attack.go
+index 649d1a7..c809439 100644
+--- a/actor/player/combat_attack.go
++++ b/actor/player/combat_attack.go
+@@ -124,7 +124,7 @@ func (p *Player) handleUseOnEntity(d *protocol.UseItemOnEntityTransactionData) {
+ 	if d.ActionType != protocol.UseItemOnEntityActionAttack {
+ 		return
+ 	}
+-	if !p.selectSlot(d.HotBarSlot, d.HeldItem.Stack.NetworkID) {
++	if !p.selectHand(d.HotBarSlot, d.HeldItem.Stack.NetworkID) {
+ 		p.sendHeld()
+ 		p.flush()
+ 		return
+diff --git a/actor/player/combat_crossbow.go b/actor/player/combat_crossbow.go
+index 9171b01..7f96937 100644
+--- a/actor/player/combat_crossbow.go
++++ b/actor/player/combat_crossbow.go
+@@ -85,11 +85,11 @@ func (p *Player) useCrossbow(held ItemStack) bool {
+ 		return false
+ 	}
+ 	u := &p.using
+-	slot := p.inventory.held
+-	if u.active && u.slot == slot && u.item.Name == held.Name {
++	slot, offhand := p.inventory.held, p.inventory.actingOffhand
++	if u.active && u.slot == slot && u.offhand == offhand && u.item.Name == held.Name {
+ 		return true
+ 	}
+-	*u = usingState{active: true, slot: slot, item: held, left: crossbowLoadTime(held), crossbow: true}
++	*u = usingState{active: true, slot: slot, offhand: offhand, item: held, left: crossbowLoadTime(held), crossbow: true}
+ 	p.sendActorFlags()
+ 	return true
+ }
+@@ -117,7 +117,7 @@ func (p *Player) loadCrossbow(held ItemStack, drawn int32) {
+ 	loaded.Count = count
+ 	loaded = loaded.Bare()
+ 	inv := &p.inventory
+-	bow := &inv.main[inv.held]
++	bow := inv.heldSlot()
+ 	bow.Tag = cloneTag(bow.Tag)
+ 	bow.Tag[crossbowChargedTag] = loaded.NBT(0, false)
+ 	if ok && !creative {
+@@ -216,7 +216,7 @@ func (p *Player) shootCrossbowArrow(r *world.Region, held, loaded ItemStack, dir
+ // unloadCrossbow takes the charge out of the held crossbow.
+ func (p *Player) unloadCrossbow() {
+ 	inv := &p.inventory
+-	bow := &inv.main[inv.held]
++	bow := inv.heldSlot()
+ 	bow.Tag = cloneTag(bow.Tag)
+ 	delete(bow.Tag, crossbowChargedTag)
+ 	if len(bow.Tag) == 0 {
+diff --git a/actor/player/combat_death.go b/actor/player/combat_death.go
+index 7d89707..317551b 100644
+--- a/actor/player/combat_death.go
++++ b/actor/player/combat_death.go
+@@ -419,6 +419,12 @@ func handlePlayerAction(p *Player, pk *packet.PlayerAction) {
+ 		p.StopSleeping()
+ 		return
+ 	}
++	if pk.ActionType == protocol.PlayerActionSwapOffhand && pk.EntityRuntimeID == p.runtimeID {
++		// The Off-hand Parity experiment's swap: the same press also sets the SwapOffhand
++		// input flag, and swapOffhand ignores the second signal.
++		p.swapOffhand()
++		return
++	}
+ 	if pk.ActionType != protocol.PlayerActionRespawn || pk.EntityRuntimeID != p.runtimeID || p.respawn != respawnWaitAction || !p.dead() {
+ 		return
+ 	}
+diff --git a/actor/player/combat_spear.go b/actor/player/combat_spear.go
+index 0fcefaa..fa8dc85 100644
+--- a/actor/player/combat_spear.go
++++ b/actor/player/combat_spear.go
+@@ -59,17 +59,20 @@ var lungeSounds = [...]string{packet.SoundEventItemEnchantLunge1, packet.SoundEv
+ type playerCharge struct {
+ 	k  mob.KineticCharge
+ 	on bool
++	// offhand is whether the charge was started from the off-hand (Off-hand Parity): its
++	// hits read and wear the off-hand spear, not the main-hand item.
++	offhand bool
+ }
+ 
+ // startSpear starts using a spear: the charge, with the item's kinetic weapon, begins.
+ func (p *Player) startSpear(held ItemStack, w spear.Weapon) {
+ 	u := &p.using
+-	slot := p.inventory.held
+-	if u.active && u.slot == slot && u.item.Name == held.Name {
++	slot, offhand := p.inventory.held, p.inventory.actingOffhand
++	if u.active && u.slot == slot && u.offhand == offhand && u.item.Name == held.Name {
+ 		return
+ 	}
+-	*u = usingState{active: true, slot: slot, item: held, left: spearUseTicks, spear: true}
+-	p.charge = playerCharge{k: mob.KineticCharge{Weapon: w}, on: true}
++	*u = usingState{active: true, slot: slot, offhand: offhand, item: held, left: spearUseTicks, spear: true}
++	p.charge = playerCharge{k: mob.KineticCharge{Weapon: w}, on: true, offhand: offhand}
+ 	p.sendActorFlags()
+ }
+ 
+@@ -85,6 +88,10 @@ func (p *Player) tickSpear() {
+ 	if r == nil {
+ 		return
+ 	}
++	// The charge's hits read and wear the hand the spear was used from.
++	prevHand := p.inventory.actingOffhand
++	p.inventory.actingOffhand = p.charge.offhand
++	defer func() { p.inventory.actingOffhand = prevHand }()
+ 	k := &p.charge.k
+ 	if k.Ticks >= k.Weapon.Delay {
+ 		reach := k.Weapon.Reach
+diff --git a/actor/player/container_bookshelf.go b/actor/player/container_bookshelf.go
+index 0789857..366d449 100644
+--- a/actor/player/container_bookshelf.go
++++ b/actor/player/container_bookshelf.go
+@@ -215,7 +215,7 @@ func (p *Player) takeShelfBook(r *world.Region, u *BlockUse, b *Bookshelf, slot
+ // builds instantly, with BDS's insert sound.
+ func (p *Player) putShelfBook(r *world.Region, u *BlockUse, b *Bookshelf, slot int) {
+ 	inv := &p.inventory
+-	held := inv.main[inv.held]
++	held := inv.Held()
+ 	if held.Empty() || !p.s.isShelfBook(held) {
+ 		return
+ 	}
+diff --git a/actor/player/container_inventory.go b/actor/player/container_inventory.go
+index 43ca64a..3018f12 100644
+--- a/actor/player/container_inventory.go
++++ b/actor/player/container_inventory.go
+@@ -186,8 +186,9 @@ func (p *Player) inventories() *playerInventories {
+ // player's region, as for the methods below and every method of what they return.
+ func (p *Player) Inventory() *Inventory { return p.inventories().main }
+ 
+-// Held is the item in the player's hand. Runs: the player's region.
+-func (p *Player) Held() ItemStack { return p.inventory.main[p.inventory.held] }
++// Held is the item in the player's hand: the selected hotbar slot, or the off-hand while an
++// off-hand transaction runs. Runs: the player's region.
++func (p *Player) Held() ItemStack { return p.inventory.Held() }
+ 
+ // Armour returns the player's armour: helmet, chestplate, leggings, boots and body.
+ func (p *Player) Armour() *Inventory { return p.inventories().armour }
+diff --git a/actor/player/container_item_storage.go b/actor/player/container_item_storage.go
+index c2c4779..e1584ab 100644
+--- a/actor/player/container_item_storage.go
++++ b/actor/player/container_item_storage.go
+@@ -262,7 +262,7 @@ func (p *Player) dropStored(held ItemStack) bool {
+ 		return false
+ 	}
+ 	inv := &p.inventory
+-	s := &inv.main[inv.held]
++	s := inv.heldSlot()
+ 	last := -1
+ 	for i, it := range s.Holds {
+ 		if !it.Empty() {
+diff --git a/actor/player/container_lectern.go b/actor/player/container_lectern.go
+index 232e039..2a431eb 100644
+--- a/actor/player/container_lectern.go
++++ b/actor/player/container_lectern.go
+@@ -188,7 +188,7 @@ func (p *Player) useLectern(r *world.Region, u *BlockUse) bool {
+ 	if !ok {
+ 		return false
+ 	}
+-	held := p.inventory.main[p.inventory.held]
++	held := p.inventory.Held()
+ 	if l.book.Empty() {
+ 		if held.Empty() || !isLecternBook(held) {
+ 			return false
+diff --git a/actor/player/container_player_items.go b/actor/player/container_player_items.go
+index 6511b63..9ae605d 100644
+--- a/actor/player/container_player_items.go
++++ b/actor/player/container_player_items.go
+@@ -39,10 +39,25 @@ type playerItems struct {
+ 	// open is what a request works on of the chest the player has open, nil with
+ 	// none. The chest holds the real items.
+ 	open []ItemStack
++	// actingOffhand is true while a transaction the client sent for the off-hand runs (the
++	// Off-hand Parity experiment): heldSlot and Held then follow the off-hand stack instead
++	// of the selected hotbar slot. main[held] is still the main hand: what others are shown
++	// equipped and what is saved as the mainhand item. Never set outside such a transaction.
++	actingOffhand bool
+ }
+ 
+-// Held returns the item in the selected hotbar slot.
+-func (inv *playerItems) Held() ItemStack { return inv.main[inv.held] }
++// heldSlot returns the stack the player is acting with: the selected hotbar slot, or the
++// off-hand while an off-hand transaction runs.
++func (inv *playerItems) heldSlot() *ItemStack {
++	if inv.actingOffhand {
++		return &inv.offhand[0]
++	}
++	return &inv.main[inv.held]
++}
++
++// Held returns the item the player is acting with: the selected hotbar slot, or the off-hand
++// while an off-hand transaction runs.
++func (inv *playerItems) Held() ItemStack { return *inv.heldSlot() }
+ 
+ // Slot returns the item in an inventory slot (0 to 35, the hotbar first).
+ func (inv *playerItems) Slot(i int) ItemStack {
+@@ -156,7 +171,7 @@ func (inv *playerItems) save(data map[string]any) {
+ 	data[nbtkey.PlayerEnderChest] = ender
+ 	data[nbtkey.PlayerInventory], data[nbtkey.Armor], data[nbtkey.PlayerUIItems] = main, armor, ui
+ 	data[nbtkey.Offhand] = []any{inv.offhand[0].NBT(0, false)}
+-	data[nbtkey.Mainhand] = []any{inv.Held().NBT(0, false)}
++	data[nbtkey.Mainhand] = []any{inv.main[inv.held].NBT(0, false)}
+ 	data[nbtkey.PlayerSelectedSlot] = int32(inv.held)
+ }
+ 
+diff --git a/actor/player/container_request.go b/actor/player/container_request.go
+index 17b2d92..8fab180 100644
+--- a/actor/player/container_request.go
++++ b/actor/player/container_request.go
+@@ -599,7 +599,8 @@ func (p *Player) mayPlace(r slotRef, s ItemStack) bool {
+ 	case containerArmor:
+ 		return s.Count == 1 && t.Wearable && t.ArmorSlot == r.slot
+ 	case containerOffhand:
+-		return t.Offhand
++		// Off-hand Parity lets the off-hand hold anything, as the main hand can.
++		return t.Offhand || p.offhandParity()
+ 	case protocol.ContainerSmithingTableTemplate, protocol.ContainerSmithingTableInput, protocol.ContainerSmithingTableMaterial:
+ 		slot, _ := smithSlot(r.kind)
+ 		return p.s.Recipes().SmithingAllows(slot, p.craftItem(s))
+diff --git a/actor/player/container_shelf.go b/actor/player/container_shelf.go
+index 3d02c7e..57d73c2 100644
+--- a/actor/player/container_shelf.go
++++ b/actor/player/container_shelf.go
+@@ -165,7 +165,7 @@ func (p *Player) useShelf(r *world.Region, u *BlockUse) bool {
+ // empty, single_swap when both had an item.
+ func (p *Player) swapShelf(r *world.Region, pos cube.Pos, sh *Shelf, slot int) bool {
+ 	inv := &p.inventory
+-	held, on := inv.main[inv.held], sh.items[slot]
++	held, on := *inv.heldSlot(), sh.items[slot]
+ 	if (held.Empty() && on.Empty()) || itemLocked(held) {
+ 		return false
+ 	}
+@@ -178,7 +178,7 @@ func (p *Player) swapShelf(r *world.Region, pos cube.Pos, sh *Shelf, slot int) b
+ 		sound = packet.SoundEventPlaceItem
+ 	} else {
+ 		sh.SetItem(r, pos, slot, held)
+-		inv.main[inv.held] = on
++		*inv.heldSlot() = on
+ 		p.sendHeld()
+ 	}
+ 	playSound(r, pos, soundEvent{name: sound, pos: blockVec(pos), extra: -1}, nil)
+diff --git a/actor/player/effect_potion.go b/actor/player/effect_potion.go
+index 90297e5..6ed7953 100644
+--- a/actor/player/effect_potion.go
++++ b/actor/player/effect_potion.go
+@@ -164,11 +164,11 @@ func (s *Host) potionColour(effects []ActiveEffect) uint32 {
+ // startPotion starts drinking a potion, which any player may.
+ func (p *Player) startPotion(held ItemStack) {
+ 	u := &p.using
+-	slot := p.inventory.held
+-	if u.active && u.slot == slot && u.item.Name == held.Name && u.item.Meta == held.Meta {
++	slot, offhand := p.inventory.held, p.inventory.actingOffhand
++	if u.active && u.slot == slot && u.offhand == offhand && u.item.Name == held.Name && u.item.Meta == held.Meta {
+ 		return
+ 	}
+-	*u = usingState{active: true, slot: slot, item: held, left: potionUseTicks, potion: true}
++	*u = usingState{active: true, slot: slot, offhand: offhand, item: held, left: potionUseTicks, potion: true}
+ 	p.sendActorFlags()
+ }
+ 
+@@ -192,8 +192,8 @@ func (p *Player) drinkPotion(held ItemStack) {
+ 	}
+ 	bottle := ItemStack{Name: itemname.GlassBottle, Count: 1, NetID: p.s.nextStackID()}
+ 	inv := &p.inventory
+-	if inv.main[inv.held].Empty() {
+-		inv.main[inv.held] = bottle
++	if s := inv.heldSlot(); s.Empty() {
++		*s = bottle
+ 		p.sendHeld()
+ 	} else {
+ 		p.giveOrDrop(bottle)
+@@ -368,11 +368,11 @@ const (
+ // startOminousBottle starts drinking an ominous bottle, which any player may.
+ func (p *Player) startOminousBottle(held ItemStack) {
+ 	u := &p.using
+-	slot := p.inventory.held
+-	if u.active && u.slot == slot && u.item.Name == held.Name && u.item.Meta == held.Meta {
++	slot, offhand := p.inventory.held, p.inventory.actingOffhand
++	if u.active && u.slot == slot && u.offhand == offhand && u.item.Name == held.Name && u.item.Meta == held.Meta {
+ 		return
+ 	}
+-	*u = usingState{active: true, slot: slot, item: held, left: ominousUseTicks, ominous: true}
++	*u = usingState{active: true, slot: slot, offhand: offhand, item: held, left: ominousUseTicks, ominous: true}
+ 	p.sendActorFlags()
+ }
+ 
+diff --git a/actor/player/entity_armorstand.go b/actor/player/entity_armorstand.go
+index 3f8a22f..e589891 100644
+--- a/actor/player/entity_armorstand.go
++++ b/actor/player/entity_armorstand.go
+@@ -122,7 +122,7 @@ func itemLocked(it ItemStack) bool { return it.Lock() != item.Unlocked }
+ // interactArmorStand is a player's click on an armour stand: sneaking turns the pose on
+ // by one; otherwise the held item goes on, or the item at the clicked height comes off.
+ func (p *Player) interactArmorStand(o *Mob, d *protocol.UseItemOnEntityTransactionData) {
+-	if !p.selectSlot(d.HotBarSlot, d.HeldItem.Stack.NetworkID) {
++	if !p.selectHand(d.HotBarSlot, d.HeldItem.Stack.NetworkID) {
+ 		p.sendHeld()
+ 		p.flush()
+ 		return
+@@ -191,11 +191,11 @@ func (p *Player) equipArmorStand(r *world.Region, o *Mob, n int) {
+ 		o.wearItem(slot, splitOne(held))
+ 		if !p.creative() {
+ 			held.Count--
+-			inv.main[inv.held] = held
++			*inv.heldSlot() = held
+ 		}
+ 	default:
+ 		o.wearItem(slot, held)
+-		inv.main[inv.held] = worn
++		*inv.heldSlot() = worn
+ 	}
+ 	o.sendEquipment()
+ 	p.sendHeld()
+diff --git a/actor/player/experiments.go b/actor/player/experiments.go
+new file mode 100644
+index 0000000..68f8711
+--- /dev/null
++++ b/actor/player/experiments.go
+@@ -0,0 +1,27 @@
++package player
++
++// Names of the experiments the server knows by name. The names are the keys level.dat keeps in
++// its experiments compound and the names the client gets in ExperimentData.
++const (
++	// ExperimentOffhandParity is 1.26.70's Off-hand Parity: using, placing from and swapping the
++	// off-hand. The client does the holding and aiming; the server has to follow the hand the
++	// client's transactions name and accept the swap input.
++	ExperimentOffhandParity = "offhand_parity"
++)
++
++// ExperimentEnabled reports whether the experiment named is enabled in this world's level.dat.
++// Runs: anywhere.
++func (s *Host) ExperimentEnabled(name string) bool {
++	for _, e := range s.level.Experiments {
++		if e.Name == name && e.Enabled {
++			return true
++		}
++	}
++	return false
++}
++
++// offhandParity reports whether the world runs the Off-hand Parity experiment.
++func (s *Host) offhandParity() bool { return s.ExperimentEnabled(ExperimentOffhandParity) }
++
++// offhandParity reports whether the world runs the Off-hand Parity experiment.
++func (p *Player) offhandParity() bool { return p.s.offhandParity() }
+diff --git a/actor/player/host.go b/actor/player/host.go
+index 5579dc6..9a1f5b9 100644
+--- a/actor/player/host.go
++++ b/actor/player/host.go
+@@ -48,6 +48,7 @@ import (
+ 	"github.com/helix-bedrock/helix/server/pack"
+ 	"github.com/helix-bedrock/helix/server/registry"
+ 	"github.com/helix-bedrock/helix/world"
++	"github.com/helix-bedrock/protocol"
+ 	"github.com/helix-bedrock/protocol/conn"
+ 	"github.com/helix-bedrock/protocol/packet"
+ 	"github.com/helix-bedrock/world/mcdb"
+@@ -81,6 +82,13 @@ type Level struct {
+ 	// Achievements is whether players can earn achievements in this world while its cheats are off:
+ 	// joining clients are then told so. Off, they are told achievements are disabled.
+ 	Achievements bool
++	// Experiments are the experiments level.dat held when the world opened, enabled or not, in
++	// name order. Joining clients are sent them in their StartGame and resource pack stack, as
++	// BDS does, and the server turns on what it knows of the ones that are enabled.
++	Experiments []protocol.ExperimentData
++	// ExperimentsPreviouslyToggled is level.dat's experiments_ever_used: whether this world has
++	// had experiments toggled before.
++	ExperimentsPreviouslyToggled bool
+ }
+ 
+ // HostConfig is what the server gives the players.
+@@ -257,6 +265,9 @@ type Host struct {
+ 	liquids *liquid.Liquids
+ 	// difficulty is the level's difficulty, 0 peaceful to 3 hard; /difficulty changes it.
+ 	difficulty atomic.Int32
++	// mobSpawning is server.properties' mob-spawning as changed while the server runs: 0
++	// follows level.NoMobSpawning, 1 keeps spawning off and 2 lets it on. See Host.SetMobSpawning.
++	mobSpawning atomic.Int32
+ 	// ruleSet is the game rules now, never nil; SetGameRules swaps in a changed copy. onRules
+ 	// is told of each change, held in order by ruleMu.
+ 	ruleSet atomic.Pointer[gamerule.Rules]
+diff --git a/actor/player/item_bottle.go b/actor/player/item_bottle.go
+index 7314619..5b09417 100644
+--- a/actor/player/item_bottle.go
++++ b/actor/player/item_bottle.go
+@@ -141,8 +141,8 @@ func (s *Host) dispenseBottle(d dispense) bool {
+ func (p *Player) giveFilledBottle(filled ItemStack) {
+ 	filled = p.s.freshStack(filled)
+ 	inv := &p.inventory
+-	if !p.abilities.Flag(AbilityInstantBuild) && inv.main[inv.held].Count <= 1 {
+-		inv.main[inv.held] = filled
++	if s := inv.heldSlot(); !p.abilities.Flag(AbilityInstantBuild) && s.Count <= 1 {
++		*s = filled
+ 		p.sendHeld()
+ 		p.sendEquipment()
+ 		return
+diff --git a/actor/player/item_bucket.go b/actor/player/item_bucket.go
+index 90abba0..fab1a8b 100644
+--- a/actor/player/item_bucket.go
++++ b/actor/player/item_bucket.go
+@@ -92,8 +92,8 @@ func (p *Player) fillBucket(clicked cube.Pos) bool {
+ 	}
+ 	filled := ItemStack{Name: fill.item, Count: 1, NetID: p.s.nextStackID()}
+ 	inv := &p.inventory
+-	if inv.main[inv.held].Count <= 1 {
+-		inv.main[inv.held] = filled
++	if s := inv.heldSlot(); s.Count <= 1 {
++		*s = filled
+ 		p.sendHeld()
+ 		p.sendEquipment()
+ 		return true
+@@ -133,7 +133,7 @@ func (p *Player) emptyHeldBucket() {
+ 		return
+ 	}
+ 	inv := &p.inventory
+-	inv.main[inv.held] = ItemStack{Name: itemname.Bucket, Count: 1, NetID: p.s.nextStackID()}
++	*inv.heldSlot() = ItemStack{Name: itemname.Bucket, Count: 1, NetID: p.s.nextStackID()}
+ 	p.sendHeld()
+ }
+ 
+diff --git a/actor/player/item_drop.go b/actor/player/item_drop.go
+index 52f3f39..6bc5d8b 100644
+--- a/actor/player/item_drop.go
++++ b/actor/player/item_drop.go
+@@ -459,7 +459,8 @@ func (p *Player) sendEquipment() {
+ 		p.showOffhand()
+ 	}
+ 	inv := &p.inventory
+-	held := inv.Held()
++	// What others see equipped is the main hand, whatever hand a running transaction acts with.
++	held := inv.main[inv.held]
+ 	if p.entity == nil || (held.NetID == p.shownHeld.NetID && held.Count == p.shownHeld.Count && inv.held == p.shownSlot) {
+ 		return
+ 	}
+diff --git a/actor/player/item_durability.go b/actor/player/item_durability.go
+index 556849f..08687da 100644
+--- a/actor/player/item_durability.go
++++ b/actor/player/item_durability.go
+@@ -50,7 +50,7 @@ func (t *gameTables) wear(b *BreakInfo) int32 {
+ // past its max damage the item breaks with the break sound.
+ func (p *Player) hurtHeld(n int32) {
+ 	inv := &p.inventory
+-	if p.hurtStack(&inv.main[inv.held], n) {
++	if p.hurtStack(inv.heldSlot(), n) {
+ 		p.sendHeld()
+ 		p.flush()
+ 	}
+@@ -166,7 +166,7 @@ func (p *Player) MaxDamage(name string) int32 { return p.maxDamage(name) }
+ // the player's region.
+ func (p *Player) SetHeldDamage(damage int32) bool {
+ 	inv := &p.inventory
+-	held := &inv.main[inv.held]
++	held := inv.heldSlot()
+ 	if !p.damageable(*held) {
+ 		return false
+ 	}
+diff --git a/actor/player/item_firework.go b/actor/player/item_firework.go
+index 71daeeb..9486890 100644
+--- a/actor/player/item_firework.go
++++ b/actor/player/item_firework.go
+@@ -386,7 +386,7 @@ func (p *Player) useUpHeld() {
+ 		return
+ 	}
+ 	inv := &p.inventory
+-	s := &inv.main[inv.held]
++	s := inv.heldSlot()
+ 	s.Count--
+ 	if s.Count == 0 {
+ 		*s = ItemStack{}
+diff --git a/actor/player/item_food.go b/actor/player/item_food.go
+index 9cb81b3..a1ada2a 100644
+--- a/actor/player/item_food.go
++++ b/actor/player/item_food.go
+@@ -24,9 +24,12 @@ const (
+ type usingState struct {
+ 	active bool
+ 	slot   uint8
+-	item   ItemStack
+-	food   FoodItem
+-	left   int32
++	// offhand is whether the item is used from the off-hand (Off-hand Parity): the item is
++	// then watched in the off-hand slot and slot is only the hotbar slot it started in.
++	offhand bool
++	item    ItemStack
++	food    FoodItem
++	left    int32
+ 	// bow is a bow being drawn, which ends when the player lets go.
+ 	bow bool
+ 	// milk is a milk bucket being drunk, potion a potion and ominous an ominous bottle.
+@@ -143,46 +146,59 @@ func (p *Player) mayEat(food FoodItem) bool {
+ // slot is in use, else the player starts over and those who see it are told.
+ func (p *Player) startUsing(held ItemStack, food FoodItem) {
+ 	u := &p.using
+-	slot := p.inventory.held
+-	if u.active && u.slot == slot && u.item.Name == held.Name && u.item.Meta == held.Meta {
++	slot, offhand := p.inventory.held, p.inventory.actingOffhand
++	if u.active && u.slot == slot && u.offhand == offhand && u.item.Name == held.Name && u.item.Meta == held.Meta {
+ 		return
+ 	}
+-	*u = usingState{active: true, slot: slot, item: held, food: food, left: food.Duration}
++	*u = usingState{active: true, slot: slot, offhand: offhand, item: held, food: food, left: food.Duration}
+ 	p.sendActorFlags()
+ }
+ 
+ // startMilk starts drinking milk, which any player may.
+ func (p *Player) startMilk(held ItemStack) {
+ 	u := &p.using
+-	slot := p.inventory.held
+-	if u.active && u.slot == slot && u.item.Name == held.Name {
++	slot, offhand := p.inventory.held, p.inventory.actingOffhand
++	if u.active && u.slot == slot && u.offhand == offhand && u.item.Name == held.Name {
+ 		return
+ 	}
+-	*u = usingState{active: true, slot: slot, item: held, left: bucketUseTicks, milk: true}
++	*u = usingState{active: true, slot: slot, offhand: offhand, item: held, left: bucketUseTicks, milk: true}
+ 	p.sendActorFlags()
+ }
+ 
+ // startDrawing starts drawing a bow.
+ func (p *Player) startDrawing(held ItemStack) {
+ 	u := &p.using
+-	slot := p.inventory.held
+-	if u.active && u.slot == slot && u.item.Name == held.Name {
++	slot, offhand := p.inventory.held, p.inventory.actingOffhand
++	if u.active && u.slot == slot && u.offhand == offhand && u.item.Name == held.Name {
+ 		return
+ 	}
+-	*u = usingState{active: true, slot: slot, item: held, left: bowUseTicks, bow: true}
++	*u = usingState{active: true, slot: slot, offhand: offhand, item: held, left: bowUseTicks, bow: true}
+ 	p.sendActorFlags()
+ }
+ 
+-// letGo is the client saying it let go of what it was using: a drawn bow shoots.
++// usingStack returns the item a use state watches, and whether its hand still has it where
++// the use started: the recorded hotbar slot for main-hand use, the off-hand slot for
++// off-hand use (Off-hand Parity), which no change of hotbar slot affects.
++func (p *Player) usingStack(u *usingState) (ItemStack, bool) {
++	if u.offhand {
++		return p.inventory.offhand[0], true
++	}
++	if p.inventory.held != u.slot {
++		return ItemStack{}, false
++	}
++	return p.inventory.main[u.slot], true
++}
++
++// letGo is the client saying it let go of what it was using: a drawn bow shoots. Only the
++// hand that started the use finishes it, the hand the release transaction entered.
+ func (p *Player) letGo() {
+ 	u := p.using
+-	if u.active && u.crossbow && p.inventory.held == u.slot {
+-		if held := p.inventory.Held(); held.Name == u.item.Name {
++	held, ok := p.usingStack(&u)
++	if u.active && ok && u.offhand == p.inventory.actingOffhand {
++		if u.crossbow && held.Name == u.item.Name {
+ 			p.loadCrossbow(held, crossbowLoadTime(u.item)-u.left)
+ 		}
+-	}
+-	if u.active && u.bow && p.inventory.held == u.slot {
+-		if held := p.inventory.Held(); held.Name == u.item.Name {
++		if u.bow && held.Name == u.item.Name {
+ 			if held.Name == itemname.Trident {
+ 				p.releaseTrident(held, bowUseTicks-u.left)
+ 			} else {
+@@ -210,11 +226,16 @@ func (p *Player) tickUsing() {
+ 	if !u.active {
+ 		return
+ 	}
+-	held := p.inventory.Held()
+-	if p.dead() || p.inventory.held != u.slot || held.Empty() || held.Name != u.item.Name || held.Meta != u.item.Meta {
++	held, stillHeld := p.usingStack(u)
++	if p.dead() || !stillHeld || held.Empty() || held.Name != u.item.Name || held.Meta != u.item.Meta {
+ 		p.stopUsing()
+ 		return
+ 	}
++	// The rest of the tick runs in the hand the use started in, so the item is used up,
++	// replaced and sent back in that hand.
++	prevHand := p.inventory.actingOffhand
++	p.inventory.actingOffhand = u.offhand
++	defer func() { p.inventory.actingOffhand = prevHand }()
+ 	u.left--
+ 	if u.crossbow {
+ 		// As BDS, the draw ends by itself once it is done: the crossbow loads and the use
+diff --git a/actor/player/item_lodestone.go b/actor/player/item_lodestone.go
+index abc1a80..79116de 100644
+--- a/actor/player/item_lodestone.go
++++ b/actor/player/item_lodestone.go
+@@ -366,7 +366,7 @@ func (p *Player) useCompassOnLodestone(r *world.Region, u *BlockUse) bool {
+ 		if !p.linkCompass(r, u.Pos, &held) {
+ 			return false
+ 		}
+-		p.inventory.main[p.inventory.held] = held
++		*p.inventory.heldSlot() = held
+ 		p.sendHeld()
+ 		p.flush()
+ 		return true
+diff --git a/actor/player/item_map.go b/actor/player/item_map.go
+index 6ed3499..cdef0be 100644
+--- a/actor/player/item_map.go
++++ b/actor/player/item_map.go
+@@ -58,7 +58,7 @@ func (p *Player) useEmptyMap(held ItemStack) bool {
+ 	filled = filled.WithTag(worldmap.TagID, d.ID())
+ 	p.send(p.s.maps.Creation(d))
+ 	inv := &p.inventory
+-	if s := &inv.main[inv.held]; s.Count > 1 {
++	if s := inv.heldSlot(); s.Count > 1 {
+ 		s.Count--
+ 		p.sendHeld()
+ 		if rest := p.Give(p.s.freshStack(filled)); !rest.Empty() {
+diff --git a/actor/player/item_trident.go b/actor/player/item_trident.go
+index d23cb60..0492c7a 100644
+--- a/actor/player/item_trident.go
++++ b/actor/player/item_trident.go
+@@ -48,11 +48,11 @@ type tridentState struct {
+ // startTrident starts holding a trident back.
+ func (p *Player) startTrident(held ItemStack) {
+ 	u := &p.using
+-	slot := p.inventory.held
+-	if u.active && u.slot == slot && u.item.Name == held.Name {
++	slot, offhand := p.inventory.held, p.inventory.actingOffhand
++	if u.active && u.slot == slot && u.offhand == offhand && u.item.Name == held.Name {
+ 		return
+ 	}
+-	*u = usingState{active: true, slot: slot, item: held, left: bowUseTicks, bow: true}
++	*u = usingState{active: true, slot: slot, offhand: offhand, item: held, left: bowUseTicks, bow: true}
+ 	p.sendActorFlags()
+ }
+ 
+@@ -81,6 +81,10 @@ func (p *Player) releaseTrident(held ItemStack, used int32) {
+ 	t := p.s.newProjectile(spec, eyes, rot.Direction(), spec.Power, p)
+ 	t.carryTrident(held)
+ 	t.slot = int32(p.inventory.held) //nolint:gosec // an inventory slot
++	if p.inventory.actingOffhand {
++		// A trident thrown from the off-hand comes back to the inventory, not to a hotbar slot.
++		t.slot = -1
++	}
+ 	if p.creative() {
+ 		t.pickup = arrowPickupCreative
+ 	}
+@@ -103,7 +107,7 @@ func (p *Player) releaseTrident(held ItemStack, used int32) {
+ 		return
+ 	}
+ 	inv := &p.inventory
+-	s := &inv.main[inv.held]
++	s := inv.heldSlot()
+ 	if s.Count--; s.Count <= 0 {
+ 		*s = ItemStack{}
+ 	}
+diff --git a/actor/player/mob.go b/actor/player/mob.go
+index bd88215..84ef142 100644
+--- a/actor/player/mob.go
++++ b/actor/player/mob.go
+@@ -631,7 +631,7 @@ func (p *Player) useOnMob(d *protocol.UseItemOnEntityTransactionData) bool {
+ 	if d.ActionType != protocol.UseItemOnEntityActionAttack {
+ 		return true
+ 	}
+-	if !p.selectSlot(d.HotBarSlot, d.HeldItem.Stack.NetworkID) {
++	if !p.selectHand(d.HotBarSlot, d.HeldItem.Stack.NetworkID) {
+ 		p.sendHeld()
+ 		p.flush()
+ 		return true
+diff --git a/actor/player/mob_bucket.go b/actor/player/mob_bucket.go
+index 6ab9ef8..a3387f4 100644
+--- a/actor/player/mob_bucket.go
++++ b/actor/player/mob_bucket.go
+@@ -152,8 +152,8 @@ func (p *Player) takeFilled(full ItemStack) {
+ // place of the last one, else it is given, or thrown when there is no room.
+ func (p *Player) replaceHeld(full ItemStack) {
+ 	inv := &p.inventory
+-	if inv.main[inv.held].Count <= 1 {
+-		inv.main[inv.held] = full
++	if s := inv.heldSlot(); s.Count <= 1 {
++		*s = full
+ 		p.sendHeld()
+ 		p.sendEquipment()
+ 		p.flush()
+diff --git a/actor/player/mob_interact.go b/actor/player/mob_interact.go
+index 0c4f366..20f1655 100644
+--- a/actor/player/mob_interact.go
++++ b/actor/player/mob_interact.go
+@@ -53,7 +53,7 @@ const (
+ 
+ // interactMob runs the player's interaction with the mob, if one applies.
+ func (p *Player) interactMob(o *Mob, d *protocol.UseItemOnEntityTransactionData) {
+-	if !p.selectSlot(d.HotBarSlot, d.HeldItem.Stack.NetworkID) {
++	if !p.selectHand(d.HotBarSlot, d.HeldItem.Stack.NetworkID) {
+ 		p.sendHeld()
+ 		p.flush()
+ 		return
+diff --git a/actor/player/mob_piglin.go b/actor/player/mob_piglin.go
+index 5880b99..6b1e603 100644
+--- a/actor/player/mob_piglin.go
++++ b/actor/player/mob_piglin.go
+@@ -64,7 +64,7 @@ func (p *Player) handOver(o *Mob, it mob.Interaction) {
+ 		return
+ 	}
+ 	inv := &p.inventory
+-	held := inv.main[inv.held]
++	held := inv.Held()
+ 	if held.Empty() {
+ 		return
+ 	}
+diff --git a/actor/player/mob_ride.go b/actor/player/mob_ride.go
+index 2eb33d5..6f0ff55 100644
+--- a/actor/player/mob_ride.go
++++ b/actor/player/mob_ride.go
+@@ -249,8 +249,8 @@ func (p *Player) boostMount(held ItemStack) bool {
+ 	}
+ 	inv := &p.inventory
+ 	p.hurtHeld(bi.Damage)
+-	if inv.main[inv.held].Empty() && bi.ReplaceItem != "" {
+-		inv.main[inv.held] = p.s.freshStack(ItemStack{Name: itemName(bi.ReplaceItem), Count: 1})
++	if s := inv.heldSlot(); s.Empty() && bi.ReplaceItem != "" {
++		*s = p.s.freshStack(ItemStack{Name: itemName(bi.ReplaceItem), Count: 1})
+ 		p.sendHeld()
+ 		p.flush()
+ 	}
+diff --git a/actor/player/mob_spawning_test.go b/actor/player/mob_spawning_test.go
+new file mode 100644
+index 0000000..0e8bb03
+--- /dev/null
++++ b/actor/player/mob_spawning_test.go
+@@ -0,0 +1,25 @@
++package player
++
++import "testing"
++
++// TestMobSpawningLive checks that a world's mob-spawning setting gives the starting value and
++// that SetMobSpawning overrides it until the server stops.
++func TestMobSpawningLive(t *testing.T) {
++	t.Parallel()
++	h := &Host{level: Level{NoMobSpawning: true}}
++	if h.MobSpawning() {
++		t.Fatal("a world with mob spawning off reports it on")
++	}
++	h.SetMobSpawning(true)
++	if !h.MobSpawning() {
++		t.Fatal("SetMobSpawning(true) left mob spawning off")
++	}
++	on := &Host{}
++	if !on.MobSpawning() {
++		t.Fatal("a world with mob spawning on reports it off")
++	}
++	on.SetMobSpawning(false)
++	if on.MobSpawning() {
++		t.Fatal("SetMobSpawning(false) left mob spawning on")
++	}
++}
+diff --git a/actor/player/offhand_parity.go b/actor/player/offhand_parity.go
+new file mode 100644
+index 0000000..5cba5b0
+--- /dev/null
++++ b/actor/player/offhand_parity.go
+@@ -0,0 +1,35 @@
++package player
++
++// swapOffhand is the Off-hand Parity experiment's swap input: the selected hotbar item and
++// the off-hand item trade places, as the client predicted. Clients send one press both as the
++// PlayerAuthInput SwapOffhand flag and as the PlayerAction SwapOffhand action, so a second
++// swap within two ticks of one is taken as the same press and ignored. Runs: the player's
++// region.
++func (p *Player) swapOffhand() {
++	inv := &p.inventory
++	if !p.offhandParity() || p.entity == nil || p.dead() {
++		return
++	}
++	r := p.entity.Region()
++	if r == nil {
++		return
++	}
++	now := r.CurrentTick()
++	if p.swapOffhandAt != 0 && now+1-p.swapOffhandAt < 2 {
++		return
++	}
++	p.swapOffhandAt = now + 1
++	if lockedInSlot(inv.main[inv.held]) || lockedInSlot(inv.offhand[0]) {
++		// A locked item stays in its slot: both slots are sent back as they are.
++		p.sendHeld()
++		p.sendOffhand()
++		p.flush()
++		return
++	}
++	p.stopUsing()
++	inv.main[inv.held], inv.offhand[0] = inv.offhand[0], inv.main[inv.held]
++	p.sendHeld()
++	p.sendOffhand()
++	p.sendEquipment()
++	p.flush()
++}
+diff --git a/actor/player/offhand_parity_test.go b/actor/player/offhand_parity_test.go
+new file mode 100644
+index 0000000..4ab054b
+--- /dev/null
++++ b/actor/player/offhand_parity_test.go
+@@ -0,0 +1,52 @@
++package player
++
++import "testing"
++
++// TestActingHand checks that inventory actions read and write the off-hand while an off-hand
++// transaction runs, and the selected hotbar slot otherwise.
++func TestActingHand(t *testing.T) {
++	t.Parallel()
++	inv := playerItems{}
++	inv.held = 2
++	inv.main[2] = ItemStack{Name: "minecraft:stone", Count: 3, NetID: 1}
++	inv.offhand[0] = ItemStack{Name: "minecraft:dirt", Count: 2, NetID: 2}
++	if got := inv.Held(); got.Name != "minecraft:stone" || inv.heldSlot() != &inv.main[2] {
++		t.Fatalf("main hand acted with %+v", got)
++	}
++	inv.actingOffhand = true
++	if inv.heldSlot() != &inv.offhand[0] || inv.Held().Name != "minecraft:dirt" {
++		t.Fatalf("off-hand transaction acted with %+v", inv.Held())
++	}
++	inv.heldSlot().Count--
++	if inv.offhand[0].Count != 1 || inv.main[2].Count != 3 {
++		t.Fatalf("counts offhand %d main %d, want 1 and 3", inv.offhand[0].Count, inv.main[2].Count)
++	}
++	inv.actingOffhand = false
++	if got := inv.Held(); got.Name != "minecraft:stone" {
++		t.Fatalf("after the transaction main hand is %+v", got)
++	}
++}
++
++// TestUsingStackOffhand checks that an off-hand use follows the off-hand item whatever the
++// selected hotbar slot is, while a main-hand use ends when another slot is selected.
++func TestUsingStackOffhand(t *testing.T) {
++	t.Parallel()
++	p := &Player{}
++	p.inventory.held = 1
++	p.inventory.offhand[0] = ItemStack{Name: "minecraft:apple", Count: 4}
++	u := usingState{active: true, slot: 1, offhand: true, item: p.inventory.offhand[0]}
++	p.inventory.held = 5
++	held, ok := p.usingStack(&u)
++	if !ok || held.Name != "minecraft:apple" {
++		t.Fatalf("off-hand use after slot change: %+v %v", held, ok)
++	}
++	p.inventory.main[5] = ItemStack{Name: "minecraft:bow"}
++	u = usingState{active: true, slot: 5, item: p.inventory.main[5]}
++	if held, ok := p.usingStack(&u); !ok || held.Name != "minecraft:bow" {
++		t.Fatalf("main-hand use: %+v %v", held, ok)
++	}
++	p.inventory.held = 6
++	if _, ok := p.usingStack(&u); ok {
++		t.Fatal("main-hand use went on after another slot was selected")
++	}
++}
+diff --git a/actor/player/player.go b/actor/player/player.go
+index b023d01..baf3bdb 100644
+--- a/actor/player/player.go
++++ b/actor/player/player.go
+@@ -191,6 +191,10 @@ type Player struct {
+ 	anchor anchorPace
+ 	// heldAt is the world tick the player last changed its held hotbar slot (block_respawnanchor.go).
+ 	heldAt int64
++	// swapOffhandAt is the world tick plus one the off-hand was last swapped by the Off-hand
++	// Parity input (offhand_parity.go), 0 if never; it debounces the client's two signals for
++	// one press.
++	swapOffhandAt int64
+ 	// takeCredits pay for taking items out of containers (player_steal.go).
+ 	takeCredits int32
+ 	// pastBuf is reused for a target's earlier positions.
+diff --git a/actor/player/player_input.go b/actor/player/player_input.go
+index 7c63249..81731d4 100644
+--- a/actor/player/player_input.go
++++ b/actor/player/player_input.go
+@@ -292,6 +292,9 @@ func handlePlayerAuthInput(p *Player, pk *packet.PlayerAuthInput) {
+ 		} else {
+ 			p.handleBlockActions(nil)
+ 		}
++		if p.offhandParity() && pk.InputData.Load(packet.InputFlagSwapOffhand) {
++			p.swapOffhand()
++		}
+ 		sys.MoveFlags(p, pk.InputData)
+ 		if pk.InputData.Load(packet.InputFlagStartJumping) {
+ 			if ev := &p.s.game.jumpEv; ev.Has() {
+diff --git a/actor/player/player_join.go b/actor/player/player_join.go
+index 02db620..0d60694 100644
+--- a/actor/player/player_join.go
++++ b/actor/player/player_join.go
+@@ -7,6 +7,7 @@ import (
+ 	"errors"
+ 	"fmt"
+ 	"image/color"
++	"slices"
+ 	"sync"
+ 	"time"
+ 
+@@ -136,6 +137,7 @@ func (p *Player) startGame(spawn mgl32.Vec3, worldSpawn protocol.BlockPos, rot w
+ 		MultiPlayerCorrelationID: uuid.NewString(), ServerAuthoritativeInventory: true, GameVersion: protocol.CurrentVersion,
+ 		UseBlockNetworkIDHashes: true, ChatRestrictionLevel: 0, Blocks: s.reg.Blocks.Definitions(),
+ 		RainLevel: s.Rain(nil), LightningLevel: s.Thunder(nil), ServerChunkTickRadius: p.dim.SimulationDistance(),
++		Experiments: slices.Clone(lv.Experiments), ExperimentsPreviouslyToggled: lv.ExperimentsPreviouslyToggled,
+ 	}
+ }
+ 
+diff --git a/actor/player/player_send.go b/actor/player/player_send.go
+index 3b0af8b..39264c5 100644
+--- a/actor/player/player_send.go
++++ b/actor/player/player_send.go
+@@ -120,8 +120,15 @@ func (p *Player) sendBlock(r *world.Region, pos cube.Pos) {
+ 	}
+ }
+ 
+-// sendHeld sends the held slot as the server has it.
+-func (p *Player) sendHeld() { p.Inventory().SendSlot(p, int(p.inventory.held), false) }
++// sendHeld sends the held slot as the server has it: the selected hotbar slot, or the
++// off-hand slot while an off-hand transaction runs (Off-hand Parity).
++func (p *Player) sendHeld() {
++	if p.inventory.actingOffhand {
++		p.sendOffhand()
++		return
++	}
++	p.Inventory().SendSlot(p, int(p.inventory.held), false)
++}
+ 
+ // sendOffhand sends the offhand as the server has it.
+ func (p *Player) sendOffhand() { p.Offhand().SendSlot(p, 0, false) }
+diff --git a/actor/player/player_serversettings.go b/actor/player/player_serversettings.go
+index cbed9ca..960d3f9 100644
+--- a/actor/player/player_serversettings.go
++++ b/actor/player/player_serversettings.go
+@@ -136,8 +136,33 @@ func (s *Host) GameRule(name string) (value, ok bool) {
+ 	return *u.Bool(s.rules()), true
+ }
+ 
++// MobSpawning reports whether mobs may spawn on their own: server.properties' mob-spawning as
++// changed while the server runs by /changesetting mob-spawning. The doMobSpawning game rule
++// also applies. Runs: anywhere.
++func (s *Host) MobSpawning() bool {
++	switch s.mobSpawning.Load() {
++	case 1:
++		return false
++	case 2:
++		return true
++	}
++	return !s.level.NoMobSpawning
++}
++
++// SetMobSpawning turns natural spawning on or off while the server runs, as /changesetting
++// mob-spawning does. It overrides server.properties' mob-spawning until the next start, which
++// decides again; the world's doMobSpawning game rule still applies. Monster spawners and spawn
++// eggs are not affected. Runs: anywhere.
++func (s *Host) SetMobSpawning(on bool) {
++	if on {
++		s.mobSpawning.Store(2)
++	} else {
++		s.mobSpawning.Store(1)
++	}
++}
++
+ // naturalSpawning reports whether mobs may spawn on their own.
+-func (s *Host) naturalSpawning() bool { return s.rules().DoMobSpawning && !s.level.NoMobSpawning }
++func (s *Host) naturalSpawning() bool { return s.rules().DoMobSpawning && s.MobSpawning() }
+ 
+ // fallHurts reports whether the falldamage game rule lets falls hurt: landings and ender
+ // pearls, for players and mobs alike.
+diff --git a/command/vanilla/server.go b/command/vanilla/server.go
+index 2486bce..6e12477 100644
+--- a/command/vanilla/server.go
++++ b/command/vanilla/server.go
+@@ -143,12 +143,21 @@ const (
+ 	settingDifficulty  = commandword.Difficulty
+ )
+ 
+-// boolSetting is BDS's BoolSettingName list.
++// boolSetting is BDS's BoolSettingName list, with Helix's own mob-spawning added so the
++// setting can be changed while the server runs.
+ type boolSetting string
+ 
+ // Type is the list's name in BDS.
+ func (boolSetting) Type() string { return commandenum.BoolSettingName }
+ 
++// settingMobSpawning is Helix's own bool setting: whether mobs may spawn on their own.
++const settingMobSpawning boolSetting = "mob-spawning"
++
++// Options are the words /changesetting takes for a true or false setting.
++func (boolSetting) Options(command.Source) []string {
++	return []string{commandword.AllowCheats, string(settingMobSpawning)}
++}
++
+ // difficultySetting is BDS's DifficultySettingName list.
+ type difficultySetting string
+ 
+@@ -176,12 +185,19 @@ type changeDifficultyNumber struct {
+ // keySettingChanged is a changed setting (param: its name).
+ const keySettingChanged = messagekey.CommandsChangeSettingSuccess
+ 
+-// Run turns the world's cheats on or off.
++// Run turns the world's cheats on or off, or Helix's mob-spawning on or off.
+ func (c changeCheats) Run(src command.Source, out *command.Output) {
+-	if h, ok := hostOf(src, out); ok {
+-		h.SetCheats(c.Value)
+-		out.Success(keySettingChanged, settingAllowCheats)
++	h, ok := hostOf(src, out)
++	if !ok {
++		return
++	}
++	if c.Setting == settingMobSpawning {
++		h.SetMobSpawning(c.Value)
++		out.Success(keySettingChanged, string(settingMobSpawning))
++		return
+ 	}
++	h.SetCheats(c.Value)
++	out.Success(keySettingChanged, settingAllowCheats)
+ }
+ 
+ // Run sets the difficulty by name or its first letter.
+diff --git a/config.go b/config.go
+index d795d93..5d334da 100644
+--- a/config.go
++++ b/config.go
+@@ -79,8 +79,9 @@ type Config struct {
+ 	// distances; see world.Config.EntityViewRadius2.
+ 	EntityViewRadius2 int32
+ 	// MobSpawning lets mobs spawn on their own (the natural spawner, structure mobs and
+-	// mineshaft carts) where level.dat's domobspawning allows it. Off by default: false keeps
+-	// every world's spawning off whatever its game rule says. server.properties' mob-spawning.
++	// mineshaft carts) where level.dat's domobspawning allows it. On by default: false keeps
++	// every world's spawning off whatever its game rule says. server.properties' mob-spawning;
++	// /changesetting mob-spawning changes it while the server runs.
+ 	// Monster spawners and spawn eggs still work.
+ 	MobSpawning bool
+ 	// Achievements lets players earn achievements, as BDS does in a world without cheats. Off by
+@@ -242,6 +243,7 @@ func DefaultConfig() Config {
+ 		StructuresDir:     "structures",
+ 		MaxPlayers:        10,
+ 		AllowCheats:       true,
++		MobSpawning:       true,
+ 		ViewDistance:      32,
+ 		TickDistance:      world.DefaultConfig().SimulationDistance,
+ 		EntityViewRadius2: world.DefaultConfig().EntityViewRadius2,
+diff --git a/server.go b/server.go
+index d9e700c..d853fd5 100644
+--- a/server.go
++++ b/server.go
+@@ -259,6 +259,9 @@ func (s *Server) Run(ctx context.Context) (err error) {
+ 		_ = s.listener.Close()
+ 		return err
+ 	}
++	// The world's experiments are read once it is open: logins from here on get them in the
++	// resource pack stack and StartGame, as BDS sends them.
++	s.listener.SetExperiments(s.world.Level.Experiments, s.world.Level.ExperimentsPreviouslyToggled)
+ 	defer func() {
+ 		if cerr := s.world.Close(); cerr != nil {
+ 			err = errors.Join(err, cerr)
+diff --git a/server/config/settings.go b/server/config/settings.go
+index 5c7277f..7b5d7a8 100644
+--- a/server/config/settings.go
++++ b/server/config/settings.go
+@@ -140,7 +140,8 @@ At least %d; less is raised to it.`, MinViewDistance), func(p Properties) *int32
+ 	number(KeyTickDistance, fmt.Sprintf(`Chunks this far from a player, in chunks, are loaded and ticked.
+ From %d to %d; what is outside is moved to the nearer one.`, MinTickDistance, MaxTickDistance), func(p Properties) *int32 { return p.TickDistance }),
+ 	toggle(KeyMobSpawning, `Mobs spawn on their own where the world's domobspawning game rule allows it. false keeps
+-every world's spawning off; monster spawners and spawn eggs still work.`, func(p Properties) *bool { return p.MobSpawning }),
++every world's spawning off until /changesetting mob-spawning true turns it on while the server runs;
++monster spawners and spawn eggs still work.`, func(p Properties) *bool { return p.MobSpawning }),
+ 	unwritten(toggle(KeyAchievements, `Players can earn achievements, as in a world without cheats: cheats then start off whatever
+ allow-cheats says. A world last saved with cheats on, or in creative, loses its achievements for good.`, func(p Properties) *bool { return p.Achievements })),
+ 	{
+diff --git a/server/network/network.go b/server/network/network.go
+index 7ca8345..ff16cd7 100644
+--- a/server/network/network.go
++++ b/server/network/network.go
+@@ -110,8 +110,12 @@ type Config struct {
+ 	Packs []Pack
+ 	// PacksRequired makes players accept the packs to join.
+ 	PacksRequired bool
+-	// Experiments are sent in the resource pack stack.
++	// Experiments are sent in the resource pack stack and the StartGame the server
++	// builds for the world. They may be changed while running with SetExperiments.
+ 	Experiments []protocol.ExperimentData
++	// ExperimentsPreviouslyToggled is whether experiments were toggled in the world
++	// before, sent with Experiments. SetExperiments changes it too.
++	ExperimentsPreviouslyToggled bool
+ }
+ 
+ // DefaultConfig returns the configuration BDS 1.26.60 uses by default, where
+@@ -142,6 +146,9 @@ type Listener struct {
+ 	guard *Guard
+ 	// limits is nil when packets are not limited.
+ 	limits atomic.Pointer[limitTable]
++	// experiments are the world's experiments now, read by logins as they send the
++	// resource pack stack. SetExperiments replaces them while the server runs.
++	experiments atomic.Pointer[experimentSet]
+ 
+ 	incoming chan *Conn
+ 	closed   chan struct{}
+@@ -181,9 +188,8 @@ func New(conf Config) (*Listener, error) {
+ 	}
+ 	// Logins read the packs and experiments later on their own goroutines, so
+ 	// the Listener keeps its own copies: a caller changing its slices after New
+-	// changes nothing.
++	// changes nothing. Experiments change only through SetExperiments.
+ 	conf.Packs = slices.Clone(conf.Packs)
+-	conf.Experiments = slices.Clone(conf.Experiments)
+ 	conf.Log = LimitLogs(conf.Log, logBurst, logWindow)
+ 	steps := conf.Steps
+ 	if steps == nil {
+@@ -192,6 +198,7 @@ func New(conf Config) (*Listener, error) {
+ 	ctx, cancel := context.WithCancel(context.Background())
+ 	l := &Listener{conf: conf, log: conf.Log, steps: steps, incoming: make(chan *Conn), closed: make(chan struct{}), ctx: ctx, cancel: cancel, pending: map[string]*Login{}, guard: NewGuard(conf.Guard)}
+ 	l.limits.Store(newLimitTable(conf.PacketLimits))
++	l.experiments.Store(&experimentSet{list: slices.Clone(conf.Experiments), prevToggled: conf.ExperimentsPreviouslyToggled})
+ 	if conf.MaxLogins > 0 {
+ 		l.sem = make(chan struct{}, conf.MaxLogins)
+ 	}
+@@ -221,6 +228,28 @@ func (l *Listener) Serve(t Transport) {
+ // PendingLogins is how many logins are in progress. Runs: anywhere.
+ func (l *Listener) PendingLogins() int { return l.guard.inProgress() }
+ 
++// experimentSet is a world's experiments as logins read them.
++type experimentSet struct {
++	list        []protocol.ExperimentData
++	prevToggled bool
++}
++
++// SetExperiments replaces the experiments sent to players from now on, in the
++// resource pack stack and in the world's StartGame. It copies the slice.
++// Runs: anywhere.
++func (l *Listener) SetExperiments(experiments []protocol.ExperimentData, previouslyToggled bool) {
++	l.experiments.Store(&experimentSet{list: slices.Clone(experiments), prevToggled: previouslyToggled})
++}
++
++// Experiments returns the experiments sent to players now. Runs: anywhere.
++func (l *Listener) Experiments() ([]protocol.ExperimentData, bool) {
++	e := l.experiments.Load()
++	if e == nil {
++		return nil, false
++	}
++	return slices.Clone(e.list), e.prevToggled
++}
++
+ // SetStatus sets what the server list shows on every transport.
+ func (l *Listener) SetStatus(s Status) {
+ 	b := s.pong()
+diff --git a/server/network/packs.go b/server/network/packs.go
+index baaf073..5349b77 100644
+--- a/server/network/packs.go
++++ b/server/network/packs.go
+@@ -111,7 +111,8 @@ func resourcePacks(ctx context.Context, lg *Login) error {
+ 				}
+ 			case packet.PackResponseAllPacksDownloaded:
+ 				lg.log.Info("resource packs downloaded", "packs", len(conf.Packs))
+-				if err := lg.Write(packStack(conf)); err != nil {
++				experiments, prevToggled := lg.l.Experiments()
++				if err := lg.Write(packStack(conf, experiments, prevToggled)); err != nil {
+ 					return err
+ 				}
+ 			case packet.PackResponseCompleted:
+@@ -136,8 +137,11 @@ type packChunk struct {
+ 
+ // packStack is the ResourcePackStack: the packs, the base game version and
+ // the experiments (BDS: built when the client has every pack).
+-func packStack(conf Config) *packet.ResourcePackStack {
+-	stack := &packet.ResourcePackStack{TexturePackRequired: conf.PacksRequired, BaseGameVersion: protocol.CurrentVersion, Experiments: conf.Experiments}
++func packStack(conf Config, experiments []protocol.ExperimentData, previouslyToggled bool) *packet.ResourcePackStack {
++	stack := &packet.ResourcePackStack{
++		TexturePackRequired: conf.PacksRequired, BaseGameVersion: protocol.CurrentVersion,
++		Experiments: experiments, ExperimentsPreviouslyToggled: previouslyToggled,
++	}
+ 	for _, p := range conf.Packs {
+ 		i := p.Info()
+ 		stack.TexturePacks = append(stack.TexturePacks, protocol.StackResourcePack{UUID: i.UUID.String(), Version: i.Version, SubPackName: i.SubPackName})
+diff --git a/test/debug/sim/servercommands_test.go b/test/debug/sim/servercommands_test.go
+index 510fd90..27183dc 100644
+--- a/test/debug/sim/servercommands_test.go
++++ b/test/debug/sim/servercommands_test.go
+@@ -142,6 +142,8 @@ func TestServerCommands(t *testing.T) {
+ 		{"setmaxplayers 0", `+setmaxplayers.success ["1"] | +setmaxplayers.success.lowerbound`},
+ 		{"setmaxplayers 100000", `+setmaxplayers.success ["` + strconv.Itoa(sim.MaxBots) + `"] | +setmaxplayers.success.upperbound`},
+ 		{"changesetting allow-cheats false", `+change-setting.success ["allow-cheats"]`},
++		{"changesetting mob-spawning false", `+change-setting.success ["mob-spawning"]`},
++		{"changesetting mob-spawning true", `+change-setting.success ["mob-spawning"]`},
+ 		{"changesetting difficulty hard", `+change-setting.success ["difficulty"]`},
+ 		{"changesetting difficulty 7", `-generic.num.tooBig ["7" "3"]`},
+ 		{"simdistance 3", `-generic.num.tooSmall ["3" "4"]`},
+@@ -161,6 +163,21 @@ func TestServerCommands(t *testing.T) {
+ 	if d := w.Host.Difficulty(); d != 3 {
+ 		t.Errorf("difficulty %d", d)
+ 	}
++	if !w.Host.MobSpawning() {
++		t.Error("mob spawning is off after /changesetting mob-spawning true")
++	}
++	if got := console(w, "changesetting mob-spawning false"); got != `+change-setting.success ["mob-spawning"]` {
++		t.Errorf("changesetting mob-spawning false answered %s", got)
++	}
++	if w.Host.MobSpawning() {
++		t.Error("mob spawning is on after /changesetting mob-spawning false")
++	}
++	if got := console(w, "changesetting mob-spawning true"); got != `+change-setting.success ["mob-spawning"]` {
++		t.Errorf("changesetting mob-spawning true answered %s", got)
++	}
++	if !w.Host.MobSpawning() {
++		t.Error("mob spawning is off after /changesetting mob-spawning true")
++	}
+ 	eventually(t, "the client told cheats are off", func() bool {
+ 		got := b.Received(packet.IDSetCommandsEnabled)
+ 		last, _ := got[len(got)-1].(*packet.SetCommandsEnabled)
+diff --git a/world/open/world.go b/world/open/world.go
+index b3b247a..e9dca9c 100644
+--- a/world/open/world.go
++++ b/world/open/world.go
+@@ -10,6 +10,7 @@ import (
+ 	"fmt"
+ 	"log/slog"
+ 	"path/filepath"
++	"slices"
+ 	"strings"
+ 	"sync"
+ 	"time"
+@@ -36,6 +37,7 @@ import (
+ 	"github.com/helix-bedrock/helix/world"
+ 	"github.com/helix-bedrock/helix/world/generator"
+ 	"github.com/helix-bedrock/helix/world/level"
++	"github.com/helix-bedrock/protocol"
+ 	"github.com/helix-bedrock/world/cube"
+ 	"github.com/helix-bedrock/world/dbkey"
+ 	"github.com/helix-bedrock/world/hxdb"
+@@ -215,6 +217,15 @@ func (w *World) Open() error {
+ 	achievements := w.openAchievements(ldat, dir, isNew)
+ 	w.Level = levelOf(ldat)
+ 	w.Level.Achievements = achievements
++	if len(w.Level.Experiments) > 0 {
++		names := make([]string, 0, len(w.Level.Experiments))
++		for _, e := range w.Level.Experiments {
++			if e.Enabled {
++				names = append(names, e.Name)
++			}
++		}
++		w.conf.Log.Info("Experiments", "enabled", names, "previously_toggled", w.Level.ExperimentsPreviouslyToggled)
++	}
+ 	// As BDS: this run's entity IDs take the count read, and the next run takes one less.
+ 	ldat.WorldStartCount--
+ 	w.Level.NoMobSpawning = !w.conf.MobSpawning
+@@ -275,7 +286,7 @@ func (w *World) useStores(db *hxdb.DB) {
+ 
+ // levelOf is the level.dat values the players read.
+ func levelOf(ldat *leveldat.Data) player.Level {
+-	return player.Level{
++	lv := player.Level{
+ 		Name:       ldat.LevelName,
+ 		Seed:       ldat.RandomSeed,
+ 		StartCount: ldat.WorldStartCount,
+@@ -285,6 +296,51 @@ func levelOf(ldat *leveldat.Data) player.Level {
+ 		Generator:  ldat.Generator,
+ 		Rules:      gamerule.Load(ldat),
+ 	}
++	// level.dat keeps the toggled experiments as numbers: 1 for on, 0 for off. The two sentinel
++	// keys say experiments were used in the world; the rest are the experiments themselves.
++	for name, v := range ldat.Experiments {
++		switch name {
++		case "experiments_ever_used", "saved_with_toggled_experiments":
++			if experimentOn(v) {
++				lv.ExperimentsPreviouslyToggled = true
++			}
++		default:
++			lv.Experiments = append(lv.Experiments, protocol.ExperimentData{Name: name, Enabled: experimentOn(v)})
++		}
++	}
++	slices.SortFunc(lv.Experiments, func(a, b protocol.ExperimentData) int { return strings.Compare(a.Name, b.Name) })
++	return lv
++}
++
++// experimentOn reads one number of level.dat's experiments compound as on or off.
++func experimentOn(v any) bool {
++	switch n := v.(type) {
++	case bool:
++		return n
++	case uint8:
++		return n != 0
++	case int8:
++		return n != 0
++	case uint16:
++		return n != 0
++	case int16:
++		return n != 0
++	case uint32:
++		return n != 0
++	case int32:
++		return n != 0
++	case uint64:
++		return n != 0
++	case int64:
++		return n != 0
++	case int:
++		return n != 0
++	case float32:
++		return n != 0
++	case float64:
++		return n != 0
++	}
++	return false
+ }
+ 
+ // openAchievements decides whether the world gives achievements ([level.OpenAchievements]). With

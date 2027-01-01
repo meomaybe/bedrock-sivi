@@ -1,0 +1,153 @@
+Re-check device after Wi-Fi ADB dropout (patch 0009 / Helix 1.26.70 / app Live tab)
+Recorded 2027-01-01 13:02-13:11 +07 (loader.log times are UTC = +07 - 7h).
+Device: RMX3235, Wi-Fi ADB 192.168.1.234:37245, root via Magisk su.
+
+1. Phone came back online by itself; user reported they did nothing to it
+- PC ping 192.168.1.234: 2/2 replies (2 ms / 328 ms, TTL 64).
+- `adb connect 192.168.1.234:37245` -> connected; `adb devices -l`:
+    192.168.1.234:37245  device product:RMX3235 model:RMX3235 device:RED8FA
+- TCP ports open from PC: 37245, 5555, 19132.
+- Device uptime at 13:02:44 +07: up 18 days, 2:26; load average 2.42, 3.19, 3.71.
+- Processes at 13:02: `bds_rootd` pid 20154 elapsed 05:36:46; `helix` pid 28225 elapsed 49:03
+  -> same Helix process started by the 12:13 +07 RESTART (loader_pid 28225). The phone did
+  not reboot and Helix kept running through the ADB/Wi-Fi gap.
+- loader.log grew normally: memwatch lines at 05:32:15Z, 05:43:06Z, 05:54:12Z, 05:59:12Z;
+  no WARN/ERROR lines after Server started except the deliberate test typo at 06:08:17Z.
+
+2. Live console queries after "Server started" (previously blocked)
+Script: /data/local/tmp/bds_test_bin/live_query.sh (root helper live_root.sh CONSOLE ...).
+All loader.log times UTC 2027-01-01:
+
+  06:03:03.957Z  command="gamerule doMobSpawning"  text="doMobSpawning = true"
+  06:03:04.594Z  command="gamerule keepInventory"  text="keepInventory = false"
+  06:03:05.235Z  command=difficulty                level=WARN key=commands.generic.syntax
+                 params="[difficulty  ]"   (Helix has no bare /difficulty query; see note below)
+  06:03:05.875Z  command=simdistance               text="The simulation distance is 4 chunks."
+  06:03:06.516Z  command="changesetting allow-cheats true" -> key=commands.change-setting.success params=[allow-cheats]
+  06:03:07.156Z  command="gamerule doMobSpawning false"   -> key=commands.gamerule.success params="[doMobSpawning false]"
+  06:03:07.792Z  command="gamerule doMobSpawning true"    -> key=commands.gamerule.success params="[doMobSpawning true]"
+  06:03:31.032Z  command=gamerule (list) -> text="commandBlockOutput = true, doDayLightCycle = true,
+                 doEntityDrops = true, doFireTick = true, recipesUnlock = true, doLimitedCrafting = false,
+                 doMobLoot = true, doMobSpawning = true, doTileDrops = true, doWeatherCycle = true,
+                 drowningDamage = true, fallDamage = true, fireDamage = true, keepInventory = false,
+                 mobGriefing = true, pvp = false, showCoordinates = true, ... naturalRegeneration = false,
+                 doImmediateRespawn = false, ..."
+  06:03:31.669Z  command="difficulty easy" -> key=commands.difficulty.success params=[EASY]
+  06:03:32.306Z  command=simdistance     -> text="The simulation distance is 4 chunks."
+
+- server.properties on device at 06:03 UTC (33 lines, LF only, no CR):
+    line 11 difficulty=easy
+    line 12 allow-cheats=true
+    line 22 tick-distance=4
+    line 33 mob-spawning=true
+- Note: `/difficulty` needs an argument (peaceful|easy|normal|hard|0-3) and answers
+  key=commands.difficulty.success; `/changesetting difficulty <name>` also works. A bare
+  `difficulty` query is a syntax warning (expected; the app never sends it; it sends
+  `difficulty <name>` which is valid, see section 5).
+
+3. level.dat (world SinhTon) pulled via su and parsed (little-endian NBT, StorageVersion 10)
+- Snapshot 13:03 +07 (level.dat 3,390 B, mtime 13:03):
+    Difficulty = 1 (easy)
+    domobspawning = 1, spawnMobs = 1, cheatsEnabled = 1, commandsEnabled = 1
+    naturalregeneration = 0, showcoordinates = 1, keepinventory = 0, pvp = 0
+    dodaylightcycle = 1, doweathercycle = 1
+    serverChunkTickRange = 4
+    experiments = {experiments_ever_used: 1, nether_spawning_balance: 1,
+                   offhand_parity: 1, saved_with_toggled_experiments: 1}
+  -> difficulty=easy written by /changesetting difficulty easy at 05:14:04Z had been
+     persisted by Helix's level save (world/open/save.go writes d.Difficulty = h.Difficulty()).
+
+4. APK install on device
+- Before: lastUpdateTime 2027-01-01 07:27:57 (old build, no Live tab).
+- `adb -s 192.168.1.234:37245 install -r -d app-debug.apk` (sha256 c50117fc...04db84a) -> Success.
+- After: versionName=1.0.0, lastUpdateTime=2027-01-01 13:03:45.
+- Launched com.bedrock.localbds/.MainActivity: Dashboard shows "daemon OK", "loader RUNNING",
+  "Run mode helix_native (Helix 1.26.70)".
+
+5. App on-device UI test: Settings -> Live (world) (UI dumps in app_ui_live_*.xml / _texts.txt)
+Sequence (device time +07, log lines UTC):
+a) 13:04: Settings tab shows horizontal chip row server.properties | Live (world) | bds_offsets.json
+   and server.properties form labelled "Difficulty (Helix: live o tab Live) (difficulty)".
+   Tapped "Live (world)" -> auto refresh called STATUS + props load + CONSOLE gamerule +
+   CONSOLE simdistance. Log 06:04:55.679Z command=gamerule, 06:04:56.317Z command=simdistance.
+   UI: "Helix đang chạy", "props đã tải", Difficulty "easy" chip selected, Natural mob spawning
+   switch checked, sim distance chip 4 selected, "Hiện tại: 4 chunks (4-12)", Allow cheats switch
+   checked, gamerules listed with values from server (doMobSpawning = true,
+   doDayLightCycle = true, doWeatherCycle = true, keepInventory = false, mobGriefing = true,
+   naturalRegeneration = false, doImmediateRespawn = false, showCoordinates = true).
+   Dumps: app_ui_live_tab.xml, app_ui_live_mobspawning_on.xml (same layout, 13:07).
+b) 13:05 gamerule chip: tapped showCoordinates "false":
+   log 06:05:46.798Z command="gamerule showCoordinates false" key=commands.gamerule.success
+   params="[showCoordinates false]"; UI rule text became "showCoordinates = false", false chip
+   selected. Tapped "true" to restore: log 06:05:59.450Z command="gamerule showCoordinates true"
+   success; UI result panel "OK / gamerule showCoordinates true /
+   ✓ commands.gamerule.success [showCoordinates true]".
+c) 13:06 Difficulty chip "easy": log 06:06:17.876Z command="difficulty easy"
+   key=commands.difficulty.success params=[EASY]; UI "OK / difficulty = easy /
+   ✓ commands.difficulty.success [EASY]".
+d) 13:06 Mob spawning switch OFF: log 06:06:28.949Z command="changesetting mob-spawning false"
+   key=commands.change-setting.success params=[mob-spawning]; UI "OK /
+   mob-spawning = false · đã lưu mob-spawning=false vào server.properties /
+   ✓ commands.change-setting.success [mob-spawning]"; server.properties line 33 mob-spawning=false;
+   automatic pre-save backup data/backups/server.properties.20270101-130629.bak (1,058 B).
+e) 13:07 Mob spawning switch ON: log 06:07:20.684Z command="changesetting mob-spawning true"
+   success; UI "OK / mob-spawning = true · đã lưu mob-spawning=true vào server.properties /
+   ✓ commands.change-setting.success [mob-spawning]"; switch checked; backup
+   data/backups/server.properties.20270101-130721.bak (1,059 B); server.properties restored
+   (snapshot server_properties_after: 1,058 B, line 11 difficulty=easy, line 12 allow-cheats=true,
+   line 22 tick-distance=4, line 33 mob-spawning=true, LF only, headers/comments intact).
+f) 13:08 Custom command box error path: adb `input text` produced the typo "dooMbSpawning";
+   app sent it: log 06:08:17.979Z command="gamerule dooMbSpawning" level=WARN
+   key=commands.generic.syntax; UI showed "Lỗi / gamerule dooMbSpawning /
+   ✗ commands.generic.syntax [gamerule  dooMbSpawning ]".
+g) 13:09 Custom command box success path: cleared field, sent "simdistance":
+   log 06:09:31.151Z command=simdistance text="The simulation distance is 4 chunks.";
+   UI "OK / simdistance / ✓ The simulation distance is 4 chunks."
+
+6. level.dat after UI tests (pulled 13:09 +07, 3,390 B, mtime 13:09)
+    Difficulty = 1 (easy)
+    domobspawning = 1 (gamerule), showcoordinates = 1 (restored true)
+    keepinventory = 0, naturalregeneration = 0, pvp = 0
+    cheatsEnabled = 1, commandsEnabled = 1, serverChunkTickRange = 4, spawnMobs = 1
+    experiments = {experiments_ever_used: 1, nether_spawning_balance: 1,
+                   offhand_parity: 1, saved_with_toggled_experiments: 1}
+  -> world file reflects the test changes and the restore; experiments untouched.
+
+7. Restart persistence check (13:10:32-13:10:48 +07)
+- Before restart: CONSOLE list -> 0/10 players.
+- `RESTART helix` via rootd: stop graceful (exit_code 0), new helix pid 19600 (bds_rootd pid 20154
+  unchanged).
+- New loader.log lines:
+    06:10:33.014Z memory watchdog on
+    06:10:34.953Z Registry frozen block states=25047 items=2109 biomes=90 entity types=139
+    06:10:34.978Z Resource pack place=0 ZenXveda RP 2.0.7; place=1 Vein Miner + Tree Capitator 1.1.0
+    06:10:35.171Z Behaviour pack place=0 Vein Miner + Tree Capitator 1.1.0; place=1 ZenXveda BP 2.0.7
+    06:10:35.171Z Experiments enabled="[nether_spawning_balance offhand_parity]" previously_toggled=true
+    06:10:39.894Z World opened dir=worlds/SinhTon name=SinhTon new=false type=vanilla
+                 seed=-7221017933139774913 spawn="[-25 -68]"
+    06:10:41.166Z Plugin enabled chat / VeinMiner 1.1.0 / ZenRegeneration 2.0.7
+    06:10:41.171Z server identity key loaded
+    06:10:41.176Z NetherNet listening addr=[::]:19132
+    06:10:41.176Z Server started
+- Console after restart:
+    06:10:47.157Z list             -> key=commands.players.list params="[0 10]" / names params=[]
+    06:10:47.796Z gamerule doMobSpawning -> text="doMobSpawning = true"
+    06:10:48.435Z simdistance      -> text="The simulation distance is 4 chunks."
+- Listeners: tcp6 :::19132 LISTEN, udp6 :::7551.
+- Config key mapping confirmed in source: server/config/settings.go KeyMobSpawning="mob-spawning"
+  -> Properties.MobSpawning -> Config.MobSpawning -> world open Level.NoMobSpawning = !MobSpawning
+  (DefaultConfig MobSpawning true). server.properties written by the app (mob-spawning=true) was
+  read cleanly on this restart.
+
+8. Still needs a real Bedrock client (user join) to verify
+- Off-hand parity in a real client: F / off-hand button swap, placing block / eating / axe /
+  shield / buckets from off-hand, HUD and attack/jab staying main hand.
+- Natural mob spawning / iron farm (villagers, zombie, iron golem) near the farm: 0 players were
+  online during this whole check, so no chunks around the farm were ticking and no observation
+  of actual spawns was possible.
+- Natural regeneration visual check with ZenRegeneration, and online-mode=true.
+
+Raw files kept in this evidence directory: app_ui_live_tab.xml,
+app_ui_live_mobspawning_on.xml, app_ui_live_custom_ok.xml, app_ui_live_texts.txt.
+Local-only work files (not committed): Temp\opencode\recheck_0009\* (UI dumps, level.dat
+snapshots, server_properties_after.txt, collect/restart outputs).

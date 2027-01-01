@@ -1,0 +1,117 @@
+diff --git a/server/pack/pack.go b/server/pack/pack.go
+index ad08c48..94a11e8 100644
+--- a/server/pack/pack.go
++++ b/server/pack/pack.go
+@@ -138,12 +138,26 @@ type manifest struct {
+ 	} `json:"subpacks"`
+ }
+ 
++// bdsSuffix is the suffix of the folder a converted BDS world is kept in beside the Helix world
++// (world/level.BDSSuffix).
++const bdsSuffix = "-bds"
++
++// readList reads a pack list file of the world in worldDir. A world converted from a BDS world keeps
++// its own list in the BDS world beside it, so that list is read when the Helix world has none.
++func readList(worldDir, name string) ([]byte, error) {
++	raw, err := os.ReadFile(filepath.Join(worldDir, name)) //nolint:gosec // the server's own world folder
++	if errors.Is(err, fs.ErrNotExist) {
++		raw, err = os.ReadFile(filepath.Join(worldDir+bdsSuffix, name)) //nolint:gosec // the BDS world helix kept
++	}
++	return raw, err
++}
++
+ // Open finds the packs the world in the folder worldDir uses, in the order of its list. They stand in the
+ // world's own folder or in one of serverDir's; as on BDS a pack is found by its ID, whatever version the list
+ // names, and of several copies the newest counts. It returns what could be opened together with what was
+ // wrong with the rest. Close the Stack once its files are read.
+ func Open(serverDir, worldDir string) (Stack, error) {
+-	raw, err := os.ReadFile(filepath.Join(worldDir, ListFile)) //nolint:gosec // the server's own world folder
++	raw, err := readList(worldDir, ListFile)
+ 	if errors.Is(err, fs.ErrNotExist) {
+ 		return nil, nil
+ 	}
+diff --git a/server/pack/resource.go b/server/pack/resource.go
+index 37d7aae..c538868 100644
+--- a/server/pack/resource.go
++++ b/server/pack/resource.go
+@@ -89,7 +89,7 @@ type resourceListed struct {
+ // newest counts; a subpack the list picks is kept only when it is one the pack's manifest lists.
+ // It returns what could be opened together with what was wrong with the rest.
+ func OpenResourcePacks(serverDir, worldDir string) ([]*ResourcePack, error) {
+-	raw, err := os.ReadFile(filepath.Join(worldDir, ResourceListFile)) //nolint:gosec // the server's own world folder
++	raw, err := readList(worldDir, ResourceListFile)
+ 	if errors.Is(err, fs.ErrNotExist) {
+ 		return nil, nil
+ 	}
+diff --git a/test/server/pack/pack_test.go b/test/server/pack/pack_test.go
+index 202a8ed..14cba4a 100644
+--- a/test/server/pack/pack_test.go
++++ b/test/server/pack/pack_test.go
+@@ -92,3 +92,30 @@ func TestOpenNone(t *testing.T) {
+ 		t.Errorf("%v, %v", stack, err)
+ 	}
+ }
++
++// TestOpenKeptBDSList checks that a converted world reads its behaviour pack list from the BDS
++// world kept beside it while it has none of its own, and that its own list then takes over.
++func TestOpenKeptBDSList(t *testing.T) {
++	t.Parallel()
++	server := t.TempDir()
++	world := filepath.Join(server, "worlds", "w")
++	kept := world + "-bds"
++	write(t, filepath.Join(server, pack.Folder, "one", "manifest.json"), manifest("one", idOne, "[1,0,0]"))
++	write(t, filepath.Join(server, pack.Folder, "two", "manifest.json"), manifest("two", idTwo, "[1,0,0]"))
++	write(t, filepath.Join(kept, pack.ListFile), `[{"pack_id":"`+idOne+`","version":[1,0,0]}]`)
++	stack, err := pack.Open(server, world)
++	if err != nil || len(stack) != 1 || stack[0].Name != "one" {
++		t.Fatalf("packs %v, %v, want one from the kept BDS world", stack, err)
++	}
++	if err := stack.Close(); err != nil {
++		t.Fatal(err)
++	}
++	write(t, filepath.Join(world, pack.ListFile), `[{"pack_id":"`+idTwo+`","version":[1,0,0]}]`)
++	stack, err = pack.Open(server, world)
++	if err != nil || len(stack) != 1 || stack[0].Name != "two" {
++		t.Fatalf("packs %v, %v, want two from the world's own list", stack, err)
++	}
++	if err := stack.Close(); err != nil {
++		t.Fatal(err)
++	}
++}
+diff --git a/test/server/pack/resource_test.go b/test/server/pack/resource_test.go
+index d095870..88881eb 100644
+--- a/test/server/pack/resource_test.go
++++ b/test/server/pack/resource_test.go
+@@ -187,6 +187,32 @@ func TestOpenResourcePacksNone(t *testing.T) {
+ 	}
+ }
+ 
++// TestOpenResourcePacksKeptBDSList checks that a converted world reads its resource pack list
++// from the BDS world kept beside it while it has none of its own, and that its own list then
++// takes over.
++func TestOpenResourcePacksKeptBDSList(t *testing.T) {
++	t.Parallel()
++	server := t.TempDir()
++	world := filepath.Join(server, "worlds", "w")
++	kept := world + "-bds"
++	const (
++		idOne = "11111111-1111-4111-8111-000000000011"
++		idTwo = "22222222-2222-4222-8222-000000000022"
++	)
++	write(t, filepath.Join(server, pack.ResourceFolder, "one", "manifest.json"), resourceManifest("one", idOne, [3]int{1, 0, 0}))
++	write(t, filepath.Join(server, pack.ResourceFolder, "two", "manifest.json"), resourceManifest("two", idTwo, [3]int{1, 0, 0}))
++	write(t, filepath.Join(kept, pack.ResourceListFile), `[{"pack_id":"`+idOne+`","version":[1,0,0]}]`)
++	stack, err := pack.OpenResourcePacks(server, world)
++	if err != nil || len(stack) != 1 || stack[0].Name != "one" {
++		t.Fatalf("packs %v, %v, want one from the kept BDS world", stack, err)
++	}
++	write(t, filepath.Join(world, pack.ResourceListFile), `[{"pack_id":"`+idTwo+`","version":[1,0,0]}]`)
++	stack, err = pack.OpenResourcePacks(server, world)
++	if err != nil || len(stack) != 1 || stack[0].Name != "two" {
++		t.Fatalf("packs %v, %v, want two from the world's own list", stack, err)
++	}
++}
++
+ // TestResourcePackZipIsReadable checks that a folder pack's archive reads as a normal zip of the
+ // folder's files.
+ func TestResourcePackZipIsReadable(t *testing.T) {

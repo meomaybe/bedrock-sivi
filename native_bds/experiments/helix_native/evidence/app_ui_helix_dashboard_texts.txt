@@ -1,0 +1,17 @@
+﻿Root bridge &amp; loader
+daemon OK
+loader RUNNING
+socket: /data/user/0/com.bedrock.localbds/files/rootd.sock&#10;base: /data/local/tmp/native_bds  daemon pid: 10751
+Run mode
+helix_native (Helix 1.26.70)
+headless_loader
+jni_gameactivity_host
+Chß║íy Helix 1.26.70 native ARM64 (Go, viß║┐t lß║íi tß╗½ BDS ─æ├ú decompile; protocol 2259, transport NetherNet TCP 19132 + LAN UDP 7551) ΓÇö kh├┤ng c├▓n box64. Thß║┐ giß╗¢i th╞░ß╗¥ng kiß╗âu vanilla; world BDS hiß╗çn c├│ tß╗▒ ─æß╗Öng ─æ╞░ß╗úc chuyß╗ân ─æß╗òi v├á giß╗» bß║ún gß╗æc. Khß╗ƒi ─æß╗Öng ~5ΓÇô10 gi├óy, RAM thß║Ñp. D├╣ng server.properties trong Settings; cß║ºn /data/local/tmp/native_bds/helix (xem native_bds/experiments/helix_native/README.md).
+Start
+Stop
+BDS Local Controller
+Bedrock server ΓÇó arm64/armv7 ΓÇó root helper
+Dashboard
+Console
+Settings
+Worlds &amp; Packs

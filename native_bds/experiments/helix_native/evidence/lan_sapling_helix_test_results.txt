@@ -1,0 +1,370 @@
+Helix LAN discovery (new reliable packets, patch 0005) + dark oak sapling (patch 0006) - test results
+
+== gofmt -l changed/new files ==
+gofmt -l: '' (exit 0)
+
+== go vet ==
+go vet ./server/network/lan ./server/network ./test/server/network ./plugin/localmods: exit 0, output ''
+
+== go build ./... ==
+go build ./...: exit 0, output ''
+
+== go test -v -count=1 affected packages ==
+=== RUN   TestPacketIDsStayStable
+=== RUN   TestPacketIDsStayStable/request
+=== RUN   TestPacketIDsStayStable/response
+=== RUN   TestPacketIDsStayStable/message
+=== RUN   TestPacketIDsStayStable/reliable
+=== RUN   TestPacketIDsStayStable/acknowledgement
+--- PASS: TestPacketIDsStayStable (0.00s)
+    --- PASS: TestPacketIDsStayStable/request (0.00s)
+    --- PASS: TestPacketIDsStayStable/response (0.00s)
+    --- PASS: TestPacketIDsStayStable/message (0.00s)
+    --- PASS: TestPacketIDsStayStable/reliable (0.00s)
+    --- PASS: TestPacketIDsStayStable/acknowledgement (0.00s)
+=== RUN   TestUnmarshalIgnoresNestedLengths
+--- PASS: TestUnmarshalIgnoresNestedLengths (0.00s)
+=== RUN   TestUnmarshalRejectsTruncatedPayload
+--- PASS: TestUnmarshalRejectsTruncatedPayload (0.00s)
+=== RUN   TestMarshalCapsDeclaredMessageLength
+--- PASS: TestMarshalCapsDeclaredMessageLength (0.00s)
+=== RUN   TestMessageFramingSizesMatchVanilla
+--- PASS: TestMessageFramingSizesMatchVanilla (0.00s)
+=== RUN   TestUnmarshalAcceptsVanillaInclusiveLength
+--- PASS: TestUnmarshalAcceptsVanillaInclusiveLength (0.00s)
+=== RUN   TestUnmarshalAcceptsLegacyExclusiveLength
+--- PASS: TestUnmarshalAcceptsLegacyExclusiveLength (0.00s)
+=== RUN   TestMarshalWritesInclusiveLengthAndRoundTrips
+--- PASS: TestMarshalWritesInclusiveLengthAndRoundTrips (0.00s)
+=== RUN   TestUnmarshalMessageDataPastDeclaredLength
+--- PASS: TestUnmarshalMessageDataPastDeclaredLength (0.00s)
+=== RUN   TestReliablePacketLayout
+--- PASS: TestReliablePacketLayout (0.00s)
+=== RUN   TestReliablePacketRejectsInvalidEncapsulatedPacket
+=== RUN   TestReliablePacketRejectsInvalidEncapsulatedPacket/reliable_packet
+=== RUN   TestReliablePacketRejectsInvalidEncapsulatedPacket/shorter_than_declared
+--- PASS: TestReliablePacketRejectsInvalidEncapsulatedPacket (0.00s)
+    --- PASS: TestReliablePacketRejectsInvalidEncapsulatedPacket/reliable_packet (0.00s)
+    --- PASS: TestReliablePacketRejectsInvalidEncapsulatedPacket/shorter_than_declared (0.00s)
+=== RUN   TestSignalSendsOldPeerSingleMessage
+--- PASS: TestSignalSendsOldPeerSingleMessage (0.00s)
+=== RUN   TestSignalRepeatsReliablePacketAtVanillaIntervals
+--- PASS: TestSignalRepeatsReliablePacketAtVanillaIntervals (0.00s)
+=== RUN   TestAcknowledgementStopsRepeats
+--- PASS: TestAcknowledgementStopsRepeats (0.00s)
+=== RUN   TestReliablePacketIsAcknowledgedEachTimeAndDeliveredOnce
+--- PASS: TestReliablePacketIsAcknowledgedEachTimeAndDeliveredOnce (0.00s)
+=== RUN   TestFullReceivedListKeepsAcceptingOtherPeers
+--- PASS: TestFullReceivedListKeepsAcceptingOtherPeers (0.07s)
+=== RUN   TestInvalidReliablePacketIsNotAcknowledged
+=== RUN   TestInvalidReliablePacketIsNotAcknowledged/version
+=== RUN   TestInvalidReliablePacketIsNotAcknowledged/sequence
+=== RUN   TestInvalidReliablePacketIsNotAcknowledged/sender
+--- PASS: TestInvalidReliablePacketIsNotAcknowledged (0.00s)
+    --- PASS: TestInvalidReliablePacketIsNotAcknowledged/version (0.00s)
+    --- PASS: TestInvalidReliablePacketIsNotAcknowledged/sequence (0.00s)
+    --- PASS: TestInvalidReliablePacketIsNotAcknowledged/sender (0.00s)
+PASS
+ok  	github.com/helix-bedrock/helix/server/network/lan	0.138s
+=== RUN   TestSilentClients
+--- PASS: TestSilentClients (10.07s)
+=== RUN   TestKickSkin
+--- PASS: TestKickSkin (0.02s)
+=== RUN   TestGuard
+--- PASS: TestGuard (0.00s)
+=== RUN   TestPacketLimits
+--- PASS: TestPacketLimits (0.00s)
+=== RUN   TestLimitLogs
+--- PASS: TestLimitLogs (0.01s)
+=== RUN   TestPacketLimitsFile
+--- PASS: TestPacketLimitsFile (0.01s)
+=== RUN   TestLANFindAndJoin
+--- PASS: TestLANFindAndJoin (0.33s)
+=== RUN   TestLoginOffline
+--- PASS: TestLoginOffline (0.01s)
+=== RUN   TestOutdatedClients
+--- PASS: TestOutdatedClients (0.00s)
+=== RUN   TestServerStep
+--- PASS: TestServerStep (0.01s)
+=== RUN   TestSilentClientTimesOut
+--- PASS: TestSilentClientTimesOut (0.05s)
+=== RUN   TestStepsEdits
+--- PASS: TestStepsEdits (0.00s)
+=== RUN   TestResourcePackDownload
+--- PASS: TestResourcePackDownload (0.01s)
+=== RUN   TestScreenTurnsAwayBeforeLogin
+--- PASS: TestScreenTurnsAwayBeforeLogin (0.01s)
+=== RUN   TestSignInToSignaling
+--- PASS: TestSignInToSignaling (0.03s)
+=== RUN   TestSignedInStatusKeepsUp
+--- PASS: TestSignedInStatusKeepsUp (0.14s)
+PASS
+ok  	github.com/helix-bedrock/helix/test/server/network	10.762s
+=== RUN   TestLocalModsPluginsOnServer
+--- PASS: TestLocalModsPluginsOnServer (2.10s)
+=== RUN   TestLocalModsInfo
+=== PAUSE TestLocalModsInfo
+=== RUN   TestRegenSaturationHealing
+=== PAUSE TestRegenSaturationHealing
+=== RUN   TestRegenHeartbeat
+=== PAUSE TestRegenHeartbeat
+=== RUN   TestRegenHungerAndThresholds
+=== PAUSE TestRegenHungerAndThresholds
+=== RUN   TestRegenPeaceful
+=== PAUSE TestRegenPeaceful
+=== RUN   TestRegenOtherGameModesAndDeath
+=== PAUSE TestRegenOtherGameModesAndDeath
+=== RUN   TestRegenFlashRounding
+=== PAUSE TestRegenFlashRounding
+=== RUN   TestRegenActionBarRules
+=== PAUSE TestRegenActionBarRules
+=== RUN   TestClassifyTables
+=== PAUSE TestClassifyTables
+=== RUN   TestCanChain
+=== PAUSE TestCanChain
+=== RUN   TestMatureCrops
+=== PAUSE TestMatureCrops
+=== RUN   TestFindConnected
+=== PAUSE TestFindConnected
+=== RUN   TestRollDropsOres
+=== PAUSE TestRollDropsOres
+=== RUN   TestRollDropsOther
+=== PAUSE TestRollDropsOther
+=== RUN   TestRollExperience
+=== PAUSE TestRollExperience
+=== RUN   TestRollLeafDrops
+=== PAUSE TestRollLeafDrops
+=== RUN   TestTotalOrdered
+=== PAUSE TestTotalOrdered
+=== RUN   TestActionBarMessage
+=== PAUSE TestActionBarMessage
+=== RUN   TestFlashCodesAndFormat
+=== PAUSE TestFlashCodesAndFormat
+=== RUN   TestVeinMinerOreChain
+=== PAUSE TestVeinMinerOreChain
+=== RUN   TestVeinMinerRefusals
+=== PAUSE TestVeinMinerRefusals
+=== RUN   TestVeinMinerCreative
+=== PAUSE TestVeinMinerCreative
+=== RUN   TestVeinMinerCrops
+=== PAUSE TestVeinMinerCrops
+=== RUN   TestVeinMinerSoils
+=== PAUSE TestVeinMinerSoils
+=== RUN   TestVeinMinerDurability
+=== PAUSE TestVeinMinerDurability
+=== RUN   TestVeinMinerEnchantments
+=== PAUSE TestVeinMinerEnchantments
+=== RUN   TestVeinMinerTree
+=== PAUSE TestVeinMinerTree
+=== RUN   TestVeinMinerSingleLogTree
+=== PAUSE TestVeinMinerSingleLogTree
+=== RUN   TestVeinMinerNoLeavesGroup
+=== PAUSE TestVeinMinerNoLeavesGroup
+=== RUN   TestLeafCleanupDirect
+=== PAUSE TestLeafCleanupDirect
+=== CONT  TestLocalModsInfo
+=== CONT  TestRollLeafDrops
+--- PASS: TestLocalModsInfo (0.00s)
+=== CONT  TestVeinMinerSoils
+--- PASS: TestRollLeafDrops (0.00s)
+=== CONT  TestLeafCleanupDirect
+=== CONT  TestVeinMinerNoLeavesGroup
+=== RUN   TestVeinMinerSoils/sand_and_red_sand
+=== RUN   TestLeafCleanupDirect/waves,_drops_and_exceptions
+=== PAUSE TestVeinMinerSoils/sand_and_red_sand
+=== RUN   TestVeinMinerSoils/clay_and_gravel
+=== PAUSE TestLeafCleanupDirect/waves,_drops_and_exceptions
+=== PAUSE TestVeinMinerSoils/clay_and_gravel
+=== CONT  TestRollDropsOther
+=== RUN   TestLeafCleanupDirect/creative_has_no_drops
+=== PAUSE TestLeafCleanupDirect/creative_has_no_drops
+=== RUN   TestLeafCleanupDirect/cap_stops_at_768_and_still_throws_out_drops
+=== PAUSE TestLeafCleanupDirect/cap_stops_at_768_and_still_throws_out_drops
+=== RUN   TestLeafCleanupDirect/no_leaves_group
+=== PAUSE TestLeafCleanupDirect/no_leaves_group
+=== CONT  TestVeinMinerSingleLogTree
+=== CONT  TestRollExperience
+--- PASS: TestRollDropsOther (0.00s)
+--- PASS: TestRollExperience (0.00s)
+=== CONT  TestRollDropsOres
+=== CONT  TestFindConnected
+=== RUN   TestFindConnected/order_and_groups
+--- PASS: TestRollDropsOres (0.00s)
+=== CONT  TestMatureCrops
+=== RUN   TestFindConnected/accept_filter
+--- PASS: TestMatureCrops (0.00s)
+=== CONT  TestCanChain
+--- PASS: TestCanChain (0.00s)
+=== CONT  TestVeinMinerTree
+=== RUN   TestFindConnected/limit_and_truncation
+=== RUN   TestFindConnected/not_chained
+=== RUN   TestFindConnected/origin_is_not_returned
+--- PASS: TestFindConnected (0.00s)
+    --- PASS: TestFindConnected/order_and_groups (0.00s)
+    --- PASS: TestFindConnected/accept_filter (0.00s)
+    --- PASS: TestFindConnected/limit_and_truncation (0.00s)
+    --- PASS: TestFindConnected/not_chained (0.00s)
+    --- PASS: TestFindConnected/origin_is_not_returned (0.00s)
+=== CONT  TestVeinMinerEnchantments
+=== RUN   TestVeinMinerEnchantments/silk_touch
+=== PAUSE TestVeinMinerEnchantments/silk_touch
+=== RUN   TestVeinMinerEnchantments/fortune_and_experience
+=== PAUSE TestVeinMinerEnchantments/fortune_and_experience
+=== CONT  TestVeinMinerDurability
+=== RUN   TestVeinMinerDurability/breaks_on_the_third_extra_block
+=== PAUSE TestVeinMinerDurability/breaks_on_the_third_extra_block
+=== RUN   TestVeinMinerDurability/wear_without_breaking
+=== PAUSE TestVeinMinerDurability/wear_without_breaking
+=== RUN   TestVeinMinerDurability/unbreakable_tool
+=== PAUSE TestVeinMinerDurability/unbreakable_tool
+=== CONT  TestClassifyTables
+--- PASS: TestClassifyTables (0.00s)
+=== CONT  TestVeinMinerOreChain
+--- PASS: TestVeinMinerNoLeavesGroup (1.22s)
+=== CONT  TestVeinMinerCrops
+=== RUN   TestVeinMinerCrops/wheat
+=== PAUSE TestVeinMinerCrops/wheat
+=== RUN   TestVeinMinerCrops/immature_origin
+=== PAUSE TestVeinMinerCrops/immature_origin
+=== RUN   TestVeinMinerCrops/pitcher_lower_half
+=== PAUSE TestVeinMinerCrops/pitcher_lower_half
+=== CONT  TestVeinMinerCreative
+--- PASS: TestVeinMinerSingleLogTree (1.30s)
+=== CONT  TestRegenActionBarRules
+--- PASS: TestVeinMinerOreChain (1.55s)
+=== CONT  TestVeinMinerRefusals
+=== RUN   TestVeinMinerRefusals/not_sneaking
+=== PAUSE TestVeinMinerRefusals/not_sneaking
+=== RUN   TestVeinMinerRefusals/adventure
+=== PAUSE TestVeinMinerRefusals/adventure
+=== RUN   TestVeinMinerRefusals/spectator
+=== PAUSE TestVeinMinerRefusals/spectator
+=== RUN   TestVeinMinerRefusals/wooden_pickaxe_on_iron
+=== PAUSE TestVeinMinerRefusals/wooden_pickaxe_on_iron
+=== RUN   TestVeinMinerRefusals/axe_on_ore
+=== PAUSE TestVeinMinerRefusals/axe_on_ore
+=== RUN   TestVeinMinerRefusals/empty_hand
+=== PAUSE TestVeinMinerRefusals/empty_hand
+=== CONT  TestRegenFlashRounding
+--- PASS: TestRegenActionBarRules (0.49s)
+=== CONT  TestRegenHeartbeat
+--- PASS: TestVeinMinerTree (1.92s)
+=== CONT  TestRegenHungerAndThresholds
+=== RUN   TestRegenHungerAndThresholds/hunger_heals_without_saturation_and_spends_one_hunger
+=== PAUSE TestRegenHungerAndThresholds/hunger_heals_without_saturation_and_spends_one_hunger
+=== RUN   TestRegenHungerAndThresholds/saturation_heals_at_hunger_18
+=== PAUSE TestRegenHungerAndThresholds/saturation_heals_at_hunger_18
+=== RUN   TestRegenHungerAndThresholds/saturation_cannot_heal_below_hunger_18
+=== PAUSE TestRegenHungerAndThresholds/saturation_cannot_heal_below_hunger_18
+=== RUN   TestRegenHungerAndThresholds/full_health_resets_progress
+=== PAUSE TestRegenHungerAndThresholds/full_health_resets_progress
+=== RUN   TestRegenHungerAndThresholds/saturation_below_three_does_not_heal_without_hunger
+=== PAUSE TestRegenHungerAndThresholds/saturation_below_three_does_not_heal_without_hunger
+=== CONT  TestRegenSaturationHealing
+--- PASS: TestVeinMinerCreative (0.78s)
+=== CONT  TestRegenOtherGameModesAndDeath
+=== RUN   TestRegenOtherGameModesAndDeath/creative
+=== PAUSE TestRegenOtherGameModesAndDeath/creative
+=== RUN   TestRegenOtherGameModesAndDeath/adventure
+=== PAUSE TestRegenOtherGameModesAndDeath/adventure
+=== RUN   TestRegenOtherGameModesAndDeath/spectator
+=== PAUSE TestRegenOtherGameModesAndDeath/spectator
+=== RUN   TestRegenOtherGameModesAndDeath/dead_player
+=== PAUSE TestRegenOtherGameModesAndDeath/dead_player
+=== CONT  TestRegenPeaceful
+=== RUN   TestRegenPeaceful/saturation_is_set_to_five_and_not_spent
+=== PAUSE TestRegenPeaceful/saturation_is_set_to_five_and_not_spent
+=== RUN   TestRegenPeaceful/saturation_cannot_heal_with_low_hunger
+=== PAUSE TestRegenPeaceful/saturation_cannot_heal_with_low_hunger
+=== RUN   TestRegenPeaceful/hunger_healing_spends_no_hunger
+=== PAUSE TestRegenPeaceful/hunger_healing_spends_no_hunger
+=== CONT  TestActionBarMessage
+--- PASS: TestActionBarMessage (0.00s)
+=== CONT  TestTotalOrdered
+--- PASS: TestTotalOrdered (0.00s)
+=== CONT  TestFlashCodesAndFormat
+--- PASS: TestFlashCodesAndFormat (0.00s)
+=== CONT  TestVeinMinerSoils/sand_and_red_sand
+--- PASS: TestRegenFlashRounding (1.11s)
+=== CONT  TestLeafCleanupDirect/waves,_drops_and_exceptions
+=== CONT  TestLeafCleanupDirect/no_leaves_group
+=== CONT  TestLeafCleanupDirect/cap_stops_at_768_and_still_throws_out_drops
+=== CONT  TestLeafCleanupDirect/creative_has_no_drops
+=== CONT  TestVeinMinerSoils/clay_and_gravel
+=== CONT  TestVeinMinerEnchantments/silk_touch
+--- PASS: TestLeafCleanupDirect (0.00s)
+    --- PASS: TestLeafCleanupDirect/no_leaves_group (0.33s)
+    --- PASS: TestLeafCleanupDirect/waves,_drops_and_exceptions (0.87s)
+    --- PASS: TestLeafCleanupDirect/cap_stops_at_768_and_still_throws_out_drops (0.58s)
+    --- PASS: TestLeafCleanupDirect/creative_has_no_drops (0.47s)
+=== CONT  TestVeinMinerEnchantments/fortune_and_experience
+--- PASS: TestVeinMinerSoils (0.00s)
+    --- PASS: TestVeinMinerSoils/sand_and_red_sand (0.75s)
+    --- PASS: TestVeinMinerSoils/clay_and_gravel (0.72s)
+=== CONT  TestVeinMinerDurability/breaks_on_the_third_extra_block
+--- PASS: TestRegenSaturationHealing (2.98s)
+=== CONT  TestVeinMinerDurability/unbreakable_tool
+=== CONT  TestVeinMinerDurability/wear_without_breaking
+=== CONT  TestVeinMinerCrops/wheat
+--- PASS: TestRegenHeartbeat (4.03s)
+=== CONT  TestVeinMinerCrops/pitcher_lower_half
+=== CONT  TestVeinMinerCrops/immature_origin
+--- PASS: TestVeinMinerEnchantments (0.00s)
+    --- PASS: TestVeinMinerEnchantments/silk_touch (0.58s)
+    --- PASS: TestVeinMinerEnchantments/fortune_and_experience (1.62s)
+=== CONT  TestVeinMinerRefusals/not_sneaking
+--- PASS: TestVeinMinerDurability (0.00s)
+    --- PASS: TestVeinMinerDurability/breaks_on_the_third_extra_block (0.89s)
+    --- PASS: TestVeinMinerDurability/unbreakable_tool (0.76s)
+    --- PASS: TestVeinMinerDurability/wear_without_breaking (0.63s)
+=== CONT  TestVeinMinerRefusals/wooden_pickaxe_on_iron
+=== CONT  TestVeinMinerRefusals/empty_hand
+--- PASS: TestVeinMinerCrops (0.00s)
+    --- PASS: TestVeinMinerCrops/wheat (0.85s)
+    --- PASS: TestVeinMinerCrops/pitcher_lower_half (0.73s)
+    --- PASS: TestVeinMinerCrops/immature_origin (0.59s)
+=== CONT  TestVeinMinerRefusals/axe_on_ore
+=== CONT  TestVeinMinerRefusals/spectator
+=== CONT  TestVeinMinerRefusals/adventure
+=== CONT  TestRegenHungerAndThresholds/hunger_heals_without_saturation_and_spends_one_hunger
+=== CONT  TestRegenHungerAndThresholds/full_health_resets_progress
+=== CONT  TestRegenHungerAndThresholds/saturation_below_three_does_not_heal_without_hunger
+--- PASS: TestVeinMinerRefusals (0.00s)
+    --- PASS: TestVeinMinerRefusals/not_sneaking (0.59s)
+    --- PASS: TestVeinMinerRefusals/wooden_pickaxe_on_iron (0.77s)
+    --- PASS: TestVeinMinerRefusals/empty_hand (0.81s)
+    --- PASS: TestVeinMinerRefusals/axe_on_ore (0.78s)
+    --- PASS: TestVeinMinerRefusals/spectator (0.73s)
+    --- PASS: TestVeinMinerRefusals/adventure (0.63s)
+=== CONT  TestRegenHungerAndThresholds/saturation_cannot_heal_below_hunger_18
+=== CONT  TestRegenHungerAndThresholds/saturation_heals_at_hunger_18
+=== CONT  TestRegenOtherGameModesAndDeath/creative
+=== CONT  TestRegenPeaceful/saturation_is_set_to_five_and_not_spent
+=== CONT  TestRegenOtherGameModesAndDeath/dead_player
+=== CONT  TestRegenOtherGameModesAndDeath/spectator
+=== CONT  TestRegenOtherGameModesAndDeath/adventure
+=== CONT  TestRegenPeaceful/hunger_healing_spends_no_hunger
+=== CONT  TestRegenPeaceful/saturation_cannot_heal_with_low_hunger
+--- PASS: TestRegenOtherGameModesAndDeath (0.00s)
+    --- PASS: TestRegenOtherGameModesAndDeath/creative (0.63s)
+    --- PASS: TestRegenOtherGameModesAndDeath/dead_player (0.49s)
+    --- PASS: TestRegenOtherGameModesAndDeath/spectator (0.63s)
+    --- PASS: TestRegenOtherGameModesAndDeath/adventure (0.63s)
+--- PASS: TestRegenHungerAndThresholds (0.00s)
+    --- PASS: TestRegenHungerAndThresholds/full_health_resets_progress (1.38s)
+    --- PASS: TestRegenHungerAndThresholds/saturation_below_three_does_not_heal_without_hunger (2.07s)
+    --- PASS: TestRegenHungerAndThresholds/saturation_heals_at_hunger_18 (1.07s)
+    --- PASS: TestRegenHungerAndThresholds/saturation_cannot_heal_below_hunger_18 (2.90s)
+    --- PASS: TestRegenHungerAndThresholds/hunger_heals_without_saturation_and_spends_one_hunger (4.19s)
+--- PASS: TestRegenPeaceful (0.00s)
+    --- PASS: TestRegenPeaceful/saturation_is_set_to_five_and_not_spent (1.52s)
+    --- PASS: TestRegenPeaceful/hunger_healing_spends_no_hunger (1.23s)
+    --- PASS: TestRegenPeaceful/saturation_cannot_heal_with_low_hunger (2.14s)
+PASS
+ok  	github.com/helix-bedrock/helix/plugin/localmods	15.778s
+go test exit: 0
+
+summary: 64 top-level PASS, 47 subtests PASS, 0 top-level FAIL
+ok  	github.com/helix-bedrock/helix/server/network/lan	0.138s
+ok  	github.com/helix-bedrock/helix/test/server/network	10.762s
+ok  	github.com/helix-bedrock/helix/plugin/localmods	15.778s

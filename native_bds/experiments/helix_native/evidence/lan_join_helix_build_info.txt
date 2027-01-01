@@ -1,0 +1,155 @@
+Helix 1.26.70 ARM64 + compiled localmods (0003) + resource packs (0004) + LAN discovery (0005) + dark oak sapling (0006) + anonymous offline LAN offers (0007) + kept-BDS pack lists (0008) - build info
+Built on 2027-01-01 (local +07) from Helix upstream d750f8b93c1bd50cd6938080cc98461617194dc2
+Toolchain: go version go1.27.5 windows/amd64
+
+== patches applied on upstream d750f8b ==
+0d05089d6921c01e8bad5551943ceab83260336a0c6137cee704e7fe4330b24a       835 B  0001-save-identity-key-automatically.patch
+d1d988a10e8d17d22215b07a0729b136ac1efc3b78f223ab4c7671b3e40119b4      1604 B  0002-console-export-bds-command.patch
+61ca5b75ef96cef8ffec4e34197dff5c32bbd99aa03994ff6fdaf8da8504e302    118391 B  0003-compiled-localmods-plugins.patch
+9ae83342d57ec40364fe1d805213e78254aafa3d9e16ea1c76f6914349012b76     28887 B  0004-send-resource-packs-to-clients.patch
+98a1edc206c3664a83144f914b1cfa6a7a4a63c56e97189d76fa6a5c76be896c     70954 B  0005-lan-discovery-reliable-signals.patch
+1c676d7fbea7fbca3039d03ab29d9ea6691d4f9037f7ca560d533bd4d02c33b0      2662 B  0006-dark-oak-sapling-chance.patch
+43c3f67b750c153bac5f29974034226e0195f2b044ba78355ef1be5ab6ea1909       905 B  0007-allow-anonymous-offline-lan-offers.patch
+0189cd6de82f667a39389e0653c97ec56f57035ea1c03b3c688115f771a83d8e      5542 B  0008-read-pack-lists-from-kept-bds-world.patch
+
+== helix worktree git status ==
+ M cmd/helix/console.go
+ M cmd/helix/main.go
+ M config.go
+ M server.go
+ M server/config/properties.go
+ M server/config/settings.go
+ M server/network/inside.go
+ M server/network/packs.go
+ M server/network/transport.go
+ M server/pack/pack.go
+ A server/pack/resource.go
+ M test/server/config/settings_test.go
+ M test/server/network/lan_test.go
+ A test/server/network/packs_test.go
+ M test/server/pack/pack_test.go
+ A test/server/pack/resource_test.go
+?? helix-arm64
+?? helix-arm64-export
+?? helix-arm64-localmod
+?? helix-arm64-savekey
+?? plugin/
+?? server/network/lan/
+HEAD: d750f8b93c1bd50cd6938080cc98461617194dc2 2026-12-30 20:44:16 -0600 fix(xp-orb): move through water and bubble columns like items
+
+== anonymous offline LAN offers (patch 0007): cmd/helix/main.go ==
+cmd/helix/main.go:111: conf.NetherNet.SaveIdentityKey = true
+cmd/helix/main.go:113: // a LAN world from the Worlds tab send a NetherNet offer without an
+cmd/helix/main.go:117: conf.NetherNet.AllowAnonymous = !conf.OnlineMode
+
+== kept BDS pack lists (patch 0008): files ==
+7d5335eca1f4ac566c06a4cb5461ab31443d7c034f2724a35e93b4bcf6696ac8      7569 B  server/pack/pack.go
+385844241848ddc4c46b0a2ded03ad8b37ae1342eb3a05e30567af4ad1a981db      7811 B  server/pack/resource.go
+4fd268620b3acb83f7adaa4c25bf4fa717551d646cc8d5aa7d20b8536556187d      4296 B  test/server/pack/pack_test.go
+8f97f766284a3b619095c2905bde45cdd3379c3150e7967ed303b14f4807f15a      9791 B  test/server/pack/resource_test.go
+
+== readList fallback (patch 0008) ==
+pack.go:140: 
+pack.go:141: // bdsSuffix is the suffix of the folder a converted BDS world is kept in beside the Helix world
+pack.go:142: // (world/level.BDSSuffix).
+pack.go:143: const bdsSuffix = "-bds"
+pack.go:144: 
+pack.go:145: // readList reads a pack list file of the world in worldDir. A world converted from a BDS world keeps
+pack.go:146: // its own list in the BDS world beside it, so that list is read when the Helix world has none.
+pack.go:147: func readList(worldDir, name string) ([]byte, error) {
+pack.go:148: 	raw, err := os.ReadFile(filepath.Join(worldDir, name)) //nolint:gosec // the server's own world folder
+pack.go:149: 	if errors.Is(err, fs.ErrNotExist) {
+pack.go:150: 		raw, err = os.ReadFile(filepath.Join(worldDir+bdsSuffix, name)) //nolint:gosec // the BDS world helix kept
+pack.go:151: 	}
+pack.go:152: 	return raw, err
+pack.go:153: }
+pack.go:154: 
+pack.go:155: // Open finds the packs the world in the folder worldDir uses, in the order of its list. They stand in the
+pack.go:156: // world's own folder or in one of serverDir's; as on BDS a pack is found by its ID, whatever version the list
+pack.go:157: // names, and of several copies the newest counts. It returns what could be opened together with what was
+pack.go:158: // wrong with the rest. Close the Stack once its files are read.
+pack.go:159: func Open(serverDir, worldDir string) (Stack, error) {
+pack.go:160: 	raw, err := readList(worldDir, ListFile)
+pack.go:161: 	if errors.Is(err, fs.ErrNotExist) {
+pack.go:162: 		return nil, nil
+pack.go:163: 	}
+pack.go:164: 	if err != nil {
+pack.go:165: 		return nil, fmt.Errorf("pack: %w", err)
+pack.go:166: 	}
+pack.go:167: 	var list []listed
+pack.go:168: 	if err := json.Unmarshal(raw, &list); err != nil {
+pack.go:169: 		return nil, fmt.Errorf("pack: %s: %w", ListFile, err)
+pack.go:170: 	}
+
+== build command ==
+CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -ldflags="-checklinkname=0 -s -w" -o helix-arm64-localmod ./cmd/helix
+
+== file ==
+C:\Users\Dinhmc\AppData\Local\Temp\opencode\helix\helix-arm64-localmod: ELF 64-bit LSB executable, ARM aarch64, version 1 (SYSV), statically linked, Go BuildID=aQjaybaOD6uvwJfl6-uV/kCW0WwUy5-325JPuIeH3/49y3O6bIQjAKqutH4XTK/R2Ncdj4J4RhF2KeifVik, BuildID[sha1]=fecd9b778c2d922507a08a1313a89f7c54608e14, stripped
+size = 58458272 bytes
+sha256 = decdd6f722577e0a7e20f16e8b08f1d724370cdd6f4db82d5c7f4019bbaa0e2e
+
+== go version -m helix-arm64-localmod ==
+C:\Users\Dinhmc\AppData\Local\Temp\opencode\helix\helix-arm64-localmod: go1.27.5
+	path	github.com/helix-bedrock/helix/cmd/helix
+	mod	github.com/helix-bedrock/helix	v0.0.0-20261231024416-d750f8b93c1b+dirty	
+	dep	github.com/THEBOSS9345/bedrock-skin-go	v0.2.7	h1:YHrAcYeyfXwcYga+YcPERn1Vnb3gDRvy/Fezhfx3tvY=
+	dep	github.com/andreburgaud/crypt2go	v1.8.0	h1:J73vGTb1P6XL69SSuumbKs0DWn3ulbl9L92ZXBjw6pc=
+	dep	github.com/fogleman/fauxgl	v0.0.0-20250110135958-abf826acbbbd	h1:8bZGm26jDoW+JQ1ZPugRU0ADy5k45DRb42sOxEeufNo=
+	dep	github.com/fogleman/simplify	v0.0.0-20170216171241-d32f302d5046	h1:n3RPbpwXSFT0G8FYslzMUBDO09Ix8/dlqzvUkcJm4Jk=
+	dep	github.com/go-gl/mathgl	v1.2.0	h1:v2eOj/y1B2afDxF6URV1qCYmo1KW08lAMtTbOn3KXCY=
+	dep	github.com/go-jose/go-jose/v4	v4.1.9	h1:pKfeQkig1NmgK4hJrZYXLEYURXfoJB61Larw0uIW4gY=
+	dep	github.com/golang/snappy	v1.0.0	h1:Oy607GVXHs7RtbggtPBnr2RmDArIsAefDwvrdWvRhGs=
+	dep	github.com/google/uuid	v1.6.0	h1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=
+	dep	github.com/helix-bedrock/entity	v0.0.0-20261230060459-f16bbdacc499	h1:K6q6f6y/FEJZvgWZHS44gxKM6SZWxfqcg/B4XVEM2CM=
+	dep	github.com/helix-bedrock/helix-data	v0.0.0-20261228192254-8cdc9ff48237	h1:SWAfCsajgXCg32RX1Omt2OB8b8HnFP5xaYDGGm2Y9Mc=
+	dep	github.com/helix-bedrock/nethernet	v0.0.0-20261205175001-b6f1fcd9e047	h1:2Co9jYRyKpEvE2M4/VDuApW9d6e8tIJN+eSVA/ILYWU=
+	dep	github.com/helix-bedrock/protocol	v0.0.0-20261229222257-3f57f16e1b8f	h1:6/rgN3bzZ9Y943golmbBhnKBc587xdsXuNziNzfDljg=
+	dep	github.com/helix-bedrock/raknet	v0.0.0-20261203184535-bc6f52a13018	h1:1viZX8G474l3DU+NR40BLUkHPGa+jxpgolDgGYX6rNY=
+	dep	github.com/helix-bedrock/redstone	v0.0.0-20261226193521-236d3544029a	h1:p5i4N/9beW4s3+ke6rHLv1unLANa8SGuGdPSmrsOdI4=
+	dep	github.com/helix-bedrock/world	v0.0.0-20261229182914-7d3d17f2afea	h1:ZB2M6v2BXHYCsykWqKVw6veLxufvy1RJVvhMU+PHAhQ=
+	dep	github.com/helix-bedrock/worldgen	v0.0.0-20261230072455-2be8265daf8d	h1:vLTYCyUoEAAimLSLPx0WOVZxFNd5tio2i6B0Ou/UEdY=
+	dep	github.com/klauspost/compress	v1.21.0	h1:sGk6j2IOVftytfzKQhHFlCqk29knNsn5S4tp4k0vNGw=
+	dep	github.com/pion/datachannel	v1.6.4	h1:yFynqnFQ2Z+R01+kJmcU6SAMemRst972ZjKJVtb8/4Y=
+	dep	github.com/pion/dtls/v3	v3.1.16	h1:xZgZsNO24nM3wNGHvmKCt/6J6nwy6KORjFY0YlQGDdA=
+	dep	github.com/pion/ice/v4	v4.4.10	h1:UP4izFQIMWo8U6/bf9iko39SFw44sewY7OuTiQfen8Q=
+	dep	github.com/pion/interceptor	v0.1.53	h1:W00SNb3dy49iduRTFcXm5uy9nSF3nNp+QiHjWQOAEjA=
+	dep	github.com/pion/logging	v0.2.4	h1:tTew+7cmQ+Mc1pTBLKH2puKsOvhm32dROumOZ655zB8=
+	dep	github.com/pion/mdns/v2	v2.2.2	h1:qq9Kj3PnjF0mfSwd8Icu0CXy5aoYdQKnNUIsGPeUpgk=
+	dep	github.com/pion/randutil	v0.1.0	h1:CFG1UdESneORglEsnimhUjf33Rwjubwj6xfiOXBa3mA=
+	dep	github.com/pion/rtcp	v1.2.21	h1:E+h47KOxpAjIt4x3v2vULufFvR/dGMULl2jTEBlmIGU=
+	dep	github.com/pion/rtp	v1.10.6	h1:1qs356bmniSc89gTF1KFdI0kej7qTdIUSnHOXu3P2EY=
+	dep	github.com/pion/sctp	v1.12.3	h1:aiQueEsPrQ5XCCkBnpyfaCo/bUzFvWXhX4zLI46F6Og=
+	dep	github.com/pion/sdp/v3	v3.0.20	h1:TS6DViqcmp+49f0+mjw9anbr9xY3vJtsZewxAvlMCRQ=
+	dep	github.com/pion/srtp/v3	v3.1.3	h1:O3sfbfWfq/OyEaXRbX02Z0SNQRijS9nDdc/DEb8jxlU=
+	dep	github.com/pion/stun/v4	v4.0.1	h1:S2ggK4hsUJJKoZfpL90uIqIRTj6xJ0NOIEkXgcpQif0=
+	dep	github.com/pion/transport/v5	v5.1.7	h1:cE0CkAEx6jEco/XExkh5Ghv6y0YPoGIKlORQrpktkfs=
+	dep	github.com/pion/turn/v5	v5.1.4	h1:8/PKMwSHxy5QvgolkzD5sggFk9NysJd9kJLKvhxYyyU=
+	dep	github.com/pion/webrtc/v4	v4.2.30	h1:qQPRWJRy2H7YBrV8x8UdVmW8jmITvUrgIrjknKfUG1M=
+	dep	github.com/wlynxg/anet	v0.0.5	h1:J3VJGi1gvo0JwZ/P1/Yc/8p63SoW98B5dHkYDmpgvvU=
+	dep	golang.org/x/crypto	v0.61.0	h1:+NM0C+V6ik1W6g+IfnOCluS/oMe9xRcsUPWL5QRmLqU=
+	dep	golang.org/x/exp	v0.0.0-20261011100332-faecfb24eb49	h1:pQo5TwmxKJvI8k39uYS2Gqkk8OXWxX/TMSis2Twp1AQ=
+	dep	golang.org/x/image	v0.44.0	h1:+tDekMZED9+LrtB3G5xzRggpVh9CARjZqROla3R3R+I=
+	dep	golang.org/x/net	v0.65.0	h1:NiZK95UyWpPSIeZVsl5H2z+a8qIkbdgqW0FklA2Bpmw=
+	dep	golang.org/x/sys	v0.51.0	h1:GiQbI5SIsPK6ijvHbEJTccHfVpu1NeUOzk2I0ojkU/s=
+	dep	golang.org/x/text	v0.45.0	h1:cld7bVBlRl50y3P0xk8sJHwwJGrV9w1Nl2dBJV9SHvs=
+	dep	golang.org/x/time	v0.14.0	h1:MRx4UaLrDotUKUdCIqzPC48t1Y9hANFKIRpNx+Te8PI=
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	-ldflags="-checklinkname=0 -s -w"
+	build	DefaultGODEBUG=tracebacklabels=0,x509sslcertoverrideplatform=0
+	build	CGO_ENABLED=0
+	build	GOARCH=arm64
+	build	GOOS=linux
+	build	GOARM64=v8.0
+	build	vcs=git
+	build	vcs.revision=d750f8b93c1bd50cd6938080cc98461617194dc2
+	build	vcs.time=2026-12-31T02:44:16Z
+	build	vcs.modified=true
+
+== formatting / vet ==
+gofmt -l: '' (exit 0)
+go vet changed packages: exit 0, output ''
+go build ./...: exit 0, output ''
+summary: 8 top-level PASS, 0 FAIL (server/pack has no test files; test/server/pack has 8 tests)
+go test exit: 0

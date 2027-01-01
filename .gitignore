@@ -1,0 +1,54 @@
+# Android / Gradle
+android_app/.gradle/
+android_app/.kotlin/
+android_app/**/build/
+android_app/**/.cxx/
+android_app/local.properties
+android_app/**/*.apk
+android_app/**/*.aab
+
+# Native build output
+native_bds/build/
+native_bds/dist/
+native_bds/**/*.o
+native_bds/**/*.so
+
+# Helix local binaries and runtime
+helix/helix-arm64*
+helix/bin/
+helix/dist/
+helix/run/
+helix/worlds/
+helix/keys/
+helix/*.exe
+helix/server.properties
+helix/permissions.json
+helix/structures/
+helix/mobdebug/
+helix/memwatch/
+
+# Reverse-engineering dumps of the game binary
+analysis/strings.txt
+analysis/dynsym_defined.txt
+analysis/dynsym_undef.txt
+analysis/*.asm
+
+# Python
+**/__pycache__/
+**/*.pyc
+
+# Secrets and local env
+.env
+.env.*
+*.pem
+*.key
+
+# Editors and OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Session dumps
+session-*.md

@@ -1,0 +1,41 @@
+{
+  "module": "pairip_check",
+  "purpose": "Pre-dlopen audit/profile for libpairipcore.so shipped inside the Minecraft Bedrock APK (arm64-v8a)",
+  "note": "This module does NOT patch or bypass PairIP. It verifies the binary fingerprint and reports the risk of loading it outside a real app/JNI process. Making libminecraftpe.so run without the real app environment requires separate research (patching .init_array / libpairipcore.so / runtime environment).",
+  "target": {
+    "file": "lib/arm64-v8a/libpairipcore.so",
+    "sha256": "816226fe9006702bc85e0524be19962ed734993db1b59f178af8b6a5c89599a2",
+    "size": 608120,
+    "format": "ELF64 AArch64 ET_DYN shared object",
+    "dt_needed": ["libdl.so", "libc.so", "libm.so", "liblog.so"],
+    "exports": ["ExecuteProgram", "JNI_OnLoad", "JNI_OnUnload"],
+    "init_array_entries": 7,
+    "init_array_note": "7 ELF constructors execute automatically inside dlopen(libminecraftpe.so) before the loader gets a handle; strings scan shows no readable pairip/tamper messages (packed/obfuscated code)."
+  },
+  "host_dependency": {
+    "file": "lib/arm64-v8a/libminecraftpe.so",
+    "sha256": "4c52b6c0c64726add7f84316e19f1ae771dcdf3ac3adccba091f1b77987771b2",
+    "init_array_entries": 1883,
+    "text_mb": 90.0
+  },
+  "policies": {
+    "warn": "default: audit + log risks, continue dlopen()",
+    "strict": "refuse dlopen() unless fingerprint matches and process provides a real JNIEnv + app sandbox context",
+    "off": "skip the audit (dangerous/debug only)"
+  },
+  "verification_fields": [
+    "present",
+    "file_size",
+    "sha256",
+    "sha_match",
+    "exports_ok",
+    "init_array_entries",
+    "jni_env_present",
+    "synthetic_jni_env",
+    "app_context"
+  ],
+  "requires_before_headless_dlopen": [
+    "Either run inside a real Android app process (untrusted_app domain, real ART JNIEnv, installed package signature) OR patch/replace libpairipcore.so and neutralize the 7 .init_array entries of libpairipcore.so + 1883 entries of libminecraftpe.so",
+    "Expect SIGILL/SIGSEGV/SIGABRT when anti-tamper checks run without a valid package signature or JNI environment"
+  ]
+}

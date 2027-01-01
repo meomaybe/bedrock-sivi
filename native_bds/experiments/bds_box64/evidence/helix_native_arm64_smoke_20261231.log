@@ -1,0 +1,13 @@
+time=2026-12-31T14:34:52.465Z level=INFO msg="memory watchdog on" part=memwatch every=30s dir=memwatch
+time=2026-12-31T14:34:52.465Z level=WARN msg="Setting out of its limits" setting=view-distance value=4 used=5
+time=2026-12-31T14:34:52.475Z level=INFO msg="Created an empty operator list" part=operators file=permissions.json
+time=2026-12-31T14:34:52.478Z level=INFO msg="Created an empty list of allowed players" part=allowlist file=allowlist.json
+time=2026-12-31T14:34:52.480Z level=INFO msg="Created an empty list of banned players" part=bans file=banned-players.json
+time=2026-12-31T14:34:52.482Z level=INFO msg="Created an empty list of banned addresses" part=bans file=banned-ips.json
+time=2026-12-31T14:34:54.424Z level=INFO msg="Registry frozen" "block states"=25047 items=2109 biomes=90 "entity types"=139
+time=2026-12-31T14:34:56.213Z level=INFO msg="World opened" dir=worlds/HelixTestWorld name=HelixTestWorld new=true type=flat seed=-6279921504819985576 spawn="[0 0]"
+time=2026-12-31T14:34:57.477Z level=INFO msg="Plugin enabled" plugin=chat version=""
+time=2026-12-31T14:34:57.479Z level=WARN msg="server identity key generated for this run only; players must trust the server again after a restart" path=keys/server_identity_key.pem
+time=2026-12-31T14:34:57.483Z level=INFO msg="NetherNet listening" addr=[::]:19142
+time=2026-12-31T14:34:57.483Z level=INFO msg="Server started"
+time=2026-12-31T14:35:25.155Z level=INFO msg="Plugin disabled" plugin=chat

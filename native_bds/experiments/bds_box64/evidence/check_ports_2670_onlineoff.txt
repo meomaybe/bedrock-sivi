@@ -1,0 +1,46 @@
+== TCP/TCP6/UDP/UDP6 lines for 19132/19133/19140/19141 ==
+/proc/net/tcp6:   2: 00000000000000000000000000000000:4ABC 00000000000000000000000000000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0 115228479 1 0000000000000000 100 0 0 10 0
+/proc/net/tcp6:  11: 0000000000000000FFFF0000EA01A8C0:4ABC 0000000000000000FFFF00005301A8C0:BBD2 06 00000000:00000000 03:00000291 00000000     0        0 0 3 0000000000000000
+/proc/net/tcp6:  15: 0000000000000000FFFF0000EA01A8C0:4ABC 0000000000000000FFFF00005301A8C0:AF7A 06 00000000:00000000 03:000008DA 00000000     0        0 0 3 0000000000000000
+/proc/net/udp:  389: 56747164:4ABC 00000000:0000 07 00000000:00000000 00:00000000 00000000     0        0 115275074 2 0000000000000000 0     
+/proc/net/udp:  389: EA01A8C0:4ABC 00000000:0000 07 00000000:00000000 00:00000000 00000000     0        0 115275073 2 0000000000000000 0     
+/proc/net/udp6:  389: 5C117AFD0000E0A100000000577432B9:4ABC 00000000000000000000000000000000:0000 07 00000000:00000000 00:00000000 00000000     0        0 115275075 2 0000000000000000 0
+== UDP 7551 (LAN discovery, 0x1D7F) ==
+/proc/net/udp6: 1096: 00000000000000000000000000000000:1D7F 00000000000000000000000000000000:0000 07 00000000:00000000 00:00000000 00000000     0        0 115228477 2 0000000000000000 0
+== BDS / rootd processes ==
+ 17847  32259 root         2295176 ld-linux-aarch64.so.1
+ 32259      1 root           2308 bds_rootd
+== dragonfly processes (expected: none) ==
+(no dragonfly process)
+== /data/adb/service.d (expected: dragonfly.sh.disabled) ==
+total 34
+drwxr-xr-x 2 root root 3452 2026-12-31 20:28 .
+drwx------ 8 root root 3452 2026-12-15 17:44 ..
+-rwxr-xr-x 1 root root 1377 2026-12-15 17:52 dragonfly.sh.disabled
+-rwxr-xr-x 1 root root 2663 2026-12-13 11:10 nexus-adb.sh
+-rwxr-xr-x 1 root root  837 2026-10-19 06:27 nexus.sh
+-rwxr-xr-x 1 root root 9567 2026-12-13 10:32 vnm_5mhz_opt.sh
+-rwxr-xr-x 1 root root  317 2026-10-16 18:42 wifi-tun-route.sh
+== /data/adb/dragonfly (data kept, not running) ==
+total 26694
+drwxr-xr-x 6 root root     3452 2026-12-31 20:28 .
+drwx------ 8 root root     3452 2026-12-15 17:44 ..
+-rw-r--r-- 1 root root   716193 2026-12-15 17:52 cacert.pem
+-rw-r--r-- 1 root root      747 2026-12-15 17:44 config.toml
+-rwxr-xr-x 1 root root 26542242 2026-12-15 17:52 dragonfly
+-rw-r--r-- 1 root root     8213 2026-12-31 20:28 dragonfly.log
+drwxr-xr-x 2 root root     3452 2026-12-15 17:44 keys
+drwxr-xr-x 2 root root     3452 2026-12-15 17:52 players
+drwxr-xr-x 2 root root     3452 2026-12-15 17:44 resources
+-rwxr-xr-x 1 root root      413 2026-12-15 17:52 start.sh
+-rwxr-xr-x 1 root root      440 2026-12-15 17:52 stop.sh
+drwxr-xr-x 3 root root     3452 2026-12-15 17:52 world
+== listeners :4ABC owner (fd socket inodes) ==
+pid=17847 (bedrock_server)
+lrwx------ 1 root root 64 2026-12-31 21:11 17 -> socket:[115228477]
+lrwx------ 1 root root 64 2026-12-31 21:11 21 -> socket:[115228479]
+lrwx------ 1 root root 64 2026-12-31 21:11 37 -> socket:[115275073]
+lrwx------ 1 root root 64 2026-12-31 21:11 38 -> socket:[115275074]
+lrwx------ 1 root root 64 2026-12-31 21:11 39 -> socket:[115275075]
+pid=32259 (bds_rootd)
+lrwx------ 1 root root 64 2026-12-31 21:11 5 -> socket:[114970588]

@@ -1,0 +1,17 @@
+diff --git a/cmd/helix/main.go b/cmd/helix/main.go
+index 6d8a64f..e1a0882 100644
+--- a/cmd/helix/main.go
++++ b/cmd/helix/main.go
+@@ -109,6 +109,12 @@ func main() {
+ 	// keys/server_identity_key.pem so players do not have to trust the server
+ 	// again after every restart.
+ 	conf.NetherNet.SaveIdentityKey = true
++	// Local mod for the Android local server: Bedrock 1.26.70+ clients joining
++	// a LAN world from the Worlds tab send a NetherNet offer without an
++	// identity assertion. In offline mode nobody signs in to Xbox Live, so
++	// accept those offers as the login does; online mode still requires an
++	// identity.
++	conf.NetherNet.AllowAnonymous = !conf.OnlineMode
+ 	// Local mods for the Android local server: the Vein Miner + Tree Capitator
+ 	// and ZenXveda Java Regeneration Pro behaviour packs need the Script API,
+ 	// which Helix does not have. These compiled plugins do the same in Go.

@@ -1,0 +1,136 @@
+Import pack (.mcaddon / .mcpack) — sửa lỗi không import được VeinMiner + bds_rootd 1.4.1 (2027-01-01, đợt 5)
+====================================================================================================
+
+1. Nguyên nhân (điều tra file người dùng ở /sdcard/Download/Quick Share/)
+---------------------------------------------------------------------------
+a) VeinMiner_VanillaDrops_Collected_PoplarFixed.mcaddon (314.379 B)
+   Là ZIP dạng THƯ MỤC: VeinMiner_BP/manifest.json + VeinMiner_RP/manifest.json (không có
+   file .mcpack lồng bên trong). WorldImporter.importMcAddon cũ chỉ tìm ".mcpack" nên báo
+   "No .mcpack entries found in .mcaddon".
+   Manifest BP: name 'Vein Miner + Tree Capitator', uuid 58f06f71-ea71-423d-a6cc-1b40fdf015f9,
+   v1.1.0, modules data + script (entry scripts/main.js), dependency @minecraft/server 1.14.0.
+   Manifest RP: uuid 4b1e2871-0692-4665-84b5-f1f6f46210d5, v1.1.0, module resources.
+b) ZenXveda_Regeneration_Pro_v2.0.7.mcaddon (32.996 B)
+   Có 2 .mcpack lồng (RP + BP) nhưng header.name chứa mã màu § + khoảng trắng:
+   '§l§bZenXveda §aJava Regeneration §6Pro BP' / '... RP'.
+   App sanitize tên còn "§l§bZenXveda §aJava Regeneration §6Pro BP" (có khoảng trắng) →
+   rootd 1.4.0 COPYIN tách tham số theo khoảng trắng (split_ws) nên dest bị cắt tại khoảng
+   trắng đầu: mọi file ghi đè vào file rác packs/behavior_packs/§l§bZenXveda (944 B) /
+   packs/resource_packs/§l§bZenXveda (11.363 B); thư mục pack tạo bằng MKDIR thì rỗng.
+   Manifest BP: uuid 3f0dbd1d-4698-4d86-98d0-1c7820e47ff9, v2.0.7, module script
+   (entry scripts/index.js), dependency @minecraft/server 2.1.0. RP: uuid
+   6504f45a-74e9-43dd-addd-e441c6e9e8c9, v2.0.7, module resources.
+c) Lỗi tiềm ẩn cùng loại ở rootd 1.4.0: WRITE, RENAME, COPY, EXPORT cũng tách 2 tham số
+   theo khoảng trắng → WRITE "worlds/Bedrock level/world_behavior_packs.json" (world folder
+   "Bedrock level" có khoảng trắng) ghi sai chỗ; toggle pack / sửa file world thất bại.
+d) Helix tìm behavior pack ở <cwd>/behavior_packs (cwd = <base>/helix) trong khi app quản lý
+   pack ở <base>/packs/behavior_packs → kể cả khi bật pack, Helix không thấy.
+
+2. Đã sửa
+---------
+- native_bds/rootd/bds_rootd.cpp → 1.4.1: split_pair() ưu tiên TAB, fallback whitespace cũ
+  cho WRITE/RENAME/COPY/COPYIN/EXPORT (xem rootd_1.4.1_build_info.txt).
+- android_app/.../root/BdsRootClient.kt: chặn lệnh chứa \n/\r trong requestSync; gửi TAB cho
+  WRITE, RENAME, COPY, COPYIN, EXPORT.
+- android_app/.../data/WorldImporter.kt:
+  * importMcPack refactor → importPackDir(packRoot, fileName) (strip BOM manifest);
+  * importMcAddon hỗ trợ cả .mcpack lồng lẫn pack dạng thư mục qua findPackDirs(root) (tìm
+    thư mục có manifest.json, không đệ quy vào trong pack; root có manifest → chính nó);
+  * nhánh sniff ZIP không đúng đuôi cũng nhận findPackDirs;
+  * cleanPackName bỏ §. + control chars + gộp khoảng trắng → tên thư mục sạch
+    ("ZenXveda Java Regeneration Pro BP/RP"); sanitizeEntryName dùng cleanPackName;
+  * thông báo lỗi mới: "No .mcpack entries or pack folders (manifest.json) found in .mcaddon".
+- android_app/.../core/JsonExt.kt: parseJsonObject strip BOM.
+- android_app/.../data/PackManager.kt: tên hiển thị pack bỏ §. + gộp khoảng trắng.
+- root_daemon.sh (4 bản copy giống hệt, sha256 6a6806a8...eeda): ensure_layout khi MODE=helix
+  tạo symlink <base>/helix/behavior_packs → <base>/packs/behavior_packs (nếu chưa có).
+- APK debug universal 17.765.021 B, sha256
+  a7fac7c60068d2769277fdb53d8d0da07eadce9df376eb337215e94190ea31e8 (build 2027-01-01 07:27:22),
+  assets/root_daemon.sh trong APK sha256 6a6806a8...eeda; adb install -r OK.
+
+3. Kiểm chứng cô lập rootd 1.4.1 (evidence/pack_import_rootd_parse_test.txt)
+----------------------------------------------------------------------------
+- PING → version 1.4.1.
+- MKDIR "packs/behavior_packs/§l§bVein Miner BP"; COPYIN TAB với dest có space + § → file
+  đúng chỗ; LIST/READ đúng nội dung.
+- COPYIN legacy (không TAB) vẫn chạy.
+- WRITE TAB "worlds/Bedrock level/test.txt" → ghi đúng file trong folder có khoảng trắng;
+  WRITE legacy vẫn chạy.
+- RENAME/COPY/EXPORT TAB cho path có khoảng trắng đều OK; EXPORT tạo file đích "out file.txt".
+- Kết thúc: kill rootd test, xoá thư mục test.
+
+4. Kiểm chứng production qua UI app (RMX3235, rootd 1.4.1 pid 20154, helix bd6d95c0...)
+--------------------------------------------------------------------------------------
+- Dọn pack hỏng cũ: xoá 4 mục trong <base>/packs/{behavior,resource}_packs/ (file rác
+  §l§bZenXveda + 2 thư mục rỗng).
+- Mở app → Worlds & Packs → Import → SAF picker mở thư mục "Quick Share" (2 file .mcaddon).
+  (Picker DocumentsUI không nhận tap thường; điều hướng bằng DPAD_DOWN/DPAD_CENTER.)
+- Import VeinMiner .mcaddon (dạng thư mục, 2 pack):
+  UI: "Imported 2 pack(s): Imported behavior pack 'Vein Miner + Tree Capitator' (4 files).
+  Enable it for the active world in the Packs list. Imported resource pack 'Vein Miner +
+  Tree Capitator' (19 files). ..." (ảnh pack_import_vein_ui.png)
+  → packs/behavior_packs/Vein Miner + Tree Capitator/{manifest.json, pack_icon.png,
+    scripts/main.js, scripts/logic.js}
+  → packs/resource_packs/Vein Miner + Tree Capitator/{manifest.json, pack_icon.png,
+    texts/{en_US.lang,id_ID.lang,languages.json}, textures/ui/vm_*.png (5),
+    ui/{_ui_defs,hud_screen,inventory_screen,inventory_screen_pocket,stonecutter_screen,
+    stonecutter_screen_pocket,trade_2_screen,trade_2_screen_pocket}.json + uibt/quick_actions.ui}
+- Import ZenXveda .mcaddon (2 .mcpack lồng, tên có § + space):
+  UI: "Imported 2 pack(s): Imported behavior pack 'ZenXveda Java Regeneration Pro BP' (4
+  files). ... Imported resource pack 'ZenXveda Java Regeneration Pro RP' (13 files). ..."
+  (ảnh pack_import_zen_ui.png)
+  → packs/behavior_packs/ZenXveda Java Regeneration Pro BP/{manifest.json, pack_icon.png,
+    scripts/index.js, scripts/PlayerTracker.js}
+  → packs/resource_packs/ZenXveda Java Regeneration Pro RP/ (13 file: manifest, pack_icon,
+    subpacks/default/pack_icon.png, subpacks/full_animation/ui/zxregen.json,
+    subpacks/only_regen/ui/zx_saturation.json, subpacks/only_sat/textures/ui/heart_flash.png,
+    subpacks/only_sat/ui/zxregen.json, textures/ui/{heart_flash,zx_saturation}.png,
+    ui/{_ui_defs,hud_screen,zx_saturation,zxregen}.json)
+  → Không còn file rác §l§bZenXveda nào; tên hiển thị sạch (bỏ §).
+- Bật cả 4 pack cho world active "Bedrock level" bằng switch trong tab Packs (ảnh
+  pack_import_enabled_ui.png, dump app_ui_packs_enabled.xml + _texts.txt). App báo
+  "Enabled '<tên>' for world 'Bedrock level'. Restart the loader to apply."
+  → worlds/Bedrock level/world_behavior_packs.json: 58f06f71... [1,1,0] + 3f0dbd1d... [2,0,7]
+  → worlds/Bedrock level/world_resource_packs.json: 4b1e2871... [1,1,0] + 6504f45a... [2,0,7]
+  (WRITE TAB ghi đúng file trong folder có khoảng trắng.)
+- Symlink do root_daemon.sh tạo lúc start rootd 1.4.1:
+  <base>/helix/behavior_packs -> /data/local/tmp/native_bds/packs/behavior_packs (07:26).
+- RESTART helix qua rootd (07:38:32 +07, 0 player) → loader.log (device_state_packs.txt):
+  00:38:34.876Z "Behaviour pack" place=0 name="Vein Miner + Tree Capitator"
+    id=58f06f71-ea71-423d-a6cc-1b40fdf015f9 version=1.1.0 path="behavior_packs/Vein Miner + Tree Capitator"
+  00:38:34.876Z "Behaviour pack" place=1 name="§l§bZenXveda §aJava Regeneration §6Pro BP"
+    id=3f0dbd1d-4698-4d86-98d0-1c7820e47ff9 version=2.0.7 path="behavior_packs/ZenXveda Java Regeneration Pro BP"
+  00:38:39.157Z "World opened" dir="worlds/Bedrock level" new=false type=vanilla
+  00:38:40.436Z "Server started" (không có cảnh báo/lỗi khi nạp pack)
+  CONSOLE list: 0/10 players.
+  → Helix đã thật sự mở được cả 2 behavior pack từ world_behavior_packs.json qua symlink.
+
+5. Giới hạn quan trọng (nói rõ với người dùng)
+---------------------------------------------
+- Cả VeinMiner và ZenXveda đều là pack dùng Minecraft Script API (@minecraft/server):
+  VeinMiner BP module 'script' scripts/main.js (dep @minecraft/server 1.14.0);
+  ZenXveda BP module 'script' scripts/index.js (dep @minecraft/server 2.1.0).
+- Helix commit hiện tại (d750f8b9, 1.26.70) CHỈ đọc behavior pack rất hẹp: pack.go mở pack
+  theo UUID, host.LoadFunctions() nạp file functions + LoadDialogues() nạp NPC dialogue.
+  KHÔNG có Script API/engine JavaScript, không có entity behavior/loot/recipe.
+- Vì vậy: import thành công, pack hiện trong danh sách, bật ON, ghi đúng
+  world_behavior_packs.json, Helix "Behaviour pack" log thấy pack — nhưng vào game
+  sẽ KHÔNG có hiệu ứng veinminer / regeneration thực sự (script không chạy).
+  Muốn có hiệu ứng thật cần Helix hỗ trợ Script API (@minecraft/server) hoặc viết Go plugin
+  trong source Helix rồi build lại binary (repo này chưa làm).
+- Resource pack (RP) import + ghi world_resource_packs.json OK nhưng Helix chưa gửi resource
+  pack cho client (network.Config.Packs không được set trong cmd/helix) → RP chưa có hiệu lực
+  hiển thị trong game.
+- Pack chỉ dùng functions + NPC dialogue (không script) thì Helix sẽ nạp thực sự.
+
+6. File bằng chứng trong thư mục này
+------------------------------------
+- rootd_1.4.1_build_info.txt            kích thước/sha256 rootd 1.4.1 (2 ABI) + thay đổi
+- pack_import_rootd_parse_test.txt      output test cô lập TAB/legacy (space + §)
+- device_state_packs.txt                trạng thái production: tiến trình, sha256, symlink,
+                                        cây pack, world json, loader.log (restart nạp pack),
+                                        rootd.log (deploy 1.4.1)
+- pack_import_vein_ui.png               UI app sau khi import VeinMiner (2 pack)
+- pack_import_zen_ui.png                UI app sau khi import ZenXveda (2 pack, tên sạch)
+- pack_import_enabled_ui.png            UI app 4 pack đều ON cho world Bedrock level
+- app_ui_packs_enabled.xml / _texts.txt dump uiautomator + text sau khi bật đủ 4 pack

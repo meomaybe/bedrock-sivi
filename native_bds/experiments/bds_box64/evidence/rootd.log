@@ -1,0 +1,27 @@
+[2026-12-30 21:20:43.039][rootd] termination signal received, stopping loader ...
+[2026-12-30 21:20:43.039][rootd] bds_rootd exiting
+[2026-12-30 21:20:43.516][rootd] bds_rootd 1.0.0 starting: base=/data/local/tmp/native_bds socket=/data/data/com.bedrock.localbds/files/rootd.sock peer_uid=10193 mode=headless
+[2026-12-30 21:20:43.518][rootd] listening on /data/data/com.bedrock.localbds/files/rootd.sock (token file /data/data/com.bedrock.localbds/files/rootd.token)
+[2026-12-30 21:20:53.107][rootd] spawned loader pid=12426 mode=headless
+[2026-12-30 21:20:53.149][rootd] loader pid=12426 exited, code=1
+[2026-12-31 18:46:19.356][rootd] spawned loader pid=19447 mode=headless
+[2026-12-31 18:46:19.444][rootd] loader pid=19447 exited, code=1
+[2026-12-31 18:46:36.774][rootd] spawned loader pid=19576 mode=headless
+[2026-12-31 18:46:36.818][rootd] loader pid=19576 exited, code=1
+[2026-12-31 18:46:39.343][rootd] spawned loader pid=19643 mode=headless
+[2026-12-31 18:46:39.880][rootd] loader pid=19643 exited, code=1
+[2026-12-31 20:05:41.585][rootd] termination signal received, stopping loader ...
+[2026-12-31 20:05:41.591][rootd] bds_rootd exiting
+[2026-12-31 20:05:43.405][rootd] bds_rootd 1.1.0 starting: base=/data/local/tmp/native_bds socket=/data/data/com.bedrock.localbds/files/rootd.sock peer_uid=10193 mode=box64
+[2026-12-31 20:05:43.407][rootd] listening on /data/data/com.bedrock.localbds/files/rootd.sock (token file /data/data/com.bedrock.localbds/files/rootd.token)
+[2026-12-31 20:06:07.748][rootd] synced server.properties -> /data/local/tmp/native_bds/bdsbox/bds/server.properties
+[2026-12-31 20:06:07.750][rootd] spawned box64 BDS pid=9691 cwd=/data/local/tmp/native_bds/bdsbox/bds
+[2026-12-31 20:13:12.419][rootd] termination signal received, stopping loader ...
+[2026-12-31 20:13:20.507][rootd] loader pid=9691 exited, code=0
+[2026-12-31 20:13:20.507][rootd] stop_loader ctl=1 sigterm=0 sigkill=0 exited=1
+[2026-12-31 20:13:20.508][rootd] stop result: {"ok":true,"stopped":true,"was_running":true,"ctl_stop_sent":true,"sigterm_sent":false,"sigkill_sent":false,"exit_code":0,"ctl_response":"box64: sent 'stop' to BDS stdin"}
+[2026-12-31 20:13:20.509][rootd] bds_rootd exiting
+[2026-12-31 20:13:22.077][rootd] bds_rootd 1.1.0 starting: base=/data/local/tmp/native_bds socket=/data/data/com.bedrock.localbds/files/rootd.sock peer_uid=10193 mode=box64
+[2026-12-31 20:13:22.079][rootd] listening on /data/data/com.bedrock.localbds/files/rootd.sock (token file /data/data/com.bedrock.localbds/files/rootd.token)
+[2026-12-31 20:13:28.230][rootd] synced server.properties -> /data/local/tmp/native_bds/bdsbox/bds/server.properties
+[2026-12-31 20:13:28.231][rootd] spawned box64 BDS pid=14710 cwd=/data/local/tmp/native_bds/bdsbox/bds

@@ -1,0 +1,2142 @@
+diff --git a/server/network/inside.go b/server/network/inside.go
+index 33d9cd1..509ad32 100644
+--- a/server/network/inside.go
++++ b/server/network/inside.go
+@@ -5,7 +5,7 @@ import (
+ 	"sync/atomic"
+ 
+ 	"github.com/helix-bedrock/helix/internal/inside"
+-	"github.com/helix-bedrock/nethernet/discovery"
++	"github.com/helix-bedrock/helix/server/network/lan"
+ )
+ 
+ // NetherNetInside is the private state of a NetherNet transport that the tests in test/ look at.
+@@ -15,7 +15,7 @@ type NetherNetInside struct {
+ 	// Nonce is the nonce the server's own signaling gives out, which the LAN answer repeats.
+ 	Nonce func() string
+ 	// LAN answers players on this network, nil if that is off.
+-	LAN *discovery.Listener
++	LAN *lan.Listener
+ 	// SetSignedIn says whether the server is signed in, which the server list shows.
+ 	SetSignedIn func(in bool)
+ }
+diff --git a/server/network/lan/binary.go b/server/network/lan/binary.go
+new file mode 100644
+index 0000000..6ec8945
+--- /dev/null
++++ b/server/network/lan/binary.go
+@@ -0,0 +1,121 @@
++package lan
++
++import (
++	"bytes"
++	"crypto/aes"
++	"crypto/sha256"
++	"encoding/binary"
++	"fmt"
++	"io"
++
++	"github.com/andreburgaud/crypt2go/ecb"
++	"github.com/andreburgaud/crypt2go/padding"
++)
++
++// key is the encryption key used for packets transmitted during LAN discovery.
++var key = sha256.Sum256(binary.LittleEndian.AppendUint64(nil, 0xdeadbeef)) // 0xdeadbeef is also referenced as Application ID
++
++// block is the AES cipher for key. It is read-only, so it is made once rather than per packet.
++var block, _ = aes.NewCipher(key[:])
++
++// encrypt encrypts the content of the bytes using AES-ECB with PKCS7 padding.
++func encrypt(src []byte) []byte {
++	mode := ecb.NewECBEncrypter(block)
++	pkcs7 := padding.NewPkcs7Padding(block.BlockSize())
++	src, _ = pkcs7.Pad(src)
++	dst := make([]byte, len(src))
++	mode.CryptBlocks(dst, src)
++	return dst
++}
++
++// decrypt decrypts the content of the bytes using AES-ECB with PKCS7 padding.
++func decrypt(src []byte) ([]byte, error) {
++	if len(src) == 0 || len(src)%block.BlockSize() != 0 {
++		return nil, fmt.Errorf("invalid ciphertext length: %d", len(src))
++	}
++	mode := ecb.NewECBDecrypter(block)
++	dst := make([]byte, len(src))
++	mode.CryptBlocks(dst, src)
++	pkcs7 := padding.NewPkcs7Padding(block.BlockSize())
++	dst, err := pkcs7.Unpad(dst)
++	if err != nil {
++		return nil, fmt.Errorf("unpad: %w", err)
++	}
++	return dst, nil
++}
++
++func writeBool(buf *bytes.Buffer, v bool) {
++	if v {
++		buf.WriteByte(1)
++		return
++	}
++	buf.WriteByte(0)
++}
++
++func readBool(r io.ByteReader) (bool, error) {
++	b, err := r.ReadByte()
++	return b != 0, err
++}
++
++func writeString(buf *bytes.Buffer, s string) {
++	writeVaruint32(buf, uint32(len(s)))
++	buf.WriteString(s)
++}
++
++func readString(buf *bytes.Buffer) (string, error) {
++	length, err := readVaruint32(buf)
++	if err != nil {
++		return "", err
++	}
++	if int(length) > buf.Len() {
++		return "", fmt.Errorf("string length %d exceeds remaining %d bytes", length, buf.Len())
++	}
++	b := make([]byte, length)
++	if _, err := io.ReadFull(buf, b); err != nil {
++		return "", err
++	}
++	return string(b), nil
++}
++
++func writeVarint32(buf *bytes.Buffer, v int32) {
++	u := uint32(v) << 1
++	if v < 0 {
++		u = ^u
++	}
++	writeVaruint32(buf, u)
++}
++
++func readVarint32(r io.ByteReader) (int32, error) {
++	u, err := readVaruint32(r)
++	if err != nil {
++		return 0, err
++	}
++	v := int32(u >> 1)
++	if u&1 != 0 {
++		v = ^v
++	}
++	return v, nil
++}
++
++func writeVaruint32(buf *bytes.Buffer, v uint32) {
++	for v >= 0x80 {
++		buf.WriteByte(byte(v) | 0x80)
++		v >>= 7
++	}
++	buf.WriteByte(byte(v))
++}
++
++func readVaruint32(r io.ByteReader) (uint32, error) {
++	var v uint32
++	for i := uint(0); i < 35; i += 7 {
++		b, err := r.ReadByte()
++		if err != nil {
++			return 0, err
++		}
++		v |= uint32(b&0x7f) << i
++		if b&0x80 == 0 {
++			return v, nil
++		}
++	}
++	return 0, fmt.Errorf("varuint32 did not terminate after 5 bytes")
++}
+diff --git a/server/network/lan/doc.go b/server/network/lan/doc.go
+new file mode 100644
+index 0000000..31a9582
+--- /dev/null
++++ b/server/network/lan/doc.go
+@@ -0,0 +1,15 @@
++// Package lan implements Minecraft: Bedrock Edition's LAN discovery and
++// signalling protocol, including the reliable packets that 1.26.70 added.
++//
++// Helix's NetherNet transport speaks this protocol next to its HTTP signalling
++// so that worlds on the same network show up in the client's Worlds tab. It is
++// a port of github.com/df-mc/go-nethernet/discovery at 0bc476b, with reliable
++// LAN signals from #82 and the packet length and peer expiry fixes of #67 and
++// #64, because the github.com/helix-bedrock/nethernet fork pinned by go.mod
++// predates them. The directed-broadcast and IPv6 multicast senders of #67 are
++// not ported: Helix answers LAN requests and only sends requests when used as a
++// client. Helix's local-network filter, peer cap and LocalAddr are kept.
++//
++// API: internal (Helix uses it for LAN signalling; nethernet owns the public
++// discovery package).
++package lan
+diff --git a/server/network/lan/handle.go b/server/network/lan/handle.go
+new file mode 100644
+index 0000000..4915e1b
+--- /dev/null
++++ b/server/network/lan/handle.go
+@@ -0,0 +1,146 @@
++package lan
++
++import (
++	"fmt"
++	"net"
++	"strconv"
++	"time"
++
++	"github.com/helix-bedrock/nethernet"
++)
++
++// handlePacket handles a packet data received from the remote network. An addr will be mapped
++// for the NetherNet ID for future use in [Listener.Signal], if decoding was successful.
++func (l *Listener) handlePacket(data []byte, addr net.Addr) error {
++	if !l.isLocal(addr) {
++		// Not decrypted, not answered, not logged: there may be very many.
++		return nil
++	}
++	pk, h, err := unmarshal(data)
++	if err != nil {
++		return fmt.Errorf("decode: %w", err)
++	}
++
++	senderID := h.SenderID
++	if senderID == l.conf.NetworkID {
++		return nil
++	}
++
++	// Like vanilla, only responses and messages from a non-zero sender locate a peer.
++	if _, request := pk.(*RequestPacket); !request && senderID != 0 {
++		now := time.Now()
++		l.addressesMu.Lock()
++		l.deleteInactiveAddressesLocked(now)
++		if _, ok := l.addresses[senderID]; ok || len(l.addresses) < maxPeers {
++			l.addresses[senderID] = address{networkID: senderID, version: h.Version, t: now, addr: addr}
++		}
++		l.addressesMu.Unlock()
++	}
++
++	switch pk := pk.(type) {
++	case *RequestPacket:
++		err = l.handleRequest(addr)
++	case *ResponsePacket:
++		err = l.handleResponse(pk, senderID)
++	case *MessagePacket:
++		err = l.handleMessage(pk, senderID)
++	case *ReliablePacket:
++		err = l.handleReliable(pk, h, addr)
++	case *AcknowledgementPacket:
++		l.handleAcknowledgement(pk, senderID)
++	default:
++		err = fmt.Errorf("unknown packet: %T", pk)
++	}
++
++	return err
++}
++
++// handleRequest responds to a RequestPacket with a ResponsePacket containing the pongData. A Listener
++// without pongData hosts nothing and ignores it.
++func (l *Listener) handleRequest(addr net.Addr) error {
++	data := l.pongData.Load()
++	if data == nil {
++		return nil
++	}
++	if err := l.write(&ResponsePacket{
++		ApplicationData: *data,
++	}, addr); err != nil {
++		return fmt.Errorf("write response: %w", err)
++	}
++	return nil
++}
++
++// responseLifetime is how long vanilla keeps a LAN world listed after its latest response.
++const responseLifetime = 5 * time.Second
++
++// response is one server's latest application data and when it arrived.
++type response struct {
++	data []byte
++	t    time.Time
++}
++
++// handleResponse records a server's ApplicationData and when it arrived.
++func (l *Listener) handleResponse(pk *ResponsePacket, senderID uint64) error {
++	l.responsesMu.Lock()
++	if _, ok := l.responses[senderID]; ok || len(l.responses) < maxPeers {
++		l.responses[senderID] = response{data: pk.ApplicationData, t: time.Now()}
++	}
++	l.responsesMu.Unlock()
++
++	return nil
++}
++
++// handleMessage handles a MessagePacket sent from the remote NetherNet network.
++// It discards the packet if the Data is "Ping" or empty, otherwise decodes them as a [nethernet.Signal].
++func (l *Listener) handleMessage(pk *MessagePacket, senderID uint64) error {
++	if pk.RecipientID != l.conf.NetworkID {
++		return nil
++	}
++	if pk.Data == messagePing || pk.Data == "" {
++		return nil
++	}
++
++	signal := &nethernet.Signal{}
++	if err := signal.UnmarshalText([]byte(pk.Data)); err != nil {
++		return fmt.Errorf("decode signal: %w", err)
++	}
++	signal.NetworkID = strconv.FormatUint(senderID, 10)
++
++	l.notifiersMu.RLock()
++	notifiers := make([]nethernet.Notifier, 0, len(l.notifiers))
++	for _, n := range l.notifiers {
++		notifiers = append(notifiers, n)
++	}
++	l.notifiersMu.RUnlock()
++	for _, n := range notifiers {
++		_ = n.NotifySignal(signal)
++	}
++
++	return nil
++}
++
++// deleteInactiveAddressesLocked forgets peers silent for addressLifetime, as vanilla
++// does whenever it updates or reads its address table. addressesMu must be held.
++func (l *Listener) deleteInactiveAddressesLocked(now time.Time) {
++	for id, a := range l.addresses {
++		if now.Sub(a.t) >= addressLifetime {
++			delete(l.addresses, id)
++		}
++	}
++}
++
++// addressLifetime is how long vanilla keeps a LAN peer's address after its last response or message.
++const addressLifetime = time.Minute
++
++// address encapsulates a mapping for NetherNet IDs and the UDP address responsible for sending
++// packets. It is used for signaling a NetherNet network with an ID in [Listener.Signal].
++type address struct {
++	// networkID is the NetherNet network ID in packets sent from the addr.
++	networkID uint64
++	// version is the Header.Version of the last packet received from networkID.
++	version uint64
++	// t is the last timestamp that the packet was received from the addr with networkID.
++	t time.Time
++	// addr is the UDP address known for sending packets with the networkID.
++	addr net.Addr
++}
+diff --git a/server/network/lan/listener.go b/server/network/lan/listener.go
+new file mode 100644
+index 0000000..269d486
+--- /dev/null
++++ b/server/network/lan/listener.go
+@@ -0,0 +1,500 @@
++package lan
++
++import (
++	"context"
++	"crypto/rand"
++	"encoding/binary"
++	"errors"
++	"fmt"
++	"log/slog"
++	"maps"
++	"net"
++	"net/netip"
++	"strconv"
++	"strings"
++	"sync"
++	"sync/atomic"
++	"time"
++
++	"github.com/helix-bedrock/nethernet"
++)
++
++// ListenConfig holds settings for a discovery Listener.
++type ListenConfig struct {
++	// NetworkID specifies the network ID for the NetherNet network being announced to the clients in the
++	// same network. In NetherNet, it is explicitly defined as a string, but in LAN discovery it is sent as an uint8.
++	NetworkID uint64
++
++	// BroadcastAddress specifies the UDP address request packets are sent to. If nil, they go to the
++	// IPv4 limited broadcast address on [DefaultPort].
++	BroadcastAddress *net.UDPAddr
++
++	// DisableRequests stops the Listener sending request packets, for one that only announces a server.
++	// Whatever its port, a Listener answers requests once [Listener.ServerData] or [Listener.PongData] is set.
++	DisableRequests bool
++
++	// AllowPublic takes packets from any address. By default only those that can come from this
++	// network are taken (see the note on local addresses), so a server reachable from the
++	// internet cannot be used to reflect replies at a forged address.
++	AllowPublic bool
++
++	// Log is used for logging messages at various levels.
++	Log *slog.Logger
++}
++
++// listenAddress is the address to bind for the one given to Listen: an empty one means any free port
++// on every interface.
++func listenAddress(addr string) string {
++	if addr == "" {
++		return ":0"
++	}
++	return addr
++}
++
++// randomUint64 returns a random uint64 for a network ID or nonce.
++func randomUint64() (uint64, error) {
++	var b [8]byte
++	if _, err := rand.Read(b[:]); err != nil {
++		return 0, err
++	}
++	return binary.LittleEndian.Uint64(b[:]), nil
++}
++
++// Listen starts listening on the specified address. For servers, it should be typically composed for using port
++// 7551 to respond from request packets broadcasted from clients. For clients, it can be an empty string or any
++// address with any port, as it doesn't need to response with other clients; when you expect that port 7551 is
++// already in use by the game itself, you might want to specify the address in this way.
++func (conf ListenConfig) Listen(addr string) (*Listener, error) {
++	if conf.Log == nil {
++		conf.Log = slog.Default()
++	}
++	if conf.NetworkID == 0 {
++		id, err := randomUint64()
++		if err != nil {
++			return nil, fmt.Errorf("lan network id: %w", err)
++		}
++		conf.NetworkID = id
++	}
++	conn, err := net.ListenPacket("udp", listenAddress(addr))
++	if err != nil {
++		return nil, err
++	}
++
++	localAddr, ok := conn.LocalAddr().(*net.UDPAddr)
++	if !ok {
++		_ = conn.Close()
++		return nil, fmt.Errorf("unexpected local address type %T", conn.LocalAddr())
++	}
++
++	if conf.DisableRequests {
++		conf.BroadcastAddress = nil
++	} else if conf.BroadcastAddress == nil && localAddr.Port != DefaultPort {
++		// If the port for the address is 7551, it means no applications are listening on this network
++		// and server discovery using limited broadcast on net.IPv4bcast is not meaningful.
++		conf.BroadcastAddress = &net.UDPAddr{
++			IP:   net.IPv4bcast,
++			Port: DefaultPort,
++		}
++	}
++
++	nonce, err := randomUint64()
++	if err != nil {
++		_ = conn.Close()
++		return nil, fmt.Errorf("lan nonce: %w", err)
++	}
++	l := &Listener{
++		conn: conn,
++
++		conf: conf,
++
++		addresses: make(map[uint64]address),
++
++		notifiers: make(map[uint32]nethernet.Notifier),
++		responses: make(map[uint64]response),
++
++		nonce:    nonce,
++		received: make(map[reliableKey]time.Time),
++
++		closed: make(chan struct{}),
++	}
++	if !conf.AllowPublic {
++		l.networks = localPrefixes()
++	}
++
++	go l.listen()
++	if !conf.DisableRequests && conf.BroadcastAddress != nil {
++		go l.background()
++	}
++
++	return l, nil
++}
++
++// DefaultPort is the port used for LAN discovery in Minecraft: Bedrock Edition.
++// Servers should listen on this port to receive RequestPacket broadcasted from clients.
++const DefaultPort = 7551
++
++// Listener represents a listener for LAN discovery. It uses UDP as the underlying protocol
++// and allows both discovering servers on the network using broadcast or announcing servers
++// to the clients in the network.
++type Listener struct {
++	conn net.PacketConn
++
++	// conf is the ListenConfig used for [ListenConfig.Listen].
++	conf ListenConfig
++	// networks are this host's networks, from which packets are taken.
++	networks []netip.Prefix
++
++	// pongData atomically stores the application data for responding to the clients
++	// broadcasting RequestPacket with a ResponsePacket containing the same data.
++	// Since it is specific to applications, it is not represented in ServerData
++	// and instead []byte.
++	pongData atomic.Pointer[[]byte]
++
++	// addresses maps NetherNet network IDs to the UDP address that last sent a
++	// response or message, with its time for expiry. It is guarded by addressesMu.
++	addresses   map[uint64]address
++	addressesMu sync.RWMutex
++
++	// notifyCount counts the total notifiers registered for the Listener.
++	// It is used as the ID for notifiers and should not be decreased at all.
++	// notifyCount should be atomically accessed by holding a lock on notifiersMu.
++	notifyCount uint32
++	notifiers   map[uint32]nethernet.Notifier
++	notifiersMu sync.RWMutex
++
++	// responses maps NetherNet network IDs to the application data each server
++	// last answered with, and when.
++	responses   map[uint64]response
++	responsesMu sync.RWMutex
++
++	// nonce and sequence identify each ReliablePacket sent by the Listener.
++	nonce    uint64
++	sequence atomic.Uint64
++	// pending holds the reliableKey of each ReliablePacket sent that is not acknowledged yet.
++	pending sync.Map
++	// received holds the time each ReliablePacket first arrived. Only the listen goroutine uses it.
++	received map[reliableKey]time.Time
++
++	// closed is a channel that is closed when the Listener closes.
++	closed chan struct{}
++	// once ensures the Listener is closed only once.
++	once sync.Once
++}
++
++// Signal sends a NetherNet signal to the corresponding address for the network ID.
++// A peer that supports [ReliablePacket] is sent one, which is repeated in the background until it
++// is acknowledged. An older peer is sent a single [MessagePacket].
++func (l *Listener) Signal(ctx context.Context, signal *nethernet.Signal) error {
++	select {
++	case <-ctx.Done():
++		return context.Cause(ctx)
++	case <-l.closed:
++		return net.ErrClosed
++	default:
++		networkID, err := strconv.ParseUint(signal.NetworkID, 10, 64)
++		if err != nil {
++			return fmt.Errorf("parse network ID as uint64: %w", err)
++		}
++
++		l.addressesMu.Lock()
++		l.deleteInactiveAddressesLocked(time.Now())
++		addr, ok := l.addresses[networkID]
++		l.addressesMu.Unlock()
++
++		if !ok {
++			return fmt.Errorf("no address found for network ID: %d", networkID)
++		}
++
++		msg := &MessagePacket{
++			RecipientID: networkID,
++			Data:        signal.String(),
++		}
++		if addr.version == 0 {
++			return l.write(msg, addr.addr)
++		}
++		return l.writeReliable(msg, addr.addr)
++	}
++}
++
++// Notify registers n to receive incoming NetherNet signals.
++func (l *Listener) Notify(n nethernet.Notifier) func() {
++	if n == nil {
++		// Nothing to notify: register nothing instead of panicking.
++		return func() {}
++	}
++	l.notifiersMu.Lock()
++	i := l.notifyCount
++	l.notifiers[i] = n
++	l.notifyCount++
++	l.notifiersMu.Unlock()
++
++	return sync.OnceFunc(func() {
++		l.notifiersMu.Lock()
++		delete(l.notifiers, i)
++		l.notifiersMu.Unlock()
++	})
++}
++
++// LocalAddr returns the UDP address the Listener is on.
++func (l *Listener) LocalAddr() net.Addr { return l.conn.LocalAddr() }
++
++// Context returns a context that is canceled when the Listener is closed.
++func (l *Listener) Context() context.Context {
++	return listenerContext{l.closed}
++}
++
++// Credentials returns a nil *nethernet.Credentials with a nil error if the Listener is not closed.
++func (l *Listener) Credentials(context.Context) (*nethernet.Credentials, error) {
++	select {
++	case <-l.closed:
++		return nil, net.ErrClosed
++	default:
++		return nil, nil
++	}
++}
++
++// NetworkID returns the numerical NetherNet network ID for the Listener in string form.
++func (l *Listener) NetworkID() string {
++	return strconv.FormatUint(l.conf.NetworkID, 10)
++}
++
++// Responses returns the application data of servers that answered a RequestPacket sent to
++// [ListenConfig.BroadcastAddress] within the last five seconds, as vanilla lists LAN worlds.
++func (l *Listener) Responses() map[uint64][]byte {
++	return l.responsesAt(time.Now())
++}
++
++// responsesAt drops responses older than responseLifetime at now and returns the rest.
++func (l *Listener) responsesAt(now time.Time) map[uint64][]byte {
++	l.responsesMu.Lock()
++	defer l.responsesMu.Unlock()
++	maps.DeleteFunc(l.responses, func(_ uint64, r response) bool {
++		return now.Sub(r.t) > responseLifetime
++	})
++	responses := make(map[uint64][]byte, len(l.responses))
++	for id, r := range l.responses {
++		responses[id] = r.data
++	}
++	return responses
++}
++
++// listen continuously reads packets received in the conn and calls handlePacket.
++func (l *Listener) listen() {
++	b := make([]byte, maxUDPPacketSize)
++	for {
++		n, addr, err := l.conn.ReadFrom(b)
++		if err != nil {
++			if !errors.Is(err, net.ErrClosed) {
++				l.conf.Log.Error("error reading from conn", slog.Any("error", err))
++			}
++			_ = l.Close()
++			return
++		}
++		if err := l.handlePacket(b[:n], addr); err != nil {
++			l.conf.Log.Error("error handling packet", slog.Any("error", err), "from", addr)
++		}
++	}
++}
++
++// maxUDPPacketSize is 65,535 bytes, the maximum UDP payload size.
++const maxUDPPacketSize = 65535
++
++// write marshals pk with the Listener's network ID and sends it to addr.
++func (l *Listener) write(pk Packet, addr net.Addr) error {
++	_, err := l.conn.WriteTo(Marshal(pk, l.conf.NetworkID), addr)
++	return err
++}
++
++// ServerData stores the ServerData for responding to the clients broadcasting
++// RequestPacket with a ResponsePacket containing the binary representation.
++func (l *Listener) ServerData(d *ServerData) {
++	b, err := d.MarshalBinary()
++	if err != nil {
++		if l.conf.Log != nil {
++			l.conf.Log.Error("error marshaling server data", slog.Any("error", err))
++		}
++		return
++	}
++	l.pongData.Store(&b)
++}
++
++// PongData sets the application data contained in ResponsePacket in response
++// to clients broadcasting RequestPacket. It currently decodes the data as a
++// pong data from Minecraft listeners.
++func (l *Listener) PongData(b []byte) {
++	parts := strings.Split(string(b), ";")
++	if len(parts) < 9 {
++		l.conf.Log.Error("unexpected pong data format", slog.String("data", string(b)))
++		return
++	}
++	players, _ := strconv.ParseInt(parts[4], 10, 32)
++	maxPlayers, _ := strconv.ParseInt(parts[5], 10, 32)
++	gameType, ok := parsePongGameType(parts[8])
++	if !ok {
++		l.conf.Log.Debug("unexpected pong game type", slog.String("gametype", parts[8]))
++	}
++
++	d := &ServerData{
++		ServerName:            parts[1],
++		LevelName:             parts[7],
++		GameType:              gameType,
++		PlayerCount:           int32(players),
++		MaxPlayerCount:        int32(maxPlayers),
++		EditorWorld:           false,
++		Hardcore:              false,
++		AcceptsOnlineAuth:     true,
++		AcceptsSelfSignedAuth: true,
++		ConnectionType:        4,
++	}
++	l.ServerData(d)
++}
++
++// Game type names of a RakNet pong, as vanilla writes them.
++const (
++	pongGameTypeSurvival  = "survival"
++	pongGameTypeCreative  = "creative"
++	pongGameTypeAdventure = "adventure"
++)
++
++// parsePongGameType converts the game type string from the pong data to its int32 representation.
++// Returns 0 and false if the game type is not valid.
++func parsePongGameType(v string) (int32, bool) {
++	switch strings.ToLower(strings.TrimSpace(v)) {
++	case pongGameTypeSurvival:
++		return GameTypeSurvival, true
++	case pongGameTypeCreative:
++		return GameTypeCreative, true
++	case pongGameTypeAdventure:
++		return GameTypeAdventure, true
++	}
++	return 0, false
++}
++
++// Close closes the Listener. Any notifiers registered to the Listener will be stopped.
++func (l *Listener) Close() (err error) {
++	l.once.Do(func() {
++		close(l.closed)
++		err = l.conn.Close()
++
++		l.notifiersMu.Lock()
++		clear(l.notifiers)
++		l.notifiersMu.Unlock()
++	})
++	return err
++}
++
++// requestInterval is how often vanilla broadcasts a RequestPacket to find LAN servers.
++const requestInterval = 2 * time.Second
++
++// background broadcasts a RequestPacket at vanilla's 2 second interval until the Listener closes.
++func (l *Listener) background() {
++	ticker := time.NewTicker(requestInterval)
++	defer ticker.Stop()
++	_ = l.sendRequest(l.conf.BroadcastAddress)
++	for {
++		select {
++		case <-l.closed:
++			return
++		case <-ticker.C:
++			_ = l.sendRequest(l.conf.BroadcastAddress)
++		}
++	}
++}
++
++// sendRequest sends a RequestPacket to addr and logs a failure.
++func (l *Listener) sendRequest(addr *net.UDPAddr) error {
++	err := l.write(&RequestPacket{}, addr)
++	if err != nil && !errors.Is(err, net.ErrClosed) {
++		l.conf.Log.Debug("error broadcasting request", slog.Any("to", addr), slog.Any("error", err))
++	}
++	return err
++}
++
++// listenerContext implements [context.Context] for a Listener.
++type listenerContext struct{ closed <-chan struct{} }
++
++// Deadline returns the zero [time.Time] and false, indicating that deadlines are not used.
++func (listenerContext) Deadline() (zero time.Time, ok bool) {
++	return zero, false
++}
++
++// Done returns a channel that is closed when the Listener has been closed.
++func (ctx listenerContext) Done() <-chan struct{} {
++	return ctx.closed
++}
++
++// Err returns [net.ErrClosed] if the Listener has been closed. Returns nil otherwise.
++func (ctx listenerContext) Err() error {
++	select {
++	case <-ctx.closed:
++		return net.ErrClosed
++	default:
++		return nil
++	}
++}
++
++// Value returns nil for any key, as no values are associated with the context.
++func (listenerContext) Value(any) any {
++	return nil
++}
++
++const (
++	// maxPeers is how many senders a Listener remembers at once. Senders choose their own IDs, so
++	// without it one host could fill memory with made-up ones.
++	maxPeers = 1024
++)
++
++// sharedAddressSpace is 100.64.0.0/10, used by carrier NAT and by VPNs such as Tailscale.
++var sharedAddressSpace = netip.PrefixFrom(netip.AddrFrom4([4]byte{100, 64, 0, 0}), 10)
++
++// localPrefixes are the networks of this host's interfaces.
++func localPrefixes() []netip.Prefix {
++	addrs, err := net.InterfaceAddrs()
++	if err != nil {
++		return nil
++	}
++	var out []netip.Prefix
++	for _, a := range addrs {
++		n, ok := a.(*net.IPNet)
++		if !ok {
++			continue
++		}
++		ip, ok := netip.AddrFromSlice(n.IP)
++		if !ok {
++			continue
++		}
++		ones, _ := n.Mask.Size()
++		if p, err := ip.Unmap().Prefix(ones); err == nil {
++			out = append(out, p)
++		}
++	}
++	return out
++}
++
++// isLocal reports whether a packet from addr can come from this network: a loopback, private,
++// link-local or shared address, or one on a network of this host. LAN discovery is broadcast on
++// the local network, so anything else is someone on the internet, who could otherwise use the
++// replies to flood a forged source address.
++func (l *Listener) isLocal(addr net.Addr) bool {
++	if l.conf.AllowPublic {
++		return true
++	}
++	u, ok := addr.(*net.UDPAddr)
++	if !ok {
++		return false
++	}
++	ip, ok := netip.AddrFromSlice(u.IP)
++	if !ok {
++		return false
++	}
++	ip = ip.Unmap()
++	if ip.IsLoopback() || ip.IsPrivate() || ip.IsLinkLocalUnicast() || sharedAddressSpace.Contains(ip) {
++		return true
++	}
++	for _, p := range l.networks {
++		if p.Contains(ip) {
++			return true
++		}
++	}
++	return false
++}
+diff --git a/server/network/lan/packet.go b/server/network/lan/packet.go
+new file mode 100644
+index 0000000..a308903
+--- /dev/null
++++ b/server/network/lan/packet.go
+@@ -0,0 +1,355 @@
++package lan
++
++import (
++	"bytes"
++	"crypto/hmac"
++	"crypto/sha256"
++	"encoding/binary"
++	"encoding/hex"
++	"fmt"
++	"io"
++)
++
++// Packet describes a packet used in LAN discovery.
++type Packet interface {
++	// ID uniquely returns the ID of the packet. It is one of the first bytes
++	// in the Header and used to identify which packet to decode in [Unmarshal].
++	ID() uint16
++
++	// Read reads/decodes the packet data from the [io.Reader].
++	Read(r io.Reader) error
++	// Write writes the packet data into the [io.Writer].
++	Write(w io.Writer)
++}
++
++// Marshal encodes the packet into the bytes with using the sender ID.
++func Marshal(pk Packet, senderID uint64) []byte {
++	payload := marshalPayload(pk, senderID)
++	b := encrypt(payload)
++
++	hash := hmac.New(sha256.New, key[:])
++	hash.Write(payload)
++	b = append(hash.Sum(nil), b...)
++	return b
++}
++
++// marshalPayload encodes the packet with its length prefix and Header, without encrypting it.
++func marshalPayload(pk Packet, senderID uint64) []byte {
++	buf := &bytes.Buffer{}
++
++	h := &Header{
++		PacketID: pk.ID(),
++		SenderID: senderID,
++		Version:  discoveryVersion,
++	}
++	h.Write(buf)
++
++	pk.Write(buf)
++
++	// Vanilla counts the whole decrypted payload, including this prefix.
++	length := buf.Len() + 2
++	if m, ok := pk.(*MessagePacket); ok {
++		length = messageHeaderLength + declaredMessageLength(m.Data)
++	}
++	return append(
++		binary.LittleEndian.AppendUint16(nil, uint16(length)),
++		buf.Bytes()...,
++	)
++}
++
++// Unmarshal decodes the packet from the bytes and returns them with an ID of the sender
++// which has sent the packet. An error may be returned during decoding the content.
++func Unmarshal(b []byte) (Packet, uint64, error) {
++	pk, h, err := unmarshal(b)
++	return pk, h.SenderID, err
++}
++
++// unmarshal decodes the packet from the bytes and returns it with its Header.
++func unmarshal(b []byte) (Packet, Header, error) {
++	if len(b) < 32 {
++		return nil, Header{}, io.ErrUnexpectedEOF
++	}
++	payload, err := decrypt(b[32:])
++	if err != nil {
++		return nil, Header{}, fmt.Errorf("decrypt: %w", err)
++	}
++
++	hash := hmac.New(sha256.New, key[:])
++	hash.Write(payload)
++	if checksum := hash.Sum(nil); !hmac.Equal(b[:32], checksum) {
++		return nil, Header{}, fmt.Errorf("checksum mismatch: %x != %x", b[:32], checksum)
++	}
++	h, body, err := readPayload(payload)
++	if err != nil {
++		return nil, Header{}, err
++	}
++
++	var pk Packet
++	switch h.PacketID {
++	case IDRequestPacket:
++		pk = &RequestPacket{}
++	case IDResponsePacket:
++		pk = &ResponsePacket{}
++	case IDMessagePacket:
++		pk = &MessagePacket{}
++	case IDReliablePacket:
++		pk = &ReliablePacket{}
++	case IDAcknowledgementPacket:
++		pk = &AcknowledgementPacket{}
++	default:
++		return nil, h, fmt.Errorf("unknown packet ID: %d", h.PacketID)
++	}
++	if err := pk.Read(body); err != nil {
++		return nil, h, err
++	}
++	return pk, h, nil
++}
++
++// readPayload checks the length prefix of a decrypted payload and decodes its Header.
++// The returned [io.Reader] holds the packet data that follows.
++func readPayload(payload []byte) (Header, io.Reader, error) {
++	if len(payload) < 4 {
++		return Header{}, nil, io.ErrUnexpectedEOF
++	}
++	// Vanilla drops payloads shorter than their declared length but reads past it.
++	if declared := binary.LittleEndian.Uint16(payload); len(payload) < int(declared) {
++		return Header{}, nil, fmt.Errorf("payload length %d is less than declared %d", len(payload), declared)
++	}
++	buf := bytes.NewBuffer(payload[2:])
++	var h Header
++	if err := h.Read(buf); err != nil {
++		return Header{}, nil, fmt.Errorf("read header: %w", err)
++	}
++	return h, buf, nil
++}
++
++// readRemaining skips a uint32 length prefix and returns every byte after it,
++// since vanilla ignores that prefix and reads to the end of the payload.
++func readRemaining(r io.Reader) ([]byte, error) {
++	var length uint32
++	if err := binary.Read(r, binary.LittleEndian, &length); err != nil {
++		return nil, fmt.Errorf("read length: %w", err)
++	}
++	return io.ReadAll(r)
++}
++
++// writeBytes writes bytes into the [io.Writer] prefixed with a length for the generic type (uint32 or uint8).
++func writeBytes[L ~uint32 | ~uint8](w io.Writer, b []byte) {
++	_ = binary.Write(w, binary.LittleEndian, (L)(len(b)))
++	_, _ = w.Write(b)
++}
++
++// IDs of LAN discovery packets.
++const (
++	IDRequestPacket uint16 = iota
++	IDResponsePacket
++	IDMessagePacket
++	IDReliablePacket
++	IDAcknowledgementPacket
++)
++
++// discoveryVersion is the Header.Version vanilla writes in every packet since 1.26.70.
++const discoveryVersion = 1
++
++// Header describes the binary structure of the initial bytes of a packet
++// transmitted during LAN discovery.
++type Header struct {
++	// PacketID is the ID of the packet.
++	PacketID uint16
++	// SenderID is the ID of the network that sent the packet.
++	SenderID uint64
++	// Version is the discovery version of the sender. Peers older than 1.26.70 write zero and
++	// ignore the field when reading. Only peers with a non-zero version support [ReliablePacket].
++	Version uint64
++}
++
++// Read reads and decodes the Header from the [io.Reader].
++func (h *Header) Read(r io.Reader) error {
++	if err := binary.Read(r, binary.LittleEndian, &h.PacketID); err != nil {
++		return fmt.Errorf("read packet ID: %w", err)
++	}
++	if err := binary.Read(r, binary.LittleEndian, &h.SenderID); err != nil {
++		return fmt.Errorf("read sender ID: %w", err)
++	}
++	if err := binary.Read(r, binary.LittleEndian, &h.Version); err != nil {
++		return fmt.Errorf("read version: %w", err)
++	}
++
++	return nil
++}
++
++// Write writes the binary structure of Header into the [io.Writer].
++func (h *Header) Write(w io.Writer) {
++	_ = binary.Write(w, binary.LittleEndian, h.PacketID)
++	_ = binary.Write(w, binary.LittleEndian, h.SenderID)
++	_ = binary.Write(w, binary.LittleEndian, h.Version)
++}
++
++// RequestPacket is sent by clients to discover servers on the same network using the
++// broadcast address on port 7551. Servers listen on the same port and respond with a
++// ResponsePacket containing basic information about their world.
++type RequestPacket struct{}
++
++// ID returns [IDRequestPacket].
++func (*RequestPacket) ID() uint16 { return IDRequestPacket }
++
++// Read reads the request, which has no body.
++func (*RequestPacket) Read(io.Reader) error { return nil }
++
++// Write writes the request, which has no body.
++func (*RequestPacket) Write(io.Writer) {}
++
++// ResponsePacket is a packet sent by servers in response to a RequestPacket from clients to advertise the world.
++type ResponsePacket struct {
++	// ApplicationData contains application-specific data for the packet. In Minecraft: Bedrock Edition, it is
++	// typically structured as ServerData.
++	ApplicationData []byte
++}
++
++// ID returns [IDResponsePacket].
++func (*ResponsePacket) ID() uint16 { return IDResponsePacket }
++
++// Read decodes the hex-encoded application data from r.
++func (pk *ResponsePacket) Read(r io.Reader) error {
++	data, err := readRemaining(r)
++	if err != nil {
++		return fmt.Errorf("read application data: %w", err)
++	}
++	n, err := hex.Decode(data, data)
++	if err != nil {
++		return fmt.Errorf("decode application data: %w", err)
++	}
++	pk.ApplicationData = data[:n]
++	return nil
++}
++
++// Write writes the application data hex-encoded.
++func (pk *ResponsePacket) Write(w io.Writer) {
++	data := make([]byte, hex.EncodedLen(len(pk.ApplicationData)))
++	hex.Encode(data, pk.ApplicationData)
++	writeBytes[uint32](w, data)
++}
++
++// MessagePacket is sent by both server and client to negotiate a NetherNet connection.
++type MessagePacket struct {
++	// RecipientID is the network ID to be signaled by MessagePacket. Note that this is
++	// not the connection ID. The connection ID is included in the Data field and used only
++	// during a single negotiation, whereas the network ID may be used across multiple connections.
++	RecipientID uint64
++	// Data is the actual data for signaling. It contains the string form of nethernet.Signal.
++	Data string
++}
++
++// ID returns [IDMessagePacket].
++func (*MessagePacket) ID() uint16 { return IDMessagePacket }
++
++// Read decodes the recipient and the message data from r.
++func (pk *MessagePacket) Read(r io.Reader) error {
++	if err := binary.Read(r, binary.LittleEndian, &pk.RecipientID); err != nil {
++		return fmt.Errorf("read recipient ID: %w", err)
++	}
++	data, err := readRemaining(r)
++	if err != nil {
++		return fmt.Errorf("read data: %w", err)
++	}
++	pk.Data = string(data)
++	return nil
++}
++
++// Write writes the recipient and the message data.
++func (pk *MessagePacket) Write(w io.Writer) {
++	_ = binary.Write(w, binary.LittleEndian, pk.RecipientID)
++	_ = binary.Write(w, binary.LittleEndian, uint32(declaredMessageLength(pk.Data)))
++	_, _ = io.WriteString(w, pk.Data)
++}
++
++const (
++	// messageHeaderLength is the decrypted size of a message before its data.
++	messageHeaderLength = 32
++	// maxDeclaredMessageData caps the data length vanilla declares; the full data still follows.
++	maxDeclaredMessageData = 1140
++	// messagePing is the [MessagePacket.Data] that carries no signal.
++	messagePing = "Ping"
++)
++
++// declaredMessageLength returns the data length vanilla writes for a message.
++func declaredMessageLength(data string) int {
++	return min(len(data), maxDeclaredMessageData)
++}
++
++// ReliablePacket is sent by both server and client since 1.26.70 to deliver a MessagePacket reliably.
++// The sender repeats it until the recipient answers with an AcknowledgementPacket holding the same
++// Nonce and Sequence.
++type ReliablePacket struct {
++	// RecipientID is the network ID of the recipient.
++	RecipientID uint64
++	// Nonce is a random number the sender uses for all of its packets.
++	Nonce uint64
++	// Sequence numbers the packets of a sender, starting from 1. Vanilla ignores packets where it is 0.
++	Sequence uint64
++	// SenderID is the network ID in the Header of the encapsulated Message.
++	SenderID uint64
++	// Message is the encapsulated packet, which contains the actual data used for signaling.
++	Message MessagePacket
++}
++
++// ID returns [IDReliablePacket].
++func (*ReliablePacket) ID() uint16 { return IDReliablePacket }
++
++// Read decodes the reliable header and the encapsulated [MessagePacket] from r.
++func (pk *ReliablePacket) Read(r io.Reader) error {
++	if err := binary.Read(r, binary.LittleEndian, &pk.RecipientID); err != nil {
++		return fmt.Errorf("read recipient ID: %w", err)
++	}
++	if err := binary.Read(r, binary.LittleEndian, &pk.Nonce); err != nil {
++		return fmt.Errorf("read nonce: %w", err)
++	}
++	if err := binary.Read(r, binary.LittleEndian, &pk.Sequence); err != nil {
++		return fmt.Errorf("read sequence: %w", err)
++	}
++	payload, err := io.ReadAll(r)
++	if err != nil {
++		return fmt.Errorf("read encapsulated packet: %w", err)
++	}
++	h, body, err := readPayload(payload)
++	if err != nil {
++		return fmt.Errorf("read encapsulated packet: %w", err)
++	}
++	if h.PacketID != IDMessagePacket {
++		return fmt.Errorf("unexpected encapsulated packet ID: %d", h.PacketID)
++	}
++	pk.SenderID = h.SenderID
++	if err := pk.Message.Read(body); err != nil {
++		return fmt.Errorf("read encapsulated message: %w", err)
++	}
++	return nil
++}
++
++// Write encodes the reliable header and the encapsulated [MessagePacket].
++func (pk *ReliablePacket) Write(w io.Writer) {
++	_ = binary.Write(w, binary.LittleEndian, [3]uint64{pk.RecipientID, pk.Nonce, pk.Sequence})
++	_, _ = w.Write(marshalPayload(&pk.Message, pk.SenderID))
++}
++
++// AcknowledgementPacket is sent in response to every ReliablePacket, including repeated ones.
++type AcknowledgementPacket struct {
++	// RecipientID is the network ID that sent the ReliablePacket.
++	RecipientID uint64
++	// Nonce is the Nonce of the ReliablePacket.
++	Nonce uint64
++	// Sequence is the Sequence of the ReliablePacket.
++	Sequence uint64
++}
++
++// ID returns [IDAcknowledgementPacket].
++func (*AcknowledgementPacket) ID() uint16 { return IDAcknowledgementPacket }
++
++// Read decodes the recipient, nonce and sequence from r.
++func (pk *AcknowledgementPacket) Read(r io.Reader) error {
++	return binary.Read(r, binary.LittleEndian, pk)
++}
++
++// Write writes the recipient, nonce and sequence.
++func (pk *AcknowledgementPacket) Write(w io.Writer) {
++	_ = binary.Write(w, binary.LittleEndian, pk)
++}
+diff --git a/server/network/lan/packet_test.go b/server/network/lan/packet_test.go
+new file mode 100644
+index 0000000..98506d3
+--- /dev/null
++++ b/server/network/lan/packet_test.go
+@@ -0,0 +1,212 @@
++package lan
++
++import (
++	"bytes"
++	"crypto/hmac"
++	"crypto/sha256"
++	"encoding/binary"
++	"strings"
++	"testing"
++)
++
++func TestPacketIDsStayStable(t *testing.T) {
++	tests := []struct {
++		name string
++		got  uint16
++		want uint16
++	}{
++		{name: "request", got: IDRequestPacket, want: 0},
++		{name: "response", got: IDResponsePacket, want: 1},
++		{name: "message", got: IDMessagePacket, want: 2},
++		{name: "reliable", got: IDReliablePacket, want: 3},
++		{name: "acknowledgement", got: IDAcknowledgementPacket, want: 4},
++	}
++
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			if tt.got != tt.want {
++				t.Fatalf("packet ID = %d, want %d", tt.got, tt.want)
++			}
++		})
++	}
++}
++
++// Vanilla ignores nested data lengths and reads to the end of the payload.
++func TestUnmarshalIgnoresNestedLengths(t *testing.T) {
++	const declared = uint32(0xffff)
++
++	pk, _, err := Unmarshal(rawPacket(IDMessagePacket, func(body *bytes.Buffer) {
++		_ = binary.Write(body, binary.LittleEndian, uint64(2))
++		_ = binary.Write(body, binary.LittleEndian, declared)
++		body.WriteString("Ping")
++	}))
++	if err != nil {
++		t.Fatalf("Unmarshal(message) error = %v", err)
++	}
++	if msg, ok := pk.(*MessagePacket); !ok || msg.Data != "Ping" {
++		t.Fatalf("Unmarshal(message) = %#v, want data %q", pk, "Ping")
++	}
++
++	pk, _, err = Unmarshal(rawPacket(IDResponsePacket, func(body *bytes.Buffer) {
++		_ = binary.Write(body, binary.LittleEndian, uint32(2))
++		body.WriteString("0a0b0c")
++	}))
++	if err != nil {
++		t.Fatalf("Unmarshal(response) error = %v", err)
++	}
++	if res, ok := pk.(*ResponsePacket); !ok || !bytes.Equal(res.ApplicationData, []byte{0x0a, 0x0b, 0x0c}) {
++		t.Fatalf("Unmarshal(response) = %#v, want data 0a0b0c", pk)
++	}
++}
++
++// A payload shorter than its declared length is dropped, as vanilla does.
++func TestUnmarshalRejectsTruncatedPayload(t *testing.T) {
++	if _, _, err := Unmarshal(requestPacket(1, 21)); err == nil {
++		t.Fatal("Unmarshal() accepted a payload shorter than its declared length")
++	}
++}
++
++// Vanilla declares at most 1140 bytes of message data but sends all of it.
++func TestMarshalCapsDeclaredMessageLength(t *testing.T) {
++	data := strings.Repeat("a", maxDeclaredMessageData+100)
++	payload, err := decrypt(Marshal(&MessagePacket{RecipientID: 2, Data: data}, 1)[32:])
++	if err != nil {
++		t.Fatalf("decrypt: %v", err)
++	}
++	if got := binary.LittleEndian.Uint16(payload); got != messageHeaderLength+maxDeclaredMessageData {
++		t.Fatalf("declared payload length = %d, want %d", got, messageHeaderLength+maxDeclaredMessageData)
++	}
++	if got := binary.LittleEndian.Uint32(payload[28:]); got != maxDeclaredMessageData {
++		t.Fatalf("declared data length = %d, want %d", got, maxDeclaredMessageData)
++	}
++	if got := string(payload[messageHeaderLength:]); got != data {
++		t.Fatalf("message data length = %d, want %d", len(got), len(data))
++	}
++	pk, _, err := Unmarshal(Marshal(&MessagePacket{RecipientID: 2, Data: data}, 1))
++	if err != nil {
++		t.Fatalf("Unmarshal(capped message): %v", err)
++	}
++	if msg, ok := pk.(*MessagePacket); !ok || msg.Data != data {
++		t.Fatalf("Unmarshal(capped message) = %T, want the full %d-byte data", pk, len(data))
++	}
++
++	payload, err = decrypt(Marshal(&MessagePacket{RecipientID: 2, Data: "Ping"}, 1)[32:])
++	if err != nil {
++		t.Fatalf("decrypt: %v", err)
++	}
++	if got := binary.LittleEndian.Uint16(payload); int(got) != len(payload) {
++		t.Fatalf("declared payload length = %d, want %d", got, len(payload))
++	}
++}
++
++// Message framing must stay vanilla's exact sizes; the round-trip tests pin only the behaviour.
++func TestMessageFramingSizesMatchVanilla(t *testing.T) {
++	if maxDeclaredMessageData != 1140 {
++		t.Errorf("maxDeclaredMessageData = %d, want 1140", maxDeclaredMessageData)
++	}
++	if messageHeaderLength != 32 {
++		t.Errorf("messageHeaderLength = %d, want 32", messageHeaderLength)
++	}
++}
++
++func TestUnmarshalAcceptsVanillaInclusiveLength(t *testing.T) {
++	const senderID = 0x1020304050607080
++
++	pk, gotSenderID, err := Unmarshal(requestPacket(senderID, 20))
++	if err != nil {
++		t.Fatalf("Unmarshal() error = %v", err)
++	}
++	if _, ok := pk.(*RequestPacket); !ok {
++		t.Fatalf("Unmarshal() packet = %T, want *RequestPacket", pk)
++	}
++	if gotSenderID != senderID {
++		t.Fatalf("Unmarshal() sender ID = %#x, want %#x", gotSenderID, senderID)
++	}
++}
++
++func TestUnmarshalAcceptsLegacyExclusiveLength(t *testing.T) {
++	const senderID = 0x1020304050607080
++
++	pk, gotSenderID, err := Unmarshal(requestPacket(senderID, 18))
++	if err != nil {
++		t.Fatalf("Unmarshal() error = %v", err)
++	}
++	if _, ok := pk.(*RequestPacket); !ok {
++		t.Fatalf("Unmarshal() packet = %T, want *RequestPacket", pk)
++	}
++	if gotSenderID != senderID {
++		t.Fatalf("Unmarshal() sender ID = %#x, want %#x", gotSenderID, senderID)
++	}
++}
++
++func TestMarshalWritesInclusiveLengthAndRoundTrips(t *testing.T) {
++	const senderID = 0x1020304050607080
++
++	b := Marshal(&RequestPacket{}, senderID)
++	payload, err := decrypt(b[32:])
++	if err != nil {
++		t.Fatalf("decrypt: %v", err)
++	}
++	length := binary.LittleEndian.Uint16(payload[:2])
++	if int(length) != len(payload) {
++		t.Fatalf("Marshal() length = %d, want %d", length, len(payload))
++	}
++
++	pk, gotSenderID, err := Unmarshal(b)
++	if err != nil {
++		t.Fatalf("Unmarshal() error = %v", err)
++	}
++	if _, ok := pk.(*RequestPacket); !ok {
++		t.Fatalf("Unmarshal() packet = %T, want *RequestPacket", pk)
++	}
++	if gotSenderID != senderID {
++		t.Fatalf("Unmarshal() sender ID = %#x, want %#x", gotSenderID, senderID)
++	}
++}
++
++func TestUnmarshalMessageDataPastDeclaredLength(t *testing.T) {
++	const declared = "CONNECTREQUEST 1 v=0\r\n"
++	const rest = "a=candidate:1 1 udp 1 192.168.1.2 50000 typ host\r\n"
++
++	pk, _, err := Unmarshal(rawPacket(IDMessagePacket, func(body *bytes.Buffer) {
++		_ = binary.Write(body, binary.LittleEndian, uint64(2))
++		writeBytes[uint32](body, []byte(declared))
++		body.WriteString(rest)
++	}))
++	if err != nil {
++		t.Fatalf("Unmarshal() error = %v", err)
++	}
++	msg, ok := pk.(*MessagePacket)
++	if !ok {
++		t.Fatalf("Unmarshal() packet = %T, want *MessagePacket", pk)
++	}
++	if msg.Data != declared+rest {
++		t.Fatalf("Unmarshal() data = %q, want %q", msg.Data, declared+rest)
++	}
++}
++
++func rawPacket(packetID uint16, write func(*bytes.Buffer)) []byte {
++	body := &bytes.Buffer{}
++	(&Header{PacketID: packetID, SenderID: 1}).Write(body)
++	write(body)
++	return sealPayload(append(
++		binary.LittleEndian.AppendUint16(nil, uint16(body.Len())),
++		body.Bytes()...,
++	))
++}
++
++// requestPacket builds an empty discovery request with a chosen length field.
++func requestPacket(senderID uint64, length uint16) []byte {
++	payload := make([]byte, 20)
++	binary.LittleEndian.PutUint16(payload, length)
++	binary.LittleEndian.PutUint16(payload[2:], IDRequestPacket)
++	binary.LittleEndian.PutUint64(payload[4:], senderID)
++	return sealPayload(payload)
++}
++
++// sealPayload encrypts and authenticates a decrypted discovery payload.
++func sealPayload(payload []byte) []byte {
++	hash := hmac.New(sha256.New, key[:])
++	hash.Write(payload)
++	return append(hash.Sum(nil), encrypt(payload)...)
++}
+diff --git a/server/network/lan/reliable.go b/server/network/lan/reliable.go
+new file mode 100644
+index 0000000..c5283f8
+--- /dev/null
++++ b/server/network/lan/reliable.go
+@@ -0,0 +1,130 @@
++package lan
++
++import (
++	"fmt"
++	"log/slog"
++	"maps"
++	"net"
++	"time"
++)
++
++// reliableKey identifies a ReliablePacket exchanged with a peer.
++type reliableKey struct {
++	// peerID is the network ID of the peer.
++	peerID uint64
++	// nonce and sequence are those of the ReliablePacket.
++	nonce, sequence uint64
++}
++
++// resendDelays are the times vanilla waits for an acknowledgement before each repeat of a
++// ReliablePacket. It gives up after the last repeat.
++var resendDelays = [...]time.Duration{
++	100 * time.Millisecond,
++	200 * time.Millisecond,
++	400 * time.Millisecond,
++	500 * time.Millisecond,
++	500 * time.Millisecond,
++	500 * time.Millisecond,
++	500 * time.Millisecond,
++}
++
++const (
++	// receivedLifetime is how long a received ReliablePacket is remembered to recognise its
++	// repeats. It is well above the sum of resendDelays.
++	receivedLifetime = 15 * time.Second
++	// maxReceived limits how many received packets are remembered at once. The oldest is forgotten
++	// for a new one, so that a peer sending too many cannot block the others.
++	maxReceived = 1024
++)
++
++// writeReliable sends the message in a ReliablePacket. Like vanilla, it does not wait for the
++// acknowledgement: the packet is repeated in the background until the peer acknowledges it.
++func (l *Listener) writeReliable(msg *MessagePacket, addr net.Addr) error {
++	k := reliableKey{peerID: msg.RecipientID, nonce: l.nonce, sequence: l.sequence.Add(1)}
++	b := Marshal(&ReliablePacket{
++		RecipientID: msg.RecipientID,
++		Nonce:       k.nonce,
++		Sequence:    k.sequence,
++		SenderID:    l.conf.NetworkID,
++		Message:     *msg,
++	}, l.conf.NetworkID)
++
++	l.pending.Store(k, nil)
++	if _, err := l.conn.WriteTo(b, addr); err != nil {
++		l.pending.Delete(k)
++		return err
++	}
++	go l.resend(k, b, addr)
++	return nil
++}
++
++// resend repeats an encoded ReliablePacket after each of resendDelays until it is acknowledged.
++func (l *Listener) resend(k reliableKey, b []byte, addr net.Addr) {
++	defer l.pending.Delete(k)
++	for _, delay := range resendDelays {
++		select {
++		case <-l.closed:
++			return
++		case <-time.After(delay):
++		}
++		if _, ok := l.pending.Load(k); !ok {
++			return
++		}
++		_, _ = l.conn.WriteTo(b, addr)
++	}
++}
++
++// handleReliable acknowledges a ReliablePacket and handles its message the first time it arrives.
++func (l *Listener) handleReliable(pk *ReliablePacket, h Header, addr net.Addr) error {
++	if pk.RecipientID != l.conf.NetworkID {
++		return nil
++	}
++	if h.Version == 0 || pk.Sequence == 0 {
++		return fmt.Errorf("invalid reliable packet: version %d, sequence %d", h.Version, pk.Sequence)
++	}
++	if pk.SenderID != h.SenderID {
++		return fmt.Errorf("encapsulated sender ID %d does not match %d", pk.SenderID, h.SenderID)
++	}
++	first := l.receive(reliableKey{peerID: h.SenderID, nonce: pk.Nonce, sequence: pk.Sequence}, time.Now())
++	if err := l.write(&AcknowledgementPacket{
++		RecipientID: h.SenderID,
++		Nonce:       pk.Nonce,
++		Sequence:    pk.Sequence,
++	}, addr); err != nil {
++		// The message is still handled, as its repeats are only acknowledged.
++		l.conf.Log.Error("error acknowledging reliable packet", slog.Any("error", err), "to", addr)
++	}
++	if !first {
++		return nil
++	}
++	return l.handleMessage(&pk.Message, h.SenderID)
++}
++
++// receive remembers a ReliablePacket that arrived at now and reports whether it is the first with its key.
++func (l *Listener) receive(k reliableKey, now time.Time) (first bool) {
++	maps.DeleteFunc(l.received, func(_ reliableKey, t time.Time) bool {
++		return now.Sub(t) > receivedLifetime
++	})
++	if _, ok := l.received[k]; ok {
++		return false
++	}
++	if len(l.received) >= maxReceived {
++		oldest, oldestTime := k, now
++		for other, t := range l.received {
++			if !t.After(oldestTime) {
++				oldest, oldestTime = other, t
++			}
++		}
++		delete(l.received, oldest)
++	}
++	l.received[k] = now
++	return true
++}
++
++// handleAcknowledgement stops repeating the ReliablePacket that was acknowledged.
++// A repeat is acknowledged too, so an unknown key is not an error.
++func (l *Listener) handleAcknowledgement(pk *AcknowledgementPacket, senderID uint64) {
++	if pk.RecipientID == l.conf.NetworkID {
++		l.pending.Delete(reliableKey{peerID: senderID, nonce: pk.Nonce, sequence: pk.Sequence})
++	}
++}
+diff --git a/server/network/lan/reliable_test.go b/server/network/lan/reliable_test.go
+new file mode 100644
+index 0000000..e5081dc
+--- /dev/null
++++ b/server/network/lan/reliable_test.go
+@@ -0,0 +1,339 @@
++package lan
++
++import (
++	"bytes"
++	"encoding/binary"
++	"log/slog"
++	"net"
++	"slices"
++	"strconv"
++	"sync"
++	"testing"
++	"testing/synctest"
++	"time"
++
++	"github.com/helix-bedrock/nethernet"
++)
++
++const (
++	testLocalID uint64 = 1
++	testPeerID  uint64 = 2
++)
++
++var testPeerAddr = &net.UDPAddr{IP: net.IPv4(192, 168, 1, 2), Port: 50000}
++
++// The layout was captured from a 1.26.70 console and BDS 1.26.70.3.
++func TestReliablePacketLayout(t *testing.T) {
++	want := binary.LittleEndian.AppendUint16(nil, 20+24+32+4)
++	want = binary.LittleEndian.AppendUint16(want, 3)
++	want = binary.LittleEndian.AppendUint64(want, testLocalID)
++	want = binary.LittleEndian.AppendUint64(want, 1)
++	want = binary.LittleEndian.AppendUint64(want, testPeerID)
++	want = binary.LittleEndian.AppendUint64(want, 0x1122334455667788)
++	want = binary.LittleEndian.AppendUint64(want, 5)
++	want = binary.LittleEndian.AppendUint16(want, 32+4)
++	want = binary.LittleEndian.AppendUint16(want, 2)
++	want = binary.LittleEndian.AppendUint64(want, testLocalID)
++	want = binary.LittleEndian.AppendUint64(want, 1)
++	want = binary.LittleEndian.AppendUint64(want, testPeerID)
++	want = binary.LittleEndian.AppendUint32(want, 4)
++	want = append(want, "Ping"...)
++
++	pk := ReliablePacket{
++		RecipientID: testPeerID,
++		Nonce:       0x1122334455667788,
++		Sequence:    5,
++		SenderID:    testLocalID,
++		Message:     MessagePacket{RecipientID: testPeerID, Data: "Ping"},
++	}
++	if got := marshalPayload(&pk, testLocalID); !bytes.Equal(got, want) {
++		t.Fatalf("payload = %x, want %x", got, want)
++	}
++	got, _, err := Unmarshal(sealPayload(want))
++	if err != nil {
++		t.Fatalf("Unmarshal: %v", err)
++	}
++	if r, ok := got.(*ReliablePacket); !ok || *r != pk {
++		t.Fatalf("Unmarshal = %+v, want %+v", got, pk)
++	}
++}
++
++func TestReliablePacketRejectsInvalidEncapsulatedPacket(t *testing.T) {
++	message := marshalPayload(&MessagePacket{RecipientID: testLocalID, Data: "Ping"}, testPeerID)
++	for _, tt := range []struct {
++		name  string
++		inner []byte
++	}{
++		{name: "reliable packet", inner: marshalPayload(&ReliablePacket{Sequence: 1}, testPeerID)},
++		{name: "shorter than declared", inner: message[:len(message)-1]},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			_, _, err := Unmarshal(rawPacket(IDReliablePacket, func(body *bytes.Buffer) {
++				body.Write(make([]byte, 24))
++				body.Write(tt.inner)
++			}))
++			if err == nil {
++				t.Fatal("Unmarshal accepted the packet")
++			}
++		})
++	}
++}
++
++// Peers older than 1.26.70 drop a ReliablePacket, so they must keep getting a single MessagePacket.
++func TestSignalSendsOldPeerSingleMessage(t *testing.T) {
++	synctest.Test(t, func(t *testing.T) {
++		l, conn := newReliableTestListener()
++		defer close(l.closed)
++		hearFromPeer(t, l, 0)
++		signalPeer(t, l)
++		time.Sleep(time.Minute)
++		synctest.Wait()
++		if len(conn.sent) != 1 {
++			t.Fatalf("sent %d packets, want 1", len(conn.sent))
++		}
++		if _, ok := conn.sent[0].pk.(*MessagePacket); !ok {
++			t.Fatalf("sent %T, want *MessagePacket", conn.sent[0].pk)
++		}
++	})
++}
++
++func TestSignalRepeatsReliablePacketAtVanillaIntervals(t *testing.T) {
++	synctest.Test(t, func(t *testing.T) {
++		l, conn := newReliableTestListener()
++		defer close(l.closed)
++		hearFromPeer(t, l, discoveryVersion)
++		start := time.Now()
++		signalPeer(t, l)
++		time.Sleep(time.Minute)
++		synctest.Wait()
++
++		var at []int64
++		for _, s := range conn.sent {
++			at = append(at, s.t.Sub(start).Milliseconds())
++			pk, ok := s.pk.(*ReliablePacket)
++			if !ok || pk.Nonce != l.nonce || pk.Sequence != 1 {
++				t.Fatalf("sent %+v, want the reliable packet with sequence 1", s.pk)
++			}
++		}
++		if want := []int64{0, 100, 300, 700, 1200, 1700, 2200, 2700}; !slices.Equal(at, want) {
++			t.Fatalf("sent at %v ms, want %v", at, want)
++		}
++		l.pending.Range(func(k, _ any) bool {
++			t.Fatalf("%+v still pending after giving up", k)
++			return false
++		})
++	})
++}
++
++func TestAcknowledgementStopsRepeats(t *testing.T) {
++	synctest.Test(t, func(t *testing.T) {
++		l, conn := newReliableTestListener()
++		defer close(l.closed)
++		hearFromPeer(t, l, discoveryVersion)
++		signalPeer(t, l)
++		time.Sleep(150 * time.Millisecond)
++
++		ack := Marshal(&AcknowledgementPacket{RecipientID: testLocalID, Nonce: l.nonce, Sequence: 1}, testPeerID)
++		for range 2 {
++			if err := l.handlePacket(ack, testPeerAddr); err != nil {
++				t.Fatalf("handlePacket(acknowledgement): %v", err)
++			}
++		}
++		time.Sleep(time.Minute)
++		synctest.Wait()
++		if len(conn.sent) != 2 {
++			t.Fatalf("sent %d packets, want the 2 before the acknowledgement", len(conn.sent))
++		}
++	})
++}
++
++func TestReliablePacketIsAcknowledgedEachTimeAndDeliveredOnce(t *testing.T) {
++	l, conn := newReliableTestListener()
++	recorder := newSignalRecorder()
++	defer l.Notify(recorder)()
++
++	signal := &nethernet.Signal{Type: nethernet.SignalTypeOffer, ConnectionID: 42, Data: "offer"}
++	b := Marshal(&ReliablePacket{
++		RecipientID: testLocalID,
++		Nonce:       7,
++		Sequence:    1,
++		SenderID:    testPeerID,
++		Message:     MessagePacket{RecipientID: testLocalID, Data: signal.String()},
++	}, testPeerID)
++	for range 2 {
++		if err := l.handlePacket(b, testPeerAddr); err != nil {
++			t.Fatalf("handlePacket: %v", err)
++		}
++	}
++	if len(conn.sent) != 2 {
++		t.Fatalf("sent %d packets, want 2 acknowledgements", len(conn.sent))
++	}
++	want := AcknowledgementPacket{RecipientID: testPeerID, Nonce: 7, Sequence: 1}
++	for _, s := range conn.sent {
++		if ack, ok := s.pk.(*AcknowledgementPacket); !ok || *ack != want {
++			t.Fatalf("sent %+v, want %+v", s.pk, want)
++		}
++	}
++	if len(recorder.signals) != 1 {
++		t.Fatalf("delivered %d signals, want 1", len(recorder.signals))
++	}
++	assertSignalReceived(t, recorder, signal, testPeerID)
++}
++
++func TestFullReceivedListKeepsAcceptingOtherPeers(t *testing.T) {
++	l, conn := newReliableTestListener()
++	const floodID uint64 = 3
++	for sequence := range uint64(maxReceived) {
++		flood := &ReliablePacket{RecipientID: testLocalID, Sequence: sequence + 1, SenderID: floodID}
++		if err := l.handlePacket(Marshal(flood, floodID), testPeerAddr); err != nil {
++			t.Fatalf("handlePacket(flood): %v", err)
++		}
++	}
++	conn.sent = nil
++	recorder := newSignalRecorder()
++	defer l.Notify(recorder)()
++
++	signal := &nethernet.Signal{Type: nethernet.SignalTypeOffer, ConnectionID: 42, Data: "offer"}
++	b := Marshal(&ReliablePacket{
++		RecipientID: testLocalID,
++		Sequence:    1,
++		SenderID:    testPeerID,
++		Message:     MessagePacket{RecipientID: testLocalID, Data: signal.String()},
++	}, testPeerID)
++	for range 2 {
++		if err := l.handlePacket(b, testPeerAddr); err != nil {
++			t.Fatalf("handlePacket: %v", err)
++		}
++	}
++	if len(conn.sent) != 2 || len(recorder.signals) != 1 {
++		t.Fatalf("sent %d acknowledgements and delivered %d signals, want 2 and 1", len(conn.sent), len(recorder.signals))
++	}
++	assertSignalReceived(t, recorder, signal, testPeerID)
++	if len(l.received) != maxReceived {
++		t.Fatalf("remembered %d packets, want %d", len(l.received), maxReceived)
++	}
++}
++
++// Vanilla neither acknowledges nor delivers version 0 and sequence 0.
++func TestInvalidReliablePacketIsNotAcknowledged(t *testing.T) {
++	for _, tt := range []struct {
++		name                        string
++		version, sequence, senderID uint64
++	}{
++		{name: "version", version: 0, sequence: 1, senderID: testPeerID},
++		{name: "sequence", version: 1, sequence: 0, senderID: testPeerID},
++		{name: "sender", version: 1, sequence: 1, senderID: 3},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			l, conn := newReliableTestListener()
++			payload := marshalPayload(&ReliablePacket{
++				RecipientID: testLocalID,
++				Sequence:    tt.sequence,
++				SenderID:    tt.senderID,
++				Message:     MessagePacket{RecipientID: testLocalID, Data: "Ping"},
++			}, testPeerID)
++			binary.LittleEndian.PutUint64(payload[12:], tt.version)
++			if err := l.handlePacket(sealPayload(payload), testPeerAddr); err == nil {
++				t.Fatal("handlePacket accepted the packet")
++			}
++			if len(conn.sent) != 0 {
++				t.Fatalf("sent %+v, want nothing", conn.sent[0].pk)
++			}
++		})
++	}
++}
++
++// recordConn records the packets written to it and when.
++type recordConn struct {
++	net.PacketConn
++	mu   sync.Mutex
++	sent []sentPacket
++}
++
++type sentPacket struct {
++	pk Packet
++	t  time.Time
++}
++
++func (c *recordConn) WriteTo(b []byte, _ net.Addr) (int, error) {
++	pk, _, err := Unmarshal(b)
++	if err != nil {
++		return 0, err
++	}
++	c.mu.Lock()
++	defer c.mu.Unlock()
++	c.sent = append(c.sent, sentPacket{pk: pk, t: time.Now()})
++	return len(b), nil
++}
++
++func newReliableTestListener() (*Listener, *recordConn) {
++	conn := &recordConn{}
++	return &Listener{
++		conn:      conn,
++		conf:      ListenConfig{NetworkID: testLocalID, Log: slog.New(slog.DiscardHandler)},
++		addresses: make(map[uint64]address),
++		notifiers: make(map[uint32]nethernet.Notifier),
++		nonce:     9,
++		received:  make(map[reliableKey]time.Time),
++		closed:    make(chan struct{}),
++	}, conn
++}
++
++// hearFromPeer makes the Listener receive a message from the peer with the header version.
++func hearFromPeer(t *testing.T, l *Listener, version uint64) {
++	t.Helper()
++	payload := marshalPayload(&MessagePacket{RecipientID: testLocalID, Data: "Ping"}, testPeerID)
++	binary.LittleEndian.PutUint64(payload[12:], version)
++	if err := l.handlePacket(sealPayload(payload), testPeerAddr); err != nil {
++		t.Fatalf("handlePacket: %v", err)
++	}
++}
++
++func signalPeer(t *testing.T, l *Listener) {
++	t.Helper()
++	if err := l.Signal(t.Context(), &nethernet.Signal{
++		Type:         nethernet.SignalTypeAnswer,
++		ConnectionID: 42,
++		Data:         "answer",
++		NetworkID:    strconv.FormatUint(testPeerID, 10),
++	}); err != nil {
++		t.Fatalf("Signal: %v", err)
++	}
++}
++
++type signalRecorder struct {
++	signals chan *nethernet.Signal
++}
++
++func newSignalRecorder() *signalRecorder {
++	return &signalRecorder{signals: make(chan *nethernet.Signal, 4)}
++}
++
++func (r *signalRecorder) NotifySignal(signal *nethernet.Signal) bool {
++	delivered := *signal
++	r.signals <- &delivered
++	return true
++}
++
++func assertSignalReceived(t *testing.T, recorder *signalRecorder, want *nethernet.Signal, senderID uint64) {
++	t.Helper()
++
++	select {
++	case got := <-recorder.signals:
++		if got.Type != want.Type {
++			t.Fatalf("signal type = %q, want %q", got.Type, want.Type)
++		}
++		if got.ConnectionID != want.ConnectionID {
++			t.Fatalf("connection ID = %d, want %d", got.ConnectionID, want.ConnectionID)
++		}
++		if got.Data != want.Data {
++			t.Fatalf("data = %q, want %q", got.Data, want.Data)
++		}
++		wantNetworkID := strconv.FormatUint(senderID, 10)
++		if got.NetworkID != wantNetworkID {
++			t.Fatalf("network ID = %q, want %q", got.NetworkID, wantNetworkID)
++		}
++	case <-time.After(time.Second):
++		t.Fatal("timed out waiting for signal")
++	}
++}
+diff --git a/server/network/lan/server_data.go b/server/network/lan/server_data.go
+new file mode 100644
+index 0000000..d658ea7
+--- /dev/null
++++ b/server/network/lan/server_data.go
+@@ -0,0 +1,160 @@
++package lan
++
++import (
++	"bytes"
++	"fmt"
++)
++
++// GameType represents the default game mode of a world.
++const (
++	GameTypeSurvival int32 = iota
++	GameTypeCreative
++	GameTypeAdventure
++)
++
++// ServerData defines the binary structure representing worlds in Minecraft: Bedrock Edition.
++// It is encapsulated in [ResponsePacket.ApplicationData] and sent in response to [RequestPacket]
++// broadcasted by clients on port 7551.
++type ServerData struct {
++	// ServerName is the name of the server. It is typically the player name of the owner
++	// hosting the server and is displayed below the LevelName in the world card.
++	ServerName string
++	// Protocol is the protocol version used by the host of the server.
++	Protocol int32
++	// Version is the game version used by the host of the server.
++	Version string
++	// LevelName identifies the name of the world and appears at the top of ServerName in the world card.
++	LevelName string
++	// GameType is the default game mode of the world. Players receive this game mode when they
++	// join. It remains unchanged during gameplay and may be updated the next time the world is hosted.
++	GameType int32
++	// PlayerCount is the amount of players currently connected to the world.
++	PlayerCount int32
++	// MaxPlayerCount is the maximum amount of players allowed to join the world.
++	MaxPlayerCount int32
++	// EditorWorld is a value dictates if the world was created as a project in Editor Mode.
++	// When enabled, the server or world card is only visible to clients in Editor Mode.
++	EditorWorld bool
++	// Hardcore indicates that the world is in hardcore mode. When enabled, it is common to also set
++	// GameType to Survival (0) as well to reproduce expected behavior.
++	Hardcore bool
++	// AcceptsOnlineAuth indicates whether the server accepts online-authenticated (Xbox Live) players.
++	// When set to true, the client prefers to use a multiplayer token issued by the authorization service.
++	//
++	// If the client is not logged in or the authorization service is unable to issue a multiplayer token
++	// and AcceptsSelfSignedAuth is false, the client will fast-fail before connecting to the server. Otherwise,
++	// it falls back to using a self-signed JWT token in the Login packet.
++	//
++	// When both AcceptsOnlineAuth and AcceptsSelfSignedAuth are false, clients are unable to join this server.
++	AcceptsOnlineAuth bool
++	// AcceptsSelfSignedAuth indicates whether the server accepts self-signed (LAN) authentication.
++	// When any of the following conditions are true, clients will use a self-signed JWT token in the
++	// Login packet:
++	//   - The client is not logged in to an Xbox Live account, or the authorization service is unable to issue a multiplayer token due to service errors.
++	//   - AcceptsOnlineAuth is false and AcceptsSelfSignedAuth is true.
++	// When AcceptsOnlineAuth is true, the client prefers to use a multiplayer token issued by the authorization service.
++	// When both AcceptsOnlineAuth and AcceptsSelfSignedAuth are false, clients are unable to join this server.
++	AcceptsSelfSignedAuth bool
++	// Nonce is a randomly generated, hex-encoded string produced by the host. Clients connecting
++	// to this server must include this same value in the 'Nonce' field of the ClientData sent
++	// in the connection request of the Login packet.
++	Nonce string
++	// ConnectionType indicates the connection type used alongside the transport layer.
++	// In vanilla, this is typically 4 for using LAN as a signaling for NetherNet.
++	// Other values are supported but are currently not useful in LAN discovery.
++	ConnectionType int32
++}
++
++// MarshalBinary encodes the server data into its binary LAN format.
++func (d *ServerData) MarshalBinary() ([]byte, error) {
++	buf := &bytes.Buffer{}
++	buf.WriteByte(version)
++	writeString(buf, d.ServerName)
++	writeVarint32(buf, d.Protocol)
++	writeString(buf, d.Version)
++	writeString(buf, d.LevelName)
++	writeVarint32(buf, d.PlayerCount)
++	writeVarint32(buf, d.MaxPlayerCount)
++	writeVarint32(buf, d.GameType)
++	writeBool(buf, d.EditorWorld)
++	writeBool(buf, d.Hardcore)
++	writeBool(buf, d.AcceptsOnlineAuth)
++	writeBool(buf, d.AcceptsSelfSignedAuth)
++	writeString(buf, d.Nonce)
++	writeVarint32(buf, d.ConnectionType)
++
++	return buf.Bytes(), nil
++}
++
++// UnmarshalBinary decodes the server data from its binary LAN format.
++func (d *ServerData) UnmarshalBinary(data []byte) error {
++	buf := bytes.NewBuffer(data)
++
++	v, err := buf.ReadByte()
++	if err != nil {
++		return fmt.Errorf("read version: %w", err)
++	}
++	if v != version {
++		return fmt.Errorf("version mismatch: got %d, want %d", v, version)
++	}
++	d.ServerName, err = readString(buf)
++	if err != nil {
++		return fmt.Errorf("read server name: %w", err)
++	}
++	d.Protocol, err = readVarint32(buf)
++	if err != nil {
++		return fmt.Errorf("read protocol: %w", err)
++	}
++	d.Version, err = readString(buf)
++	if err != nil {
++		return fmt.Errorf("read version: %w", err)
++	}
++	d.LevelName, err = readString(buf)
++	if err != nil {
++		return fmt.Errorf("read level name: %w", err)
++	}
++	d.PlayerCount, err = readVarint32(buf)
++	if err != nil {
++		return fmt.Errorf("read player count: %w", err)
++	}
++	d.MaxPlayerCount, err = readVarint32(buf)
++	if err != nil {
++		return fmt.Errorf("read max player count: %w", err)
++	}
++	d.GameType, err = readVarint32(buf)
++	if err != nil {
++		return fmt.Errorf("read game type: %w", err)
++	}
++	d.EditorWorld, err = readBool(buf)
++	if err != nil {
++		return fmt.Errorf("read editor world: %w", err)
++	}
++	d.Hardcore, err = readBool(buf)
++	if err != nil {
++		return fmt.Errorf("read hardcore: %w", err)
++	}
++	d.AcceptsOnlineAuth, err = readBool(buf)
++	if err != nil {
++		return fmt.Errorf("read accepts online auth: %w", err)
++	}
++	d.AcceptsSelfSignedAuth, err = readBool(buf)
++	if err != nil {
++		return fmt.Errorf("read accepts self-signed auth: %w", err)
++	}
++	d.Nonce, err = readString(buf)
++	if err != nil {
++		return fmt.Errorf("read nonce: %w", err)
++	}
++	d.ConnectionType, err = readVarint32(buf)
++	if err != nil {
++		return fmt.Errorf("read connection type: %w", err)
++	}
++	if length := buf.Len(); length != 0 {
++		return fmt.Errorf("unread %d bytes", length)
++	}
++
++	return nil
++}
++
++// version is the current version of ServerData as supported by the LAN package.
++const version uint8 = 7
+diff --git a/server/network/transport.go b/server/network/transport.go
+index c4f500e..85c2b88 100644
+--- a/server/network/transport.go
++++ b/server/network/transport.go
+@@ -16,8 +16,8 @@ import (
+ 	"sync"
+ 	"time"
+ 
++	"github.com/helix-bedrock/helix/server/network/lan"
+ 	"github.com/helix-bedrock/nethernet"
+-	"github.com/helix-bedrock/nethernet/discovery"
+ 	"github.com/helix-bedrock/nethernet/endpoint"
+ 	"github.com/helix-bedrock/nethernet/signaling"
+ 	"github.com/helix-bedrock/protocol"
+@@ -288,19 +288,19 @@ func LoopbackOnly(se *webrtc.SettingEngine) {
+ 
+ // listenLAN opens BDS's LAN port, or any free one if it is taken, as BDS does. A server on a
+ // loopback address opens it there only.
+-func listenLAN(conf NetherNetConfig) (*discovery.Listener, error) {
++func listenLAN(conf NetherNetConfig) (*lan.Listener, error) {
+ 	id := make([]byte, 8)
+ 	if _, err := rand.Read(id); err != nil {
+ 		return nil, fmt.Errorf("network: lan network id: %w", err)
+ 	}
+-	lc := discovery.ListenConfig{NetworkID: binary.LittleEndian.Uint64(id), DisableBroadcast: true, Log: conf.Log}
++	lc := lan.ListenConfig{NetworkID: binary.LittleEndian.Uint64(id), DisableRequests: true, Log: conf.Log}
+ 	host := ""
+ 	if loopback(conf.Address) {
+ 		host, _, _ = net.SplitHostPort(conf.Address)
+ 	}
+-	l, err := lc.Listen(net.JoinHostPort(host, strconv.Itoa(discovery.DefaultPort)))
++	l, err := lc.Listen(net.JoinHostPort(host, strconv.Itoa(lan.DefaultPort)))
+ 	if err != nil {
+-		conf.Log.Info("LAN port already occupied, trying ephemeral port", "port", discovery.DefaultPort)
++		conf.Log.Info("LAN port already occupied, trying ephemeral port", "port", lan.DefaultPort)
+ 		return lc.Listen(net.JoinHostPort(host, "0"))
+ 	}
+ 	return l, nil
+@@ -423,7 +423,7 @@ type netherNetTransport struct {
+ 	*nethernet.Listener
+ 	handler *endpoint.Handler
+ 	// lan answers players on this network, if on.
+-	lan *discovery.Listener
++	lan *lan.Listener
+ 	// accepted joins what all listeners accept, when there is more than one.
+ 	accepted chan accepted
+ 	stop     chan struct{}
+@@ -508,7 +508,7 @@ func (t *netherNetTransport) publishStatus() {
+ 		OnlineAuth: s.OnlineAuth, SelfSignedAuth: s.SelfSignedAuth,
+ 	})
+ 	if t.lan != nil {
+-		t.lan.ServerData(&discovery.ServerData{
++		t.lan.ServerData(&lan.ServerData{
+ 			ServerName: s.Name, Protocol: protocol.CurrentProtocol, Version: protocol.CurrentVersion, LevelName: s.LevelName,
+ 			GameType: s.GameMode, PlayerCount: int32(s.Players), MaxPlayerCount: int32(s.MaxPlayers), //nolint:gosec // small counts
+ 			Hardcore: s.Hardcore, AcceptsOnlineAuth: s.OnlineAuth, AcceptsSelfSignedAuth: s.SelfSignedAuth,
+diff --git a/test/server/network/lan_test.go b/test/server/network/lan_test.go
+index 234fafc..f0f3f88 100644
+--- a/test/server/network/lan_test.go
++++ b/test/server/network/lan_test.go
+@@ -14,8 +14,8 @@ import (
+ 	"github.com/helix-bedrock/helix/internal/inside"
+ 	"github.com/helix-bedrock/helix/internal/testwait"
+ 	"github.com/helix-bedrock/helix/server/network"
++	"github.com/helix-bedrock/helix/server/network/lan"
+ 	"github.com/helix-bedrock/nethernet"
+-	"github.com/helix-bedrock/nethernet/discovery"
+ 	"github.com/helix-bedrock/protocol"
+ 	"github.com/helix-bedrock/protocol/packet"
+ 	"github.com/pion/webrtc/v4"
+@@ -43,7 +43,7 @@ func TestLANFindAndJoin(t *testing.T) {
+ 		t.Errorf("LAN signaling on %v, want this machine only", addr)
+ 	}
+ 	port := addr.Port
+-	client, err := discovery.ListenConfig{
++	client, err := lan.ListenConfig{
+ 		BroadcastAddress: &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: port},
+ 		Log:              slog.New(slog.DiscardHandler),
+ 	}.Listen("127.0.0.1:0")
+@@ -53,7 +53,7 @@ func TestLANFindAndJoin(t *testing.T) {
+ 	t.Cleanup(func() { _ = client.Close() })
+ 
+ 	var id uint64
+-	var data discovery.ServerData
++	var data lan.ServerData
+ 	deadline := time.Now().Add(testwait.Limit)
+ 	for id == 0 {
+ 		if time.Now().After(deadline) {

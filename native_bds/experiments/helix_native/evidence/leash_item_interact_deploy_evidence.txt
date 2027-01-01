@@ -1,0 +1,33 @@
+Helix leash / Item Interact fix deployment (RMX3235, 2027-01-01 ~14:23 +07 / 07:23 UTC)
+================================================================================================
+
+Cause
+- Bedrock 1.26 ItemUseOnActorActionType is 0 Interact, 1 Attack, 2 Item Interact.
+- The 1.26 client sends action 2 when a held item (lead, food, name tag) is used on an actor.
+- Helix only ran the interact path for action 0, so a real client lead click was ignored.
+- Bot tests sent action 0, so leash tests passed while in-game leashing failed.
+
+Fix
+- Treat action 2 as interact for mobs, boats, minecarts, cushions, and EntityInteractEvent.
+- Select the held hand before using a boat (lead / ride).
+- Default actor leash holder is -1 (none), matching BDS.
+- Touch clients get action.interact.leash / unleash on the player InteractText.
+
+Build / test
+- gofmt clean; go vet ./actor/player/... ./actor/mob/... clean
+- TestLeashMobItemInteract PASS (lead on cow with action 2, then unleash)
+- TestBoatLeash, TestMilkMooshroom PASS
+- helix-arm64-localmod-0011: 58,523,808 B
+  sha256 4b0152e0b9a6470bf502097595841f65efedf4704bdf0291dc8d3964e2e46922
+
+Deploy (~14:23 +07)
+- CONSOLE list before restart: 0/10 players
+- Backup patch 0001..0010 binary (sha256 f17defa2c3efcba72ebfc703634bebf4efb5150b2510b91bd4b5378a79a7f736)
+  -> /data/local/tmp/native_bds/backups/helix_patch0001_0010_offhand_armor.bak
+- Installed /data/local/tmp/native_bds/helix/helix sha256 4b0152e0...e46922
+- RESTART helix: stop exit 0, loader_pid 30759, Server started 07:23:41.843Z
+- CONSOLE list after start: 0/10 players
+- World SinhTon opened new=false; experiments nether_spawning_balance + offhand_parity
+
+Not yet verified
+- Real client: lead on cow/sheep, tie to fence, leash boat. Needs user test in game.

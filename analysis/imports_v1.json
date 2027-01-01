@@ -1,0 +1,2376 @@
+{
+ "undef_v1": [
+  "AAssetDir_close",
+  "AAssetDir_getNextFileName",
+  "AAssetManager_fromJava",
+  "AAssetManager_open",
+  "AAssetManager_openDir",
+  "AAsset_close",
+  "AAsset_getLength",
+  "AAsset_getLength64",
+  "AAsset_openFileDescriptor64",
+  "AAsset_read",
+  "AAsset_seek64",
+  "AConfiguration_delete",
+  "AConfiguration_fromAssetManager",
+  "AConfiguration_getCountry",
+  "AConfiguration_getLanguage",
+  "AConfiguration_new",
+  "ALooper_acquire",
+  "ALooper_addFd",
+  "ALooper_forThread",
+  "ALooper_pollOnce",
+  "ALooper_prepare",
+  "ALooper_release",
+  "ALooper_removeFd",
+  "ALooper_wake",
+  "ANativeWindow_acquire",
+  "ANativeWindow_fromSurface",
+  "ANativeWindow_getHeight",
+  "ANativeWindow_getWidth",
+  "ANativeWindow_release",
+  "ANativeWindow_setBuffersGeometry",
+  "APerformanceHint_closeSession",
+  "APerformanceHint_createSession",
+  "APerformanceHint_getManager",
+  "APerformanceHint_reportActualWorkDuration",
+  "ExecuteProgram",
+  "FMOD_Memory_GetStats",
+  "FMOD_System_Create",
+  "PFLobbyAddMember",
+  "PFLobbyForceRemoveMember",
+  "PFLobbyGetAccessPolicy",
+  "PFLobbyGetLobbyId",
+  "PFLobbyGetLobbyProperty",
+  "PFLobbyGetMaxMemberCount",
+  "PFLobbyGetMemberConnectionStatus",
+  "PFLobbyGetMemberProperty",
+  "PFLobbyGetMembers",
+  "PFLobbyGetOwner",
+  "PFLobbyGetServerProperty",
+  "PFLobbyLeave",
+  "PFLobbySendInvite",
+  "PFMultiplayerConnectToLobby",
+  "PFMultiplayerCreateAndJoinLobby",
+  "PFMultiplayerFindLobbies",
+  "PFMultiplayerFinishProcessingLobbyStateChanges",
+  "PFMultiplayerGetErrorMessage",
+  "PFMultiplayerInitialize",
+  "PFMultiplayerJoinArrangedLobby",
+  "PFMultiplayerJoinLobby",
+  "PFMultiplayerSetEntityToken",
+  "PFMultiplayerStartListeningForLobbyInvites",
+  "PFMultiplayerStartProcessingLobbyStateChanges",
+  "PFMultiplayerStopListeningForLobbyInvites",
+  "PFMultiplayerUninitialize",
+  "_ZN4FMOD12ChannelGroup8addGroupEPS0_bPPNS_13DSPConnectionE",
+  "_ZN4FMOD14ChannelControl11getDSPClockEPyS1_",
+  "_ZN4FMOD14ChannelControl12addFadePointEyf",
+  "_ZN4FMOD14ChannelControl13getFadePointsEPjPyPf",
+  "_ZN4FMOD14ChannelControl13setVolumeRampEb",
+  "_ZN4FMOD14ChannelControl15set3DAttributesEPK11FMOD_VECTORS3_",
+  "_ZN4FMOD14ChannelControl16removeFadePointsEyy",
+  "_ZN4FMOD14ChannelControl19get3DMinMaxDistanceEPfS1_",
+  "_ZN4FMOD14ChannelControl4stopEv",
+  "_ZN4FMOD14ChannelControl7getModeEPj",
+  "_ZN4FMOD14ChannelControl7getMuteEPb",
+  "_ZN4FMOD14ChannelControl7setMuteEb",
+  "_ZN4FMOD14ChannelControl8getPitchEPf",
+  "_ZN4FMOD14ChannelControl8setDelayEyyb",
+  "_ZN4FMOD14ChannelControl8setPitchEf",
+  "_ZN4FMOD14ChannelControl9getPausedEPb",
+  "_ZN4FMOD14ChannelControl9getVolumeEPf",
+  "_ZN4FMOD14ChannelControl9isPlayingEPb",
+  "_ZN4FMOD14ChannelControl9setPausedEb",
+  "_ZN4FMOD14ChannelControl9setVolumeEf",
+  "_ZN4FMOD5Sound11getSubSoundEiPPS0_",
+  "_ZN4FMOD5Sound11getUserDataEPPv",
+  "_ZN4FMOD5Sound11setUserDataEPv",
+  "_ZN4FMOD5Sound12getOpenStateEP14FMOD_OPENSTATEPjPbS4_",
+  "_ZN4FMOD5Sound15getNumSubSoundsEPi",
+  "_ZN4FMOD5Sound19set3DMinMaxDistanceEff",
+  "_ZN4FMOD5Sound7getModeEPj",
+  "_ZN4FMOD5Sound7releaseEv",
+  "_ZN4FMOD5Sound7setModeEj",
+  "_ZN4FMOD5Sound9getFormatEP15FMOD_SOUND_TYPEP17FMOD_SOUND_FORMATPiS5_",
+  "_ZN4FMOD6System10getVersionEPjS1_",
+  "_ZN4FMOD6System11createSoundEPKcjP22FMOD_CREATESOUNDEXINFOPPNS_5SoundE",
+  "_ZN4FMOD6System11getCPUUsageEP14FMOD_CPU_USAGE",
+  "_ZN4FMOD6System11mixerResumeEv",
+  "_ZN4FMOD6System11setCallbackEPF11FMOD_RESULTP11FMOD_SYSTEMjPvS4_S4_Ej",
+  "_ZN4FMOD6System11setUserDataEPv",
+  "_ZN4FMOD6System12createStreamEPKcjP22FMOD_CREATESOUNDEXINFOPPNS_5SoundE",
+  "_ZN4FMOD6System12getFileUsageEPxS1_S1_",
+  "_ZN4FMOD6System12mixerSuspendEv",
+  "_ZN4FMOD6System13getDriverInfoEiPciP9FMOD_GUIDPiP16FMOD_SPEAKERMODES4_",
+  "_ZN4FMOD6System13getNumDriversEPi",
+  "_ZN4FMOD6System13set3DSettingsEfff",
+  "_ZN4FMOD6System13setFileSystemEPF11FMOD_RESULTPKcPjPPvS5_EPFS1_S5_S5_EPFS1_S5_S5_jS4_S5_EPFS1_S5_jS5_EPFS1_P18FMOD_ASYNCREADINFOS5_ESI_i",
+  "_ZN4FMOD6System17getSoftwareFormatEPiP16FMOD_SPEAKERMODES1_",
+  "_ZN4FMOD6System17set3DNumListenersEi",
+  "_ZN4FMOD6System18createChannelGroupEPKcPPNS_12ChannelGroupE",
+  "_ZN4FMOD6System18getChannelsPlayingEPiS1_",
+  "_ZN4FMOD6System21getMasterChannelGroupEPPNS_12ChannelGroupE",
+  "_ZN4FMOD6System23set3DListenerAttributesEiPK11FMOD_VECTORS3_S3_S3_",
+  "_ZN4FMOD6System4initEijPv",
+  "_ZN4FMOD6System6updateEv",
+  "_ZN4FMOD6System7releaseEv",
+  "_ZN4FMOD6System9playSoundEPNS_5SoundEPNS_12ChannelGroupEbPPNS_7ChannelE",
+  "_ZN4FMOD6System9setDriverEi",
+  "_ZN4FMOD6System9setOutputE15FMOD_OUTPUTTYPE",
+  "_ZN4FMOD7Channel11getPositionEPjj",
+  "_ZN4FMOD7Channel11setPositionEjj",
+  "_ZN4FMOD7Channel11setPriorityEi",
+  "_ZN4FMOD7Channel12setLoopCountEi",
+  "_ZN4FMOD7Channel15getChannelGroupEPPNS_12ChannelGroupE",
+  "_ZN9Microsoft12Applications6Events13EventPropertyC1ERKNSt6__ndk112basic_stringIcNS3_11char_traitsIcEENS3_9allocatorIcEEEENS1_7PiiKindENS1_12DataCategoryE",
+  "_ZN9Microsoft12Applications6Events13EventPropertyD1Ev",
+  "_ZN9Microsoft12Applications6Events15EventProperties10SetLatencyENS1_12EventLatencyE",
+  "_ZN9Microsoft12Applications6Events15EventProperties11SetPropertyERKNSt6__ndk112basic_stringIcNS3_11char_traitsIcEENS3_9allocatorIcEEEEPKcNS1_7PiiKindENS1_12DataCategoryE",
+  "_ZN9Microsoft12Applications6Events15EventProperties11SetPropertyERKNSt6__ndk112basic_stringIcNS3_11char_traitsIcEENS3_9allocatorIcEEEElNS1_7PiiKindENS1_12DataCategoryE",
+  "_ZN9Microsoft12Applications6Events15EventProperties12SetPopsampleEd",
+  "_ZN9Microsoft12Applications6Events15EventProperties14SetPersistenceENS1_16EventPersistenceE",
+  "_ZN9Microsoft12Applications6Events15EventProperties17SetPolicyBitFlagsEm",
+  "_ZN9Microsoft12Applications6Events15EventPropertiesC1ERKNSt6__ndk112basic_stringIcNS3_11char_traitsIcEENS3_9allocatorIcEEEE",
+  "_ZN9Microsoft12Applications6Events15EventPropertiesD1Ev",
+  "_ZN9Microsoft12Applications6Events17CorrelationVector10InitializeEi",
+  "_ZN9Microsoft12Applications6Events17CorrelationVector12GetNextValueEv",
+  "_ZN9Microsoft12Applications6Events17CorrelationVector12UninitializeEv",
+  "_ZN9Microsoft12Applications6Events17CorrelationVector13IsInitializedEv",
+  "_ZN9Microsoft12Applications6Events17CorrelationVector6ExtendEv",
+  "_ZN9Microsoft12Applications6Events17CorrelationVector8GetValueEv",
+  "_ZN9Microsoft12Applications6Events17CorrelationVector8SetValueERKNSt6__ndk112basic_stringIcNS3_11char_traitsIcEENS3_9allocatorIcEEEE",
+  "_ZN9Microsoft12Applications6Events17CorrelationVectorC1Ev",
+  "_ZN9Microsoft12Applications6Events17ILogConfiguration10GetModulesEv",
+  "_ZN9Microsoft12Applications6Events17ILogConfiguration9AddModuleEPKcRKNSt6__ndk110shared_ptrINS1_7IModuleEEE",
+  "_ZN9Microsoft12Applications6Events17ILogConfigurationdeEv",
+  "_ZN9Microsoft12Applications6Events17ILogConfigurationixEPKc",
+  "_ZN9Microsoft12Applications6Events18LogManagerProvider3GetERNS1_17ILogConfigurationERNS1_8status_tE",
+  "_ZN9Microsoft12Applications6Events18LogManagerProvider7ReleaseERNS1_17ILogConfigurationE",
+  "_ZNKSt11logic_error4whatEv",
+  "_ZNKSt13runtime_error4whatEv",
+  "_ZNKSt6__ndk110error_code7messageEv",
+  "_ZNKSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE2atEm",
+  "_ZNKSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE4copyEPcmm",
+  "_ZNKSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE4findEcm",
+  "_ZNKSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE7compareEPKc",
+  "_ZNKSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE7compareEmmPKc",
+  "_ZNKSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE7compareEmmPKcm",
+  "_ZNKSt6__ndk114error_category10equivalentERKNS_10error_codeEi",
+  "_ZNKSt6__ndk114error_category10equivalentEiRKNS_15error_conditionE",
+  "_ZNKSt6__ndk114error_category23default_error_conditionEi",
+  "_ZNKSt6__ndk119__shared_weak_count13__get_deleterERKSt9type_info",
+  "_ZNKSt6__ndk120__codecvt_utf8_utf16IDsE10do_unshiftER9mbstate_tPcS4_RS4_",
+  "_ZNKSt6__ndk120__codecvt_utf8_utf16IDsE11do_encodingEv",
+  "_ZNKSt6__ndk120__codecvt_utf8_utf16IDsE13do_max_lengthEv",
+  "_ZNKSt6__ndk120__codecvt_utf8_utf16IDsE16do_always_noconvEv",
+  "_ZNKSt6__ndk120__codecvt_utf8_utf16IDsE5do_inER9mbstate_tPKcS5_RS5_PDsS7_RS7_",
+  "_ZNKSt6__ndk120__codecvt_utf8_utf16IDsE6do_outER9mbstate_tPKDsS5_RS5_PcS7_RS7_",
+  "_ZNKSt6__ndk120__codecvt_utf8_utf16IDsE9do_lengthER9mbstate_tPKcS5_m",
+  "_ZNKSt6__ndk120__vector_base_commonILb1EE20__throw_length_errorEv",
+  "_ZNKSt6__ndk120__vector_base_commonILb1EE20__throw_out_of_rangeEv",
+  "_ZNKSt6__ndk121__basic_string_commonILb1EE20__throw_length_errorEv",
+  "_ZNKSt6__ndk121__basic_string_commonILb1EE20__throw_out_of_rangeEv",
+  "_ZNKSt6__ndk123__match_any_but_newlineIcE6__execERNS_7__stateIcEE",
+  "_ZNKSt6__ndk16locale4nameEv",
+  "_ZNKSt6__ndk16locale9has_facetERNS0_2idE",
+  "_ZNKSt6__ndk16locale9use_facetERNS0_2idE",
+  "_ZNKSt6__ndk16localeeqERKS0_",
+  "_ZNKSt6__ndk18ios_base6getlocEv",
+  "_ZNKSt6__ndk18time_getIcNS_19istreambuf_iteratorIcNS_11char_traitsIcEEEEE3getES4_S4_RNS_8ios_baseERjP2tmPKcSC_",
+  "_ZNKSt6__ndk18time_putIcNS_19ostreambuf_iteratorIcNS_11char_traitsIcEEEEE3putES4_RNS_8ios_baseEcPK2tmPKcSC_",
+  "_ZNKSt9exception4whatEv",
+  "_ZNSt11logic_errorC1EPKc",
+  "_ZNSt11logic_errorC2EPKc",
+  "_ZNSt11logic_errorC2ERKNSt6__ndk112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEE",
+  "_ZNSt11logic_errorC2ERKS_",
+  "_ZNSt11logic_errorD1Ev",
+  "_ZNSt11logic_errorD2Ev",
+  "_ZNSt11range_errorD1Ev",
+  "_ZNSt12domain_errorD1Ev",
+  "_ZNSt12length_errorD1Ev",
+  "_ZNSt12length_errorD2Ev",
+  "_ZNSt12out_of_rangeD1Ev",
+  "_ZNSt13exception_ptrC1ERKS_",
+  "_ZNSt13exception_ptrD1Ev",
+  "_ZNSt13exception_ptraSERKS_",
+  "_ZNSt13runtime_errorC1EPKc",
+  "_ZNSt13runtime_errorC2EPKc",
+  "_ZNSt13runtime_errorC2ERKS_",
+  "_ZNSt13runtime_errorD1Ev",
+  "_ZNSt13runtime_errorD2Ev",
+  "_ZNSt14overflow_errorD1Ev",
+  "_ZNSt16invalid_argumentD1Ev",
+  "_ZNSt19bad_optional_accessD1Ev",
+  "_ZNSt20bad_array_new_lengthC1Ev",
+  "_ZNSt20bad_array_new_lengthD1Ev",
+  "_ZNSt6__ndk111__call_onceERVmPvPFvS2_E",
+  "_ZNSt6__ndk111regex_errorC1ENS_15regex_constants10error_typeE",
+  "_ZNSt6__ndk111regex_errorD1Ev",
+  "_ZNSt6__ndk111this_thread9sleep_forERKNS_6chrono8durationIxNS_5ratioILl1ELl1000000000EEEEE",
+  "_ZNSt6__ndk112__get_sp_mutEPKv",
+  "_ZNSt6__ndk112__next_primeEm",
+  "_ZNSt6__ndk112bad_weak_ptrD1Ev",
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE21__grow_by_and_replaceEmmmmmmPKc",
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE5eraseEmm",
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6__initEPKcm",
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6__initEmc",
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6appendEPKc",
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6appendEPKcm",
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6appendEmc",
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6assignEPKc",
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6assignEPKcm",
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6assignEmc",
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6insertENS_11__wrap_iterIPKcEEc",
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6insertEmPKc",
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6insertEmPKcm",
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6insertEmmc",
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6resizeEmc",
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE7replaceEmmPKcm",
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE7replaceEmmmc",
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE7reserveEm",
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE9__grow_byEmmmmmm",
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE9push_backEc",
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC1ERKS5_",
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC1ERKS5_mmRKS4_",
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEED2Ev",
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEaSERKS5_",
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEaSEc",
+  "_ZNSt6__ndk112basic_stringIwNS_11char_traitsIwEENS_9allocatorIwEEE6appendEmw",
+  "_ZNSt6__ndk112basic_stringIwNS_11char_traitsIwEENS_9allocatorIwEEE9push_backEw",
+  "_ZNSt6__ndk112future_errorC1ENS_10error_codeE",
+  "_ZNSt6__ndk112future_errorC2ENS_10error_codeE",
+  "_ZNSt6__ndk112future_errorD1Ev",
+  "_ZNSt6__ndk112system_errorC1ENS_10error_codeE",
+  "_ZNSt6__ndk112system_errorC1ENS_10error_codeEPKc",
+  "_ZNSt6__ndk112system_errorD1Ev",
+  "_ZNSt6__ndk113basic_filebufIcNS_11char_traitsIcEEEC1Ev",
+  "_ZNSt6__ndk113basic_filebufIcNS_11char_traitsIcEEED1Ev",
+  "_ZNSt6__ndk113basic_istreamIcNS_11char_traitsIcEEE3getEv",
+  "_ZNSt6__ndk113basic_istreamIcNS_11char_traitsIcEEE4readEPcl",
+  "_ZNSt6__ndk113basic_istreamIcNS_11char_traitsIcEEE5seekgENS_4fposI9mbstate_tEE",
+  "_ZNSt6__ndk113basic_istreamIcNS_11char_traitsIcEEE5seekgExNS_8ios_base7seekdirE",
+  "_ZNSt6__ndk113basic_istreamIcNS_11char_traitsIcEEE5tellgEv",
+  "_ZNSt6__ndk113basic_istreamIcNS_11char_traitsIcEEE6sentryC1ERS3_b",
+  "_ZNSt6__ndk113basic_istreamIcNS_11char_traitsIcEEE7getlineEPclc",
+  "_ZNSt6__ndk113basic_istreamIcNS_11char_traitsIcEEE8readsomeEPcl",
+  "_ZNSt6__ndk113basic_istreamIcNS_11char_traitsIcEEED0Ev",
+  "_ZNSt6__ndk113basic_istreamIcNS_11char_traitsIcEEED1Ev",
+  "_ZNSt6__ndk113basic_istreamIcNS_11char_traitsIcEEED2Ev",
+  "_ZNSt6__ndk113basic_istreamIcNS_11char_traitsIcEEErsERb",
+  "_ZNSt6__ndk113basic_istreamIcNS_11char_traitsIcEEErsERf",
+  "_ZNSt6__ndk113basic_istreamIcNS_11char_traitsIcEEErsERi",
+  "_ZNSt6__ndk113basic_istreamIcNS_11char_traitsIcEEErsERj",
+  "_ZNSt6__ndk113basic_istreamIcNS_11char_traitsIcEEErsERm",
+  "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEE3putEc",
+  "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEE5flushEv",
+  "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEE5writeEPKcl",
+  "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEE6sentryC1ERS3_",
+  "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEE6sentryD1Ev",
+  "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEED0Ev",
+  "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEED1Ev",
+  "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEED2Ev",
+  "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEElsEPKv",
+  "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEElsEPNS_15basic_streambufIcS2_EE",
+  "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEElsEb",
+  "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEElsEd",
+  "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEElsEe",
+  "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEElsEf",
+  "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEElsEi",
+  "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEElsEj",
+  "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEElsEl",
+  "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEElsEm",
+  "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEElsEs",
+  "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEElsEt",
+  "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEElsEx",
+  "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEElsEy",
+  "_ZNSt6__ndk113random_deviceC1ERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEE",
+  "_ZNSt6__ndk113random_deviceD1Ev",
+  "_ZNSt6__ndk113random_deviceclEv",
+  "_ZNSt6__ndk113shared_futureIvED2Ev",
+  "_ZNSt6__ndk114__shared_countD2Ev",
+  "_ZNSt6__ndk114basic_iostreamIcNS_11char_traitsIcEEED0Ev",
+  "_ZNSt6__ndk114basic_iostreamIcNS_11char_traitsIcEEED1Ev",
+  "_ZNSt6__ndk114basic_iostreamIcNS_11char_traitsIcEEED2Ev",
+  "_ZNSt6__ndk114error_categoryD2Ev",
+  "_ZNSt6__ndk115__get_classnameEPKcb",
+  "_ZNSt6__ndk115__thread_structC1Ev",
+  "_ZNSt6__ndk115__thread_structD1Ev",
+  "_ZNSt6__ndk115basic_streambufIcNS_11char_traitsIcEEE4syncEv",
+  "_ZNSt6__ndk115basic_streambufIcNS_11char_traitsIcEEE5imbueERKNS_6localeE",
+  "_ZNSt6__ndk115basic_streambufIcNS_11char_traitsIcEEE5uflowEv",
+  "_ZNSt6__ndk115basic_streambufIcNS_11char_traitsIcEEE6setbufEPcl",
+  "_ZNSt6__ndk115basic_streambufIcNS_11char_traitsIcEEE6xsgetnEPcl",
+  "_ZNSt6__ndk115basic_streambufIcNS_11char_traitsIcEEE6xsputnEPKcl",
+  "_ZNSt6__ndk115basic_streambufIcNS_11char_traitsIcEEE7seekoffExNS_8ios_base7seekdirEj",
+  "_ZNSt6__ndk115basic_streambufIcNS_11char_traitsIcEEE7seekposENS_4fposI9mbstate_tEEj",
+  "_ZNSt6__ndk115basic_streambufIcNS_11char_traitsIcEEE8overflowEi",
+  "_ZNSt6__ndk115basic_streambufIcNS_11char_traitsIcEEE9pbackfailEi",
+  "_ZNSt6__ndk115basic_streambufIcNS_11char_traitsIcEEE9showmanycEv",
+  "_ZNSt6__ndk115basic_streambufIcNS_11char_traitsIcEEE9underflowEv",
+  "_ZNSt6__ndk115basic_streambufIcNS_11char_traitsIcEEEC2Ev",
+  "_ZNSt6__ndk115basic_streambufIcNS_11char_traitsIcEEED2Ev",
+  "_ZNSt6__ndk115future_categoryEv",
+  "_ZNSt6__ndk115recursive_mutex4lockEv",
+  "_ZNSt6__ndk115recursive_mutex6unlockEv",
+  "_ZNSt6__ndk115recursive_mutex8try_lockEv",
+  "_ZNSt6__ndk115recursive_mutexC1Ev",
+  "_ZNSt6__ndk115recursive_mutexD1Ev",
+  "_ZNSt6__ndk115system_categoryEv",
+  "_ZNSt6__ndk116generic_categoryEv",
+  "_ZNSt6__ndk117__assoc_sub_state10__sub_waitERNS_11unique_lockINS_5mutexEEE",
+  "_ZNSt6__ndk117__assoc_sub_state13set_exceptionESt13exception_ptr",
+  "_ZNSt6__ndk117__assoc_sub_state4waitEv",
+  "_ZNSt6__ndk117__assoc_sub_state9__executeEv",
+  "_ZNSt6__ndk118condition_variable10notify_allEv",
+  "_ZNSt6__ndk118condition_variable10notify_oneEv",
+  "_ZNSt6__ndk118condition_variable15__do_timed_waitERNS_11unique_lockINS_5mutexEEENS_6chrono10time_pointINS5_12system_clockENS5_8durationIxNS_5ratioILl1ELl1000000000EEEEEEE",
+  "_ZNSt6__ndk118condition_variable4waitERNS_11unique_lockINS_5mutexEEE",
+  "_ZNSt6__ndk118condition_variableD1Ev",
+  "_ZNSt6__ndk118shared_timed_mutex11lock_sharedEv",
+  "_ZNSt6__ndk118shared_timed_mutex13unlock_sharedEv",
+  "_ZNSt6__ndk118shared_timed_mutex4lockEv",
+  "_ZNSt6__ndk118shared_timed_mutex6unlockEv",
+  "_ZNSt6__ndk118shared_timed_mutex8try_lockEv",
+  "_ZNSt6__ndk118shared_timed_mutexC1Ev",
+  "_ZNSt6__ndk118shared_timed_mutexC2Ev",
+  "_ZNSt6__ndk119__shared_weak_count14__release_weakEv",
+  "_ZNSt6__ndk119__shared_weak_count4lockEv",
+  "_ZNSt6__ndk119__shared_weak_countD2Ev",
+  "_ZNSt6__ndk119__thread_local_dataEv",
+  "_ZNSt6__ndk120__get_collation_nameEPKc",
+  "_ZNSt6__ndk120__throw_system_errorEiPKc",
+  "_ZNSt6__ndk122__libcpp_verbose_abortEPKcz",
+  "_ZNSt6__ndk14cerrE",
+  "_ZNSt6__ndk14coutE",
+  "_ZNSt6__ndk14stofERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEEPm",
+  "_ZNSt6__ndk14stoiERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEEPmi",
+  "_ZNSt6__ndk15ctypeIcE2idE",
+  "_ZNSt6__ndk15mutex4lockEv",
+  "_ZNSt6__ndk15mutex6unlockEv",
+  "_ZNSt6__ndk15mutex8try_lockEv",
+  "_ZNSt6__ndk15mutexD1Ev",
+  "_ZNSt6__ndk15stoulERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEEPmi",
+  "_ZNSt6__ndk16__sortIRNS_6__lessIaaEEPaEEvT0_S5_T_",
+  "_ZNSt6__ndk16__sortIRNS_6__lessIddEEPdEEvT0_S5_T_",
+  "_ZNSt6__ndk16__sortIRNS_6__lessIffEEPfEEvT0_S5_T_",
+  "_ZNSt6__ndk16__sortIRNS_6__lessIhhEEPhEEvT0_S5_T_",
+  "_ZNSt6__ndk16__sortIRNS_6__lessIiiEEPiEEvT0_S5_T_",
+  "_ZNSt6__ndk16__sortIRNS_6__lessIjjEEPjEEvT0_S5_T_",
+  "_ZNSt6__ndk16__sortIRNS_6__lessImmEEPmEEvT0_S5_T_",
+  "_ZNSt6__ndk16__sortIRNS_6__lessIssEEPsEEvT0_S5_T_",
+  "_ZNSt6__ndk16__sortIRNS_6__lessIttEEPtEEvT0_S5_T_",
+  "_ZNSt6__ndk16chrono12steady_clock3nowEv",
+  "_ZNSt6__ndk16chrono12system_clock11from_time_tEl",
+  "_ZNSt6__ndk16chrono12system_clock3nowEv",
+  "_ZNSt6__ndk16chrono12system_clock9to_time_tERKNS0_10time_pointIS1_NS0_8durationIxNS_5ratioILl1ELl1000000EEEEEEE",
+  "_ZNSt6__ndk16futureIvE3getEv",
+  "_ZNSt6__ndk16futureIvED1Ev",
+  "_ZNSt6__ndk16futureIvED2Ev",
+  "_ZNSt6__ndk16locale5facet16__on_zero_sharedEv",
+  "_ZNSt6__ndk16locale5facetD2Ev",
+  "_ZNSt6__ndk16locale7classicEv",
+  "_ZNSt6__ndk16localeC1ERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEE",
+  "_ZNSt6__ndk16localeC1ERKS0_",
+  "_ZNSt6__ndk16localeC1Ev",
+  "_ZNSt6__ndk16localeD1Ev",
+  "_ZNSt6__ndk16localeaSERKS0_",
+  "_ZNSt6__ndk16stoullERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEEPmi",
+  "_ZNSt6__ndk16thread20hardware_concurrencyEv",
+  "_ZNSt6__ndk16thread4joinEv",
+  "_ZNSt6__ndk16thread6detachEv",
+  "_ZNSt6__ndk16threadD1Ev",
+  "_ZNSt6__ndk17codecvtIDic9mbstate_tE2idE",
+  "_ZNSt6__ndk17codecvtIDsc9mbstate_tED2Ev",
+  "_ZNSt6__ndk17codecvtIcc9mbstate_tE2idE",
+  "_ZNSt6__ndk17collateIcE2idE",
+  "_ZNSt6__ndk17promiseIvE10get_futureEv",
+  "_ZNSt6__ndk17promiseIvE13set_exceptionESt13exception_ptr",
+  "_ZNSt6__ndk17promiseIvE9set_valueEv",
+  "_ZNSt6__ndk17promiseIvEC2Ev",
+  "_ZNSt6__ndk17promiseIvED2Ev",
+  "_ZNSt6__ndk18__sp_mut4lockEv",
+  "_ZNSt6__ndk18__sp_mut6unlockEv",
+  "_ZNSt6__ndk18ios_base33__set_badbit_and_consider_rethrowEv",
+  "_ZNSt6__ndk18ios_base4initEPv",
+  "_ZNSt6__ndk18ios_base5clearEj",
+  "_ZNSt6__ndk18ios_base5imbueERKNS_6localeE",
+  "_ZNSt6__ndk18numpunctIcE2idE",
+  "_ZNSt6__ndk18time_getIcNS_19istreambuf_iteratorIcNS_11char_traitsIcEEEEE2idE",
+  "_ZNSt6__ndk18time_putIcNS_19ostreambuf_iteratorIcNS_11char_traitsIcEEEEE2idE",
+  "_ZNSt6__ndk19basic_iosIcNS_11char_traitsIcEEE7copyfmtERKS3_",
+  "_ZNSt6__ndk19basic_iosIcNS_11char_traitsIcEEED1Ev",
+  "_ZNSt6__ndk19basic_iosIcNS_11char_traitsIcEEED2Ev",
+  "_ZNSt6__ndk19to_stringEd",
+  "_ZNSt6__ndk19to_stringEf",
+  "_ZNSt6__ndk19to_stringEi",
+  "_ZNSt6__ndk19to_stringEj",
+  "_ZNSt6__ndk19to_stringEl",
+  "_ZNSt6__ndk19to_stringEm",
+  "_ZNSt6__ndk19to_stringEx",
+  "_ZNSt6__ndk19to_stringEy",
+  "_ZNSt6__ndk1plIcNS_11char_traitsIcEENS_9allocatorIcEEEENS_12basic_stringIT_T0_T1_EEPKS6_RKS9_",
+  "_ZNSt8bad_castC1Ev",
+  "_ZNSt8bad_castD1Ev",
+  "_ZNSt9bad_allocC1Ev",
+  "_ZNSt9bad_allocD1Ev",
+  "_ZNSt9exceptionD1Ev",
+  "_ZNSt9exceptionD2Ev",
+  "_ZSt13set_terminatePFvvE",
+  "_ZSt17current_exceptionv",
+  "_ZSt17rethrow_exceptionSt13exception_ptr",
+  "_ZSt7nothrow",
+  "_ZSt9terminatev",
+  "_ZTHN11ChunkSource17gPerfIsClientSideE",
+  "_ZTHN2v88internal12trap_handler21g_thread_in_wasm_codeE",
+  "_ZTHN6cohtml13tlViewContextE",
+  "_ZTHN6cohtml17gTLSExecutionRoleE",
+  "_ZTHN6cohtml18tlExecuteWorkGuardE",
+  "_ZTHN6cohtml18tlsLinearAllocatorE",
+  "_ZTHN6renoir16tlsTempAllocatorE",
+  "_ZTHN6renoir17tlsFrameAllocatorE",
+  "_ZTHN6renoir20tlsFrontendAllocatorE",
+  "_ZTINSt6__ndk112system_errorE",
+  "_ZTINSt6__ndk113basic_istreamIcNS_11char_traitsIcEEEE",
+  "_ZTINSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEEE",
+  "_ZTINSt6__ndk114basic_iostreamIcNS_11char_traitsIcEEEE",
+  "_ZTINSt6__ndk114error_categoryE",
+  "_ZTINSt6__ndk115basic_streambufIcNS_11char_traitsIcEEEE",
+  "_ZTINSt6__ndk119__shared_weak_countE",
+  "_ZTINSt6__ndk16locale5facetE",
+  "_ZTISt12domain_error",
+  "_ZTISt15underflow_error",
+  "_ZTIi",
+  "_ZTVN10__cxxabiv117__class_type_infoE",
+  "_ZTVN10__cxxabiv119__pointer_type_infoE",
+  "_ZTVN10__cxxabiv120__function_type_infoE",
+  "_ZTVN10__cxxabiv120__si_class_type_infoE",
+  "_ZTVN10__cxxabiv121__vmi_class_type_infoE",
+  "_ZTVN9Microsoft12Applications6Events16DebugEventSourceE",
+  "_ZTVNSt6__ndk112bad_weak_ptrE",
+  "_ZTVNSt6__ndk112future_errorE",
+  "_ZTVNSt6__ndk112system_errorE",
+  "_ZTVNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEEE",
+  "_ZTVNSt6__ndk117__assoc_sub_stateE",
+  "_ZTVNSt6__ndk19basic_iosIcNS_11char_traitsIcEEEE",
+  "_ZTVSt11range_error",
+  "_ZTVSt12domain_error",
+  "_ZTVSt12length_error",
+  "_ZTVSt12out_of_range",
+  "_ZTVSt14overflow_error",
+  "_ZTVSt16invalid_argument",
+  "_ZTVSt18bad_variant_access",
+  "_ZTVSt19bad_optional_access",
+  "_ZTVSt9exception",
+  "_ZThn16_NSt6__ndk114basic_iostreamIcNS_11char_traitsIcEEED0Ev",
+  "_ZThn16_NSt6__ndk114basic_iostreamIcNS_11char_traitsIcEEED1Ev",
+  "_ZTv0_n24_NSt6__ndk113basic_istreamIcNS_11char_traitsIcEEED0Ev",
+  "_ZTv0_n24_NSt6__ndk113basic_istreamIcNS_11char_traitsIcEEED1Ev",
+  "_ZTv0_n24_NSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEED0Ev",
+  "_ZTv0_n24_NSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEED1Ev",
+  "_ZTv0_n24_NSt6__ndk114basic_iostreamIcNS_11char_traitsIcEEED0Ev",
+  "_ZTv0_n24_NSt6__ndk114basic_iostreamIcNS_11char_traitsIcEEED1Ev",
+  "_ZdlPvRKSt9nothrow_t",
+  "_ZnamRKSt9nothrow_t",
+  "_ZnwmRKSt9nothrow_t",
+  "__android_log_assert",
+  "__android_log_print",
+  "__android_log_vprint",
+  "__android_log_write",
+  "__cxa_allocate_exception",
+  "__cxa_bad_typeid",
+  "__cxa_begin_catch",
+  "__cxa_call_unexpected",
+  "__cxa_end_catch",
+  "__cxa_free_exception",
+  "__cxa_get_exception_ptr",
+  "__cxa_guard_abort",
+  "__cxa_guard_acquire",
+  "__cxa_guard_release",
+  "__cxa_pure_virtual",
+  "__cxa_rethrow",
+  "__cxa_thread_atexit",
+  "__cxa_throw",
+  "__dynamic_cast",
+  "__emutls_get_address",
+  "__gxx_personality_v0",
+  "calloc",
+  "eglChooseConfig",
+  "eglCreateContext",
+  "eglCreateWindowSurface",
+  "eglDestroyContext",
+  "eglDestroySurface",
+  "eglGetConfigAttrib",
+  "eglGetDisplay",
+  "eglGetError",
+  "eglGetProcAddress",
+  "eglInitialize",
+  "eglMakeCurrent",
+  "eglQueryString",
+  "eglSwapBuffers",
+  "eglSwapInterval",
+  "eglTerminate",
+  "eglWaitClient",
+  "evt_api_call_default",
+  "free",
+  "getentropy",
+  "glActiveTexture",
+  "glAttachShader",
+  "glBindBuffer",
+  "glBindFramebuffer",
+  "glBindRenderbuffer",
+  "glBindTexture",
+  "glBlendColor",
+  "glBlendEquationSeparate",
+  "glBlendFuncSeparate",
+  "glBufferData",
+  "glBufferSubData",
+  "glCheckFramebufferStatus",
+  "glClear",
+  "glClearColor",
+  "glClearDepthf",
+  "glClearStencil",
+  "glColorMask",
+  "glCompileShader",
+  "glCompressedTexImage2D",
+  "glCompressedTexSubImage2D",
+  "glCreateProgram",
+  "glCreateShader",
+  "glCullFace",
+  "glDeleteBuffers",
+  "glDeleteFramebuffers",
+  "glDeleteProgram",
+  "glDeleteRenderbuffers",
+  "glDeleteShader",
+  "glDeleteTextures",
+  "glDepthFunc",
+  "glDepthMask",
+  "glDetachShader",
+  "glDisable",
+  "glDisableVertexAttribArray",
+  "glDrawArrays",
+  "glDrawElements",
+  "glEnable",
+  "glEnableVertexAttribArray",
+  "glFlush",
+  "glFramebufferRenderbuffer",
+  "glFramebufferTexture2D",
+  "glFrontFace",
+  "glGenBuffers",
+  "glGenFramebuffers",
+  "glGenRenderbuffers",
+  "glGenTextures",
+  "glGenerateMipmap",
+  "glGetActiveAttrib",
+  "glGetActiveUniform",
+  "glGetAttribLocation",
+  "glGetError",
+  "glGetFloatv",
+  "glGetIntegerv",
+  "glGetProgramInfoLog",
+  "glGetProgramiv",
+  "glGetShaderInfoLog",
+  "glGetShaderPrecisionFormat",
+  "glGetShaderiv",
+  "glGetString",
+  "glGetUniformLocation",
+  "glLinkProgram",
+  "glPixelStorei",
+  "glPolygonOffset",
+  "glReadPixels",
+  "glRenderbufferStorage",
+  "glScissor",
+  "glShaderSource",
+  "glStencilFuncSeparate",
+  "glStencilOpSeparate",
+  "glTexImage2D",
+  "glTexParameterf",
+  "glTexParameterfv",
+  "glTexParameteri",
+  "glTexSubImage2D",
+  "glUniform1i",
+  "glUniform1iv",
+  "glUniform4fv",
+  "glUniformMatrix3fv",
+  "glUniformMatrix4fv",
+  "glUseProgram",
+  "glVertexAttribPointer",
+  "glViewport",
+  "malloc",
+  "malloc_usable_size",
+  "memalign",
+  "posix_memalign",
+  "realloc",
+  "strdup"
+ ],
+ "provided_by_bundled": {
+  "calloc": [
+   "libMallocRedirect.so"
+  ],
+  "free": [
+   "libMallocRedirect.so"
+  ],
+  "malloc": [
+   "libMallocRedirect.so"
+  ],
+  "malloc_usable_size": [
+   "libMallocRedirect.so"
+  ],
+  "memalign": [
+   "libMallocRedirect.so"
+  ],
+  "posix_memalign": [
+   "libMallocRedirect.so"
+  ],
+  "realloc": [
+   "libMallocRedirect.so"
+  ],
+  "strdup": [
+   "libMallocRedirect.so"
+  ],
+  "_ZNKSt11logic_error4whatEv": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNKSt13runtime_error4whatEv": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNKSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE2atEm": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNKSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE4copyEPcmm": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNKSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE4findEcm": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNKSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE7compareEPKc": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNKSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE7compareEmmPKc": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNKSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE7compareEmmPKcm": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNKSt6__ndk120__vector_base_commonILb1EE20__throw_length_errorEv": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNKSt6__ndk120__vector_base_commonILb1EE20__throw_out_of_rangeEv": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNKSt6__ndk121__basic_string_commonILb1EE20__throw_length_errorEv": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNKSt6__ndk121__basic_string_commonILb1EE20__throw_out_of_rangeEv": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNKSt9exception4whatEv": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt11logic_errorC1EPKc": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt11logic_errorC2EPKc": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt11logic_errorC2ERKNSt6__ndk112basic_stringIcNS0_11char_traitsIcEENS0_9allocatorIcEEEE": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt11logic_errorC2ERKS_": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt11logic_errorD1Ev": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt11logic_errorD2Ev": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt11range_errorD1Ev": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt12domain_errorD1Ev": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt12length_errorD1Ev": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt12length_errorD2Ev": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt12out_of_rangeD1Ev": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt13runtime_errorC1EPKc": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt13runtime_errorC2EPKc": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt13runtime_errorC2ERKS_": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt13runtime_errorD1Ev": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt13runtime_errorD2Ev": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt14overflow_errorD1Ev": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt16invalid_argumentD1Ev": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt20bad_array_new_lengthC1Ev": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt20bad_array_new_lengthD1Ev": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk112__next_primeEm": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE21__grow_by_and_replaceEmmmmmmPKc": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE5eraseEmm": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6__initEPKcm": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6__initEmc": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6appendEPKc": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6appendEPKcm": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6appendEmc": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6assignEPKc": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6assignEPKcm": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6assignEmc": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6insertENS_11__wrap_iterIPKcEEc": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6insertEmPKc": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6insertEmPKcm": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6insertEmmc": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE6resizeEmc": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE7replaceEmmPKcm": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE7replaceEmmmc": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE7reserveEm": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE9__grow_byEmmmmmm": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEE9push_backEc": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC1ERKS5_": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC1ERKS5_mmRKS4_": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEED2Ev": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEaSERKS5_": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEaSEc": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk112basic_stringIwNS_11char_traitsIwEENS_9allocatorIwEEE6appendEmw": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk112basic_stringIwNS_11char_traitsIwEENS_9allocatorIwEEE9push_backEw": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk14stofERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEEPm": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk14stoiERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEEPmi": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk15stoulERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEEPmi": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk16stoullERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEEPmi": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk19to_stringEd": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk19to_stringEf": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk19to_stringEi": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk19to_stringEj": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk19to_stringEl": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk19to_stringEm": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk19to_stringEx": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk19to_stringEy": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk1plIcNS_11char_traitsIcEENS_9allocatorIcEEEENS_12basic_stringIT_T0_T1_EEPKS6_RKS9_": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "_ZNSt8bad_castC1Ev": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt8bad_castD1Ev": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt9bad_allocC1Ev": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt9bad_allocD1Ev": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt9exceptionD1Ev": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt9exceptionD2Ev": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZSt13set_terminatePFvvE": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZSt7nothrow": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZSt9terminatev": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZTISt12domain_error": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZTISt15underflow_error": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZTIi": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZTVN10__cxxabiv117__class_type_infoE": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZTVN10__cxxabiv119__pointer_type_infoE": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZTVN10__cxxabiv120__function_type_infoE": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZTVN10__cxxabiv120__si_class_type_infoE": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZTVN10__cxxabiv121__vmi_class_type_infoE": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZTVSt11range_error": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZTVSt12domain_error": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZTVSt12length_error": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZTVSt12out_of_range": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZTVSt14overflow_error": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZTVSt16invalid_argument": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZTVSt9exception": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZdlPvRKSt9nothrow_t": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZnamRKSt9nothrow_t": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZnwmRKSt9nothrow_t": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "__cxa_allocate_exception": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "__cxa_begin_catch": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "__cxa_call_unexpected": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "__cxa_end_catch": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "__cxa_free_exception": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "__cxa_get_exception_ptr": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "__cxa_pure_virtual": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "__cxa_rethrow": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "__cxa_throw": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "__dynamic_cast": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "__emutls_get_address": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so"
+  ],
+  "__gxx_personality_v0": [
+   "libMediaDecoders_Android.so",
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "PFLobbyAddMember": [
+   "libPlayFabMultiplayer.so"
+  ],
+  "PFLobbyForceRemoveMember": [
+   "libPlayFabMultiplayer.so"
+  ],
+  "PFLobbyGetAccessPolicy": [
+   "libPlayFabMultiplayer.so"
+  ],
+  "PFLobbyGetLobbyId": [
+   "libPlayFabMultiplayer.so"
+  ],
+  "PFLobbyGetLobbyProperty": [
+   "libPlayFabMultiplayer.so"
+  ],
+  "PFLobbyGetMaxMemberCount": [
+   "libPlayFabMultiplayer.so"
+  ],
+  "PFLobbyGetMemberConnectionStatus": [
+   "libPlayFabMultiplayer.so"
+  ],
+  "PFLobbyGetMemberProperty": [
+   "libPlayFabMultiplayer.so"
+  ],
+  "PFLobbyGetMembers": [
+   "libPlayFabMultiplayer.so"
+  ],
+  "PFLobbyGetOwner": [
+   "libPlayFabMultiplayer.so"
+  ],
+  "PFLobbyGetServerProperty": [
+   "libPlayFabMultiplayer.so"
+  ],
+  "PFLobbyLeave": [
+   "libPlayFabMultiplayer.so"
+  ],
+  "PFLobbySendInvite": [
+   "libPlayFabMultiplayer.so"
+  ],
+  "PFMultiplayerConnectToLobby": [
+   "libPlayFabMultiplayer.so"
+  ],
+  "PFMultiplayerCreateAndJoinLobby": [
+   "libPlayFabMultiplayer.so"
+  ],
+  "PFMultiplayerFindLobbies": [
+   "libPlayFabMultiplayer.so"
+  ],
+  "PFMultiplayerFinishProcessingLobbyStateChanges": [
+   "libPlayFabMultiplayer.so"
+  ],
+  "PFMultiplayerGetErrorMessage": [
+   "libPlayFabMultiplayer.so"
+  ],
+  "PFMultiplayerInitialize": [
+   "libPlayFabMultiplayer.so"
+  ],
+  "PFMultiplayerJoinArrangedLobby": [
+   "libPlayFabMultiplayer.so"
+  ],
+  "PFMultiplayerJoinLobby": [
+   "libPlayFabMultiplayer.so"
+  ],
+  "PFMultiplayerSetEntityToken": [
+   "libPlayFabMultiplayer.so"
+  ],
+  "PFMultiplayerStartListeningForLobbyInvites": [
+   "libPlayFabMultiplayer.so"
+  ],
+  "PFMultiplayerStartProcessingLobbyStateChanges": [
+   "libPlayFabMultiplayer.so"
+  ],
+  "PFMultiplayerStopListeningForLobbyInvites": [
+   "libPlayFabMultiplayer.so"
+  ],
+  "PFMultiplayerUninitialize": [
+   "libPlayFabMultiplayer.so"
+  ],
+  "_ZNKSt6__ndk110error_code7messageEv": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNKSt6__ndk114error_category10equivalentERKNS_10error_codeEi": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNKSt6__ndk114error_category10equivalentEiRKNS_15error_conditionE": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNKSt6__ndk114error_category23default_error_conditionEi": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNKSt6__ndk119__shared_weak_count13__get_deleterERKSt9type_info": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNKSt6__ndk120__codecvt_utf8_utf16IDsE10do_unshiftER9mbstate_tPcS4_RS4_": [
+   "libc++_shared.so"
+  ],
+  "_ZNKSt6__ndk120__codecvt_utf8_utf16IDsE11do_encodingEv": [
+   "libc++_shared.so"
+  ],
+  "_ZNKSt6__ndk120__codecvt_utf8_utf16IDsE13do_max_lengthEv": [
+   "libc++_shared.so"
+  ],
+  "_ZNKSt6__ndk120__codecvt_utf8_utf16IDsE16do_always_noconvEv": [
+   "libc++_shared.so"
+  ],
+  "_ZNKSt6__ndk120__codecvt_utf8_utf16IDsE5do_inER9mbstate_tPKcS5_RS5_PDsS7_RS7_": [
+   "libc++_shared.so"
+  ],
+  "_ZNKSt6__ndk120__codecvt_utf8_utf16IDsE6do_outER9mbstate_tPKDsS5_RS5_PcS7_RS7_": [
+   "libc++_shared.so"
+  ],
+  "_ZNKSt6__ndk120__codecvt_utf8_utf16IDsE9do_lengthER9mbstate_tPKcS5_m": [
+   "libc++_shared.so"
+  ],
+  "_ZNKSt6__ndk123__match_any_but_newlineIcE6__execERNS_7__stateIcEE": [
+   "libc++_shared.so"
+  ],
+  "_ZNKSt6__ndk16locale4nameEv": [
+   "libc++_shared.so"
+  ],
+  "_ZNKSt6__ndk16locale9has_facetERNS0_2idE": [
+   "libc++_shared.so"
+  ],
+  "_ZNKSt6__ndk16locale9use_facetERNS0_2idE": [
+   "libc++_shared.so"
+  ],
+  "_ZNKSt6__ndk16localeeqERKS0_": [
+   "libc++_shared.so"
+  ],
+  "_ZNKSt6__ndk18ios_base6getlocEv": [
+   "libc++_shared.so"
+  ],
+  "_ZNKSt6__ndk18time_getIcNS_19istreambuf_iteratorIcNS_11char_traitsIcEEEEE3getES4_S4_RNS_8ios_baseERjP2tmPKcSC_": [
+   "libc++_shared.so"
+  ],
+  "_ZNKSt6__ndk18time_putIcNS_19ostreambuf_iteratorIcNS_11char_traitsIcEEEEE3putES4_RNS_8ios_baseEcPK2tmPKcSC_": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt13exception_ptrC1ERKS_": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt13exception_ptrD1Ev": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt13exception_ptraSERKS_": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt19bad_optional_accessD1Ev": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk111__call_onceERVmPvPFvS2_E": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk111regex_errorC1ENS_15regex_constants10error_typeE": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk111regex_errorD1Ev": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk111this_thread9sleep_forERKNS_6chrono8durationIxNS_5ratioILl1ELl1000000000EEEEE": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk112__get_sp_mutEPKv": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk112bad_weak_ptrD1Ev": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk112future_errorC1ENS_10error_codeE": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk112future_errorC2ENS_10error_codeE": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk112future_errorD1Ev": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk112system_errorC1ENS_10error_codeE": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk112system_errorC1ENS_10error_codeEPKc": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk112system_errorD1Ev": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk113basic_filebufIcNS_11char_traitsIcEEEC1Ev": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk113basic_filebufIcNS_11char_traitsIcEEED1Ev": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk113basic_istreamIcNS_11char_traitsIcEEE3getEv": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk113basic_istreamIcNS_11char_traitsIcEEE4readEPcl": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk113basic_istreamIcNS_11char_traitsIcEEE5seekgENS_4fposI9mbstate_tEE": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk113basic_istreamIcNS_11char_traitsIcEEE5seekgExNS_8ios_base7seekdirE": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk113basic_istreamIcNS_11char_traitsIcEEE5tellgEv": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk113basic_istreamIcNS_11char_traitsIcEEE6sentryC1ERS3_b": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk113basic_istreamIcNS_11char_traitsIcEEE7getlineEPclc": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk113basic_istreamIcNS_11char_traitsIcEEE8readsomeEPcl": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk113basic_istreamIcNS_11char_traitsIcEEED0Ev": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk113basic_istreamIcNS_11char_traitsIcEEED1Ev": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk113basic_istreamIcNS_11char_traitsIcEEED2Ev": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk113basic_istreamIcNS_11char_traitsIcEEErsERb": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk113basic_istreamIcNS_11char_traitsIcEEErsERf": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk113basic_istreamIcNS_11char_traitsIcEEErsERi": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk113basic_istreamIcNS_11char_traitsIcEEErsERj": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk113basic_istreamIcNS_11char_traitsIcEEErsERm": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEE3putEc": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEE5flushEv": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEE5writeEPKcl": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEE6sentryC1ERS3_": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEE6sentryD1Ev": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEED0Ev": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEED1Ev": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEED2Ev": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEElsEPKv": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEElsEPNS_15basic_streambufIcS2_EE": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEElsEb": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEElsEd": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEElsEe": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEElsEf": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEElsEi": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEElsEj": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEElsEl": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEElsEm": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEElsEs": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEElsEt": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEElsEx": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEElsEy": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk113random_deviceC1ERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEE": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk113random_deviceD1Ev": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk113random_deviceclEv": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk113shared_futureIvED2Ev": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk114__shared_countD2Ev": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk114basic_iostreamIcNS_11char_traitsIcEEED0Ev": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk114basic_iostreamIcNS_11char_traitsIcEEED1Ev": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk114basic_iostreamIcNS_11char_traitsIcEEED2Ev": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk114error_categoryD2Ev": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk115__get_classnameEPKcb": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk115__thread_structC1Ev": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk115__thread_structD1Ev": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk115basic_streambufIcNS_11char_traitsIcEEE4syncEv": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk115basic_streambufIcNS_11char_traitsIcEEE5imbueERKNS_6localeE": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk115basic_streambufIcNS_11char_traitsIcEEE5uflowEv": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk115basic_streambufIcNS_11char_traitsIcEEE6setbufEPcl": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk115basic_streambufIcNS_11char_traitsIcEEE6xsgetnEPcl": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk115basic_streambufIcNS_11char_traitsIcEEE6xsputnEPKcl": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk115basic_streambufIcNS_11char_traitsIcEEE7seekoffExNS_8ios_base7seekdirEj": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk115basic_streambufIcNS_11char_traitsIcEEE7seekposENS_4fposI9mbstate_tEEj": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk115basic_streambufIcNS_11char_traitsIcEEE8overflowEi": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk115basic_streambufIcNS_11char_traitsIcEEE9pbackfailEi": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk115basic_streambufIcNS_11char_traitsIcEEE9showmanycEv": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk115basic_streambufIcNS_11char_traitsIcEEE9underflowEv": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk115basic_streambufIcNS_11char_traitsIcEEEC2Ev": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk115basic_streambufIcNS_11char_traitsIcEEED2Ev": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk115future_categoryEv": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk115recursive_mutex4lockEv": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk115recursive_mutex6unlockEv": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk115recursive_mutex8try_lockEv": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk115recursive_mutexC1Ev": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk115recursive_mutexD1Ev": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk115system_categoryEv": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk116generic_categoryEv": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk117__assoc_sub_state10__sub_waitERNS_11unique_lockINS_5mutexEEE": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk117__assoc_sub_state13set_exceptionESt13exception_ptr": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk117__assoc_sub_state4waitEv": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk117__assoc_sub_state9__executeEv": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk118condition_variable10notify_allEv": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk118condition_variable10notify_oneEv": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk118condition_variable15__do_timed_waitERNS_11unique_lockINS_5mutexEEENS_6chrono10time_pointINS5_12system_clockENS5_8durationIxNS_5ratioILl1ELl1000000000EEEEEEE": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk118condition_variable4waitERNS_11unique_lockINS_5mutexEEE": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk118condition_variableD1Ev": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk118shared_timed_mutex11lock_sharedEv": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk118shared_timed_mutex13unlock_sharedEv": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk118shared_timed_mutex4lockEv": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk118shared_timed_mutex6unlockEv": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk118shared_timed_mutex8try_lockEv": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk118shared_timed_mutexC1Ev": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk118shared_timed_mutexC2Ev": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk119__shared_weak_count14__release_weakEv": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk119__shared_weak_count4lockEv": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk119__shared_weak_countD2Ev": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk119__thread_local_dataEv": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk120__get_collation_nameEPKc": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk120__throw_system_errorEiPKc": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk122__libcpp_verbose_abortEPKcz": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk14cerrE": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk14coutE": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk15ctypeIcE2idE": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk15mutex4lockEv": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk15mutex6unlockEv": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk15mutex8try_lockEv": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk15mutexD1Ev": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk16__sortIRNS_6__lessIaaEEPaEEvT0_S5_T_": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk16__sortIRNS_6__lessIddEEPdEEvT0_S5_T_": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk16__sortIRNS_6__lessIffEEPfEEvT0_S5_T_": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk16__sortIRNS_6__lessIhhEEPhEEvT0_S5_T_": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk16__sortIRNS_6__lessIiiEEPiEEvT0_S5_T_": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk16__sortIRNS_6__lessIjjEEPjEEvT0_S5_T_": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk16__sortIRNS_6__lessImmEEPmEEvT0_S5_T_": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk16__sortIRNS_6__lessIssEEPsEEvT0_S5_T_": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk16__sortIRNS_6__lessIttEEPtEEvT0_S5_T_": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk16chrono12steady_clock3nowEv": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk16chrono12system_clock11from_time_tEl": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk16chrono12system_clock3nowEv": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk16chrono12system_clock9to_time_tERKNS0_10time_pointIS1_NS0_8durationIxNS_5ratioILl1ELl1000000EEEEEEE": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk16futureIvE3getEv": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk16futureIvED1Ev": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk16futureIvED2Ev": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk16locale5facet16__on_zero_sharedEv": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk16locale5facetD2Ev": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk16locale7classicEv": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk16localeC1ERKNS_12basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEE": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk16localeC1ERKS0_": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk16localeC1Ev": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk16localeD1Ev": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk16localeaSERKS0_": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk16thread20hardware_concurrencyEv": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk16thread4joinEv": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk16thread6detachEv": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk16threadD1Ev": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk17codecvtIDic9mbstate_tE2idE": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk17codecvtIDsc9mbstate_tED2Ev": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk17codecvtIcc9mbstate_tE2idE": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk17collateIcE2idE": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk17promiseIvE10get_futureEv": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk17promiseIvE13set_exceptionESt13exception_ptr": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk17promiseIvE9set_valueEv": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk17promiseIvEC2Ev": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk17promiseIvED2Ev": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk18__sp_mut4lockEv": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk18__sp_mut6unlockEv": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZNSt6__ndk18ios_base33__set_badbit_and_consider_rethrowEv": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk18ios_base4initEPv": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk18ios_base5clearEj": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk18ios_base5imbueERKNS_6localeE": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk18numpunctIcE2idE": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk18time_getIcNS_19istreambuf_iteratorIcNS_11char_traitsIcEEEEE2idE": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk18time_putIcNS_19ostreambuf_iteratorIcNS_11char_traitsIcEEEEE2idE": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk19basic_iosIcNS_11char_traitsIcEEE7copyfmtERKS3_": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk19basic_iosIcNS_11char_traitsIcEEED1Ev": [
+   "libc++_shared.so"
+  ],
+  "_ZNSt6__ndk19basic_iosIcNS_11char_traitsIcEEED2Ev": [
+   "libc++_shared.so"
+  ],
+  "_ZSt17current_exceptionv": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZSt17rethrow_exceptionSt13exception_ptr": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZTINSt6__ndk112system_errorE": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZTINSt6__ndk113basic_istreamIcNS_11char_traitsIcEEEE": [
+   "libc++_shared.so"
+  ],
+  "_ZTINSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEEE": [
+   "libc++_shared.so"
+  ],
+  "_ZTINSt6__ndk114basic_iostreamIcNS_11char_traitsIcEEEE": [
+   "libc++_shared.so"
+  ],
+  "_ZTINSt6__ndk114error_categoryE": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZTINSt6__ndk115basic_streambufIcNS_11char_traitsIcEEEE": [
+   "libc++_shared.so"
+  ],
+  "_ZTINSt6__ndk119__shared_weak_countE": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZTINSt6__ndk16locale5facetE": [
+   "libc++_shared.so"
+  ],
+  "_ZTVNSt6__ndk112bad_weak_ptrE": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZTVNSt6__ndk112future_errorE": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZTVNSt6__ndk112system_errorE": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZTVNSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEEE": [
+   "libc++_shared.so"
+  ],
+  "_ZTVNSt6__ndk117__assoc_sub_stateE": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "_ZTVNSt6__ndk19basic_iosIcNS_11char_traitsIcEEEE": [
+   "libc++_shared.so"
+  ],
+  "_ZTVSt18bad_variant_access": [
+   "libc++_shared.so"
+  ],
+  "_ZTVSt19bad_optional_access": [
+   "libc++_shared.so"
+  ],
+  "_ZThn16_NSt6__ndk114basic_iostreamIcNS_11char_traitsIcEEED0Ev": [
+   "libc++_shared.so"
+  ],
+  "_ZThn16_NSt6__ndk114basic_iostreamIcNS_11char_traitsIcEEED1Ev": [
+   "libc++_shared.so"
+  ],
+  "_ZTv0_n24_NSt6__ndk113basic_istreamIcNS_11char_traitsIcEEED0Ev": [
+   "libc++_shared.so"
+  ],
+  "_ZTv0_n24_NSt6__ndk113basic_istreamIcNS_11char_traitsIcEEED1Ev": [
+   "libc++_shared.so"
+  ],
+  "_ZTv0_n24_NSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEED0Ev": [
+   "libc++_shared.so"
+  ],
+  "_ZTv0_n24_NSt6__ndk113basic_ostreamIcNS_11char_traitsIcEEED1Ev": [
+   "libc++_shared.so"
+  ],
+  "_ZTv0_n24_NSt6__ndk114basic_iostreamIcNS_11char_traitsIcEEED0Ev": [
+   "libc++_shared.so"
+  ],
+  "_ZTv0_n24_NSt6__ndk114basic_iostreamIcNS_11char_traitsIcEEED1Ev": [
+   "libc++_shared.so"
+  ],
+  "__cxa_bad_typeid": [
+   "libc++_shared.so"
+  ],
+  "__cxa_guard_abort": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "__cxa_guard_acquire": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "__cxa_guard_release": [
+   "libc++_shared.so",
+   "libconscrypt_jni.so"
+  ],
+  "__cxa_thread_atexit": [
+   "libc++_shared.so"
+  ],
+  "FMOD_Memory_GetStats": [
+   "libfmod.so"
+  ],
+  "FMOD_System_Create": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD12ChannelGroup8addGroupEPS0_bPPNS_13DSPConnectionE": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD14ChannelControl11getDSPClockEPyS1_": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD14ChannelControl12addFadePointEyf": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD14ChannelControl13getFadePointsEPjPyPf": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD14ChannelControl13setVolumeRampEb": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD14ChannelControl15set3DAttributesEPK11FMOD_VECTORS3_": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD14ChannelControl16removeFadePointsEyy": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD14ChannelControl19get3DMinMaxDistanceEPfS1_": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD14ChannelControl4stopEv": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD14ChannelControl7getModeEPj": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD14ChannelControl7getMuteEPb": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD14ChannelControl7setMuteEb": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD14ChannelControl8getPitchEPf": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD14ChannelControl8setDelayEyyb": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD14ChannelControl8setPitchEf": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD14ChannelControl9getPausedEPb": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD14ChannelControl9getVolumeEPf": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD14ChannelControl9isPlayingEPb": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD14ChannelControl9setPausedEb": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD14ChannelControl9setVolumeEf": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD5Sound11getSubSoundEiPPS0_": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD5Sound11getUserDataEPPv": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD5Sound11setUserDataEPv": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD5Sound12getOpenStateEP14FMOD_OPENSTATEPjPbS4_": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD5Sound15getNumSubSoundsEPi": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD5Sound19set3DMinMaxDistanceEff": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD5Sound7getModeEPj": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD5Sound7releaseEv": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD5Sound7setModeEj": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD5Sound9getFormatEP15FMOD_SOUND_TYPEP17FMOD_SOUND_FORMATPiS5_": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD6System10getVersionEPjS1_": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD6System11createSoundEPKcjP22FMOD_CREATESOUNDEXINFOPPNS_5SoundE": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD6System11getCPUUsageEP14FMOD_CPU_USAGE": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD6System11mixerResumeEv": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD6System11setCallbackEPF11FMOD_RESULTP11FMOD_SYSTEMjPvS4_S4_Ej": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD6System11setUserDataEPv": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD6System12createStreamEPKcjP22FMOD_CREATESOUNDEXINFOPPNS_5SoundE": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD6System12getFileUsageEPxS1_S1_": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD6System12mixerSuspendEv": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD6System13getDriverInfoEiPciP9FMOD_GUIDPiP16FMOD_SPEAKERMODES4_": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD6System13getNumDriversEPi": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD6System13set3DSettingsEfff": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD6System13setFileSystemEPF11FMOD_RESULTPKcPjPPvS5_EPFS1_S5_S5_EPFS1_S5_S5_jS4_S5_EPFS1_S5_jS5_EPFS1_P18FMOD_ASYNCREADINFOS5_ESI_i": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD6System17getSoftwareFormatEPiP16FMOD_SPEAKERMODES1_": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD6System17set3DNumListenersEi": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD6System18createChannelGroupEPKcPPNS_12ChannelGroupE": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD6System18getChannelsPlayingEPiS1_": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD6System21getMasterChannelGroupEPPNS_12ChannelGroupE": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD6System23set3DListenerAttributesEiPK11FMOD_VECTORS3_S3_S3_": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD6System4initEijPv": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD6System6updateEv": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD6System7releaseEv": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD6System9playSoundEPNS_5SoundEPNS_12ChannelGroupEbPPNS_7ChannelE": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD6System9setDriverEi": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD6System9setOutputE15FMOD_OUTPUTTYPE": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD7Channel11getPositionEPjj": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD7Channel11setPositionEjj": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD7Channel11setPriorityEi": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD7Channel12setLoopCountEi": [
+   "libfmod.so"
+  ],
+  "_ZN4FMOD7Channel15getChannelGroupEPPNS_12ChannelGroupE": [
+   "libfmod.so"
+  ],
+  "_ZN9Microsoft12Applications6Events13EventPropertyC1ERKNSt6__ndk112basic_stringIcNS3_11char_traitsIcEENS3_9allocatorIcEEEENS1_7PiiKindENS1_12DataCategoryE": [
+   "libmaesdk.so"
+  ],
+  "_ZN9Microsoft12Applications6Events13EventPropertyD1Ev": [
+   "libmaesdk.so"
+  ],
+  "_ZN9Microsoft12Applications6Events15EventProperties10SetLatencyENS1_12EventLatencyE": [
+   "libmaesdk.so"
+  ],
+  "_ZN9Microsoft12Applications6Events15EventProperties11SetPropertyERKNSt6__ndk112basic_stringIcNS3_11char_traitsIcEENS3_9allocatorIcEEEEPKcNS1_7PiiKindENS1_12DataCategoryE": [
+   "libmaesdk.so"
+  ],
+  "_ZN9Microsoft12Applications6Events15EventProperties11SetPropertyERKNSt6__ndk112basic_stringIcNS3_11char_traitsIcEENS3_9allocatorIcEEEElNS1_7PiiKindENS1_12DataCategoryE": [
+   "libmaesdk.so"
+  ],
+  "_ZN9Microsoft12Applications6Events15EventProperties12SetPopsampleEd": [
+   "libmaesdk.so"
+  ],
+  "_ZN9Microsoft12Applications6Events15EventProperties14SetPersistenceENS1_16EventPersistenceE": [
+   "libmaesdk.so"
+  ],
+  "_ZN9Microsoft12Applications6Events15EventProperties17SetPolicyBitFlagsEm": [
+   "libmaesdk.so"
+  ],
+  "_ZN9Microsoft12Applications6Events15EventPropertiesC1ERKNSt6__ndk112basic_stringIcNS3_11char_traitsIcEENS3_9allocatorIcEEEE": [
+   "libmaesdk.so"
+  ],
+  "_ZN9Microsoft12Applications6Events15EventPropertiesD1Ev": [
+   "libmaesdk.so"
+  ],
+  "_ZN9Microsoft12Applications6Events17CorrelationVector10InitializeEi": [
+   "libmaesdk.so"
+  ],
+  "_ZN9Microsoft12Applications6Events17CorrelationVector12GetNextValueEv": [
+   "libmaesdk.so"
+  ],
+  "_ZN9Microsoft12Applications6Events17CorrelationVector12UninitializeEv": [
+   "libmaesdk.so"
+  ],
+  "_ZN9Microsoft12Applications6Events17CorrelationVector13IsInitializedEv": [
+   "libmaesdk.so"
+  ],
+  "_ZN9Microsoft12Applications6Events17CorrelationVector6ExtendEv": [
+   "libmaesdk.so"
+  ],
+  "_ZN9Microsoft12Applications6Events17CorrelationVector8GetValueEv": [
+   "libmaesdk.so"
+  ],
+  "_ZN9Microsoft12Applications6Events17CorrelationVector8SetValueERKNSt6__ndk112basic_stringIcNS3_11char_traitsIcEENS3_9allocatorIcEEEE": [
+   "libmaesdk.so"
+  ],
+  "_ZN9Microsoft12Applications6Events17CorrelationVectorC1Ev": [
+   "libmaesdk.so"
+  ],
+  "_ZN9Microsoft12Applications6Events17ILogConfiguration10GetModulesEv": [
+   "libmaesdk.so"
+  ],
+  "_ZN9Microsoft12Applications6Events17ILogConfiguration9AddModuleEPKcRKNSt6__ndk110shared_ptrINS1_7IModuleEEE": [
+   "libmaesdk.so"
+  ],
+  "_ZN9Microsoft12Applications6Events17ILogConfigurationdeEv": [
+   "libmaesdk.so"
+  ],
+  "_ZN9Microsoft12Applications6Events17ILogConfigurationixEPKc": [
+   "libmaesdk.so"
+  ],
+  "_ZN9Microsoft12Applications6Events18LogManagerProvider3GetERNS1_17ILogConfigurationERNS1_8status_tE": [
+   "libmaesdk.so"
+  ],
+  "_ZN9Microsoft12Applications6Events18LogManagerProvider7ReleaseERNS1_17ILogConfigurationE": [
+   "libmaesdk.so"
+  ],
+  "_ZTVN9Microsoft12Applications6Events16DebugEventSourceE": [
+   "libmaesdk.so"
+  ],
+  "evt_api_call_default": [
+   "libmaesdk.so"
+  ],
+  "ExecuteProgram": [
+   "libpairipcore.so"
+  ]
+ },
+ "unmatched": [
+  "AAssetDir_close",
+  "AAssetDir_getNextFileName",
+  "AAssetManager_fromJava",
+  "AAssetManager_open",
+  "AAssetManager_openDir",
+  "AAsset_close",
+  "AAsset_getLength",
+  "AAsset_getLength64",
+  "AAsset_openFileDescriptor64",
+  "AAsset_read",
+  "AAsset_seek64",
+  "AConfiguration_delete",
+  "AConfiguration_fromAssetManager",
+  "AConfiguration_getCountry",
+  "AConfiguration_getLanguage",
+  "AConfiguration_new",
+  "ALooper_acquire",
+  "ALooper_addFd",
+  "ALooper_forThread",
+  "ALooper_pollOnce",
+  "ALooper_prepare",
+  "ALooper_release",
+  "ALooper_removeFd",
+  "ALooper_wake",
+  "ANativeWindow_acquire",
+  "ANativeWindow_fromSurface",
+  "ANativeWindow_getHeight",
+  "ANativeWindow_getWidth",
+  "ANativeWindow_release",
+  "ANativeWindow_setBuffersGeometry",
+  "APerformanceHint_closeSession",
+  "APerformanceHint_createSession",
+  "APerformanceHint_getManager",
+  "APerformanceHint_reportActualWorkDuration",
+  "_ZTHN11ChunkSource17gPerfIsClientSideE",
+  "_ZTHN2v88internal12trap_handler21g_thread_in_wasm_codeE",
+  "_ZTHN6cohtml13tlViewContextE",
+  "_ZTHN6cohtml17gTLSExecutionRoleE",
+  "_ZTHN6cohtml18tlExecuteWorkGuardE",
+  "_ZTHN6cohtml18tlsLinearAllocatorE",
+  "_ZTHN6renoir16tlsTempAllocatorE",
+  "_ZTHN6renoir17tlsFrameAllocatorE",
+  "_ZTHN6renoir20tlsFrontendAllocatorE",
+  "__android_log_assert",
+  "__android_log_print",
+  "__android_log_vprint",
+  "__android_log_write",
+  "eglChooseConfig",
+  "eglCreateContext",
+  "eglCreateWindowSurface",
+  "eglDestroyContext",
+  "eglDestroySurface",
+  "eglGetConfigAttrib",
+  "eglGetDisplay",
+  "eglGetError",
+  "eglGetProcAddress",
+  "eglInitialize",
+  "eglMakeCurrent",
+  "eglQueryString",
+  "eglSwapBuffers",
+  "eglSwapInterval",
+  "eglTerminate",
+  "eglWaitClient",
+  "getentropy",
+  "glActiveTexture",
+  "glAttachShader",
+  "glBindBuffer",
+  "glBindFramebuffer",
+  "glBindRenderbuffer",
+  "glBindTexture",
+  "glBlendColor",
+  "glBlendEquationSeparate",
+  "glBlendFuncSeparate",
+  "glBufferData",
+  "glBufferSubData",
+  "glCheckFramebufferStatus",
+  "glClear",
+  "glClearColor",
+  "glClearDepthf",
+  "glClearStencil",
+  "glColorMask",
+  "glCompileShader",
+  "glCompressedTexImage2D",
+  "glCompressedTexSubImage2D",
+  "glCreateProgram",
+  "glCreateShader",
+  "glCullFace",
+  "glDeleteBuffers",
+  "glDeleteFramebuffers",
+  "glDeleteProgram",
+  "glDeleteRenderbuffers",
+  "glDeleteShader",
+  "glDeleteTextures",
+  "glDepthFunc",
+  "glDepthMask",
+  "glDetachShader",
+  "glDisable",
+  "glDisableVertexAttribArray",
+  "glDrawArrays",
+  "glDrawElements",
+  "glEnable",
+  "glEnableVertexAttribArray",
+  "glFlush",
+  "glFramebufferRenderbuffer",
+  "glFramebufferTexture2D",
+  "glFrontFace",
+  "glGenBuffers",
+  "glGenFramebuffers",
+  "glGenRenderbuffers",
+  "glGenTextures",
+  "glGenerateMipmap",
+  "glGetActiveAttrib",
+  "glGetActiveUniform",
+  "glGetAttribLocation",
+  "glGetError",
+  "glGetFloatv",
+  "glGetIntegerv",
+  "glGetProgramInfoLog",
+  "glGetProgramiv",
+  "glGetShaderInfoLog",
+  "glGetShaderPrecisionFormat",
+  "glGetShaderiv",
+  "glGetString",
+  "glGetUniformLocation",
+  "glLinkProgram",
+  "glPixelStorei",
+  "glPolygonOffset",
+  "glReadPixels",
+  "glRenderbufferStorage",
+  "glScissor",
+  "glShaderSource",
+  "glStencilFuncSeparate",
+  "glStencilOpSeparate",
+  "glTexImage2D",
+  "glTexParameterf",
+  "glTexParameterfv",
+  "glTexParameteri",
+  "glTexSubImage2D",
+  "glUniform1i",
+  "glUniform1iv",
+  "glUniform4fv",
+  "glUniformMatrix3fv",
+  "glUniformMatrix4fv",
+  "glUseProgram",
+  "glVertexAttribPointer",
+  "glViewport"
+ ]
+}

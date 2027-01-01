@@ -1,0 +1,364 @@
+diff --git a/actor/player/block_breaking.go b/actor/player/block_breaking.go
+index b287de5..a25f8d2 100644
+--- a/actor/player/block_breaking.go
++++ b/actor/player/block_breaking.go
+@@ -211,6 +211,8 @@ func (p *Player) handleBlockActions(actions []protocol.PlayerBlockAction) {
+ 			p.stopCrackAt(r, pos)
+ 		case protocol.PlayerActionStopBreak:
+ 			p.stopCrackAt(r, cube.Pos{})
++		case protocol.PlayerActionSwapOffhand:
++			p.swapOffhand()
+ 		case protocol.PlayerActionPredictDestroyBlock:
+ 			predicted, predictPos, predictFace = true, pos, a.Face
+ 			if hadContinue && creative && p.creativeDestroy(r, pos) {
+diff --git a/actor/player/combat_armorvisibility.go b/actor/player/combat_armorvisibility.go
+index 8cd0662..fa62d89 100644
+--- a/actor/player/combat_armorvisibility.go
++++ b/actor/player/combat_armorvisibility.go
+@@ -10,11 +10,16 @@ import (
+ // may ask (PlayerToggleArmorVisibilityRequest) to have its armour hidden. The server
+ // sets an actor flag the clients draw from; it changes at most once a second.
+ const (
++	// actorFlagUsingOffhand is BDS 1.26.70's actor flag 131 (USING_OFFHAND_ITEM).
++	actorFlagUsingOffhand = 131
+ 	// actorFlagArmorHidden is BDS's actor flag for hidden armour. Flags from 128 on
+ 	// go in the third flag set, entity data key 139.
+ 	actorFlagArmorHidden = 132
+ 	flagsThreeFirst      = 128
+-	actorDataKeyFlags3   = protocol.EntityDataKeyReserved139
++	// actorDataKeyFlags3 is entity data key 139 (BDS's RESERVED_139 / FLAGS_3);
++	// protocol.EntityDataKeyReserved139 is shifted to 142 in the protocol library
++	// (see actorDataKeyNameplateDistance in entity_data.go).
++	actorDataKeyFlags3 = 139
+ 	// armorToggleTicks is how long after a change the flag may change again.
+ 	armorToggleTicks = 20
+ 	// hideArmorTag is where BDS saves the flag on the player.
+@@ -66,17 +71,24 @@ func (p *Player) tickArmorVisibility() {
+ 
+ // actorFlagsThree is the third actor flag set.
+ func (p *Player) actorFlagsThree() int64 {
++	var f int64
++	if p.using.active && p.using.offhand {
++		f |= 1 << (actorFlagUsingOffhand - flagsThreeFirst)
++	}
+ 	if p.armor.hidden {
+-		return 1 << (actorFlagArmorHidden - flagsThreeFirst)
++		f |= 1 << (actorFlagArmorHidden - flagsThreeFirst)
+ 	}
+-	return 0
++	return f
+ }
+ 
+ // sendArmorFlag shows the flag to those who see the player and to the player.
+ func (p *Player) sendArmorFlag() {
+-	if r := p.entity.Region(); r != nil {
+-		r.Broadcast(p.eyeBlock(), actorDataAt(p.runtimeID, protocol.EntityMetadata{actorDataKeyFlags3: p.actorFlagsThree()}, p.entity.Tick()), nil)
++	pk := actorDataAt(p.runtimeID, protocol.EntityMetadata{actorDataKeyFlags3: p.actorFlagsThree()}, p.entity.Tick())
++	p.send(pk)
++	if p.flush != nil {
++		p.flush()
+ 	}
++	p.entity.Send(pk)
+ }
+ 
+ // loadArmorVisibility reads the saved flag as BDS does: as a request to hide, which
+diff --git a/actor/player/combat_armorvisibility_test.go b/actor/player/combat_armorvisibility_test.go
+index bb24596..1693de5 100644
+--- a/actor/player/combat_armorvisibility_test.go
++++ b/actor/player/combat_armorvisibility_test.go
+@@ -13,7 +13,9 @@ import (
+ func TestArmorVisibility(t *testing.T) {
+ 	t.Parallel()
+ 	p, d := machineWorld(t)
++	var sent []packet.Packet
+ 	p.flush = func() {}
++	p.unsent = func(pk packet.Packet) { sent = append(sent, pk) }
+ 	p.entity = d.NewEntity(world.EntityConfig{UniqueID: 2, RuntimeID: p.s.runtimeIDs.Add(1), Pos: mgl32.Vec3{4, 0, 5}, Owner: p})
+ 	d.Add(p.entity)
+ 	waitPlayer(t, d, p)
+@@ -27,21 +29,37 @@ func TestArmorVisibility(t *testing.T) {
+ 			t.Fatal("request kept with the rule off")
+ 		}
+ 		p.s.ruleSet.Load().InvisibleArmor = true
++		sent = nil
+ 		handleToggleArmorVisibility(p, &packet.PlayerToggleArmorVisibilityRequest{HideArmor: true})
+ 		p.tickArmorVisibility()
+ 		if !p.armor.hidden || p.actorFlagsThree() != 1<<4 {
+ 			t.Fatalf("not hidden: %+v", p.armor)
+ 		}
++		if len(sent) != 1 {
++			t.Fatalf("expected 1 SetActorData sent to self, got %d", len(sent))
++		}
++		ad, ok := sent[0].(*packet.SetActorData)
++		if !ok || ad.EntityMetadata[139] != int64(1<<4) {
++			t.Fatalf("expected SetActorData key 139 = %d, got %+v", int64(1<<4), sent[0])
++		}
+ 		handleToggleArmorVisibility(p, &packet.PlayerToggleArmorVisibilityRequest{HideArmor: false})
+ 		p.tickArmorVisibility()
+ 		if !p.armor.hidden {
+ 			t.Fatal("changed back within a second")
+ 		}
+ 		p.armor.until = 0
++		sent = nil
+ 		p.tickArmorVisibility()
+ 		if p.armor.hidden {
+ 			t.Fatal("not shown after the wait")
+ 		}
++		if len(sent) != 1 {
++			t.Fatalf("expected 1 SetActorData sent to self on show, got %d", len(sent))
++		}
++		ad, ok = sent[0].(*packet.SetActorData)
++		if !ok || ad.EntityMetadata[139] != int64(0) {
++			t.Fatalf("expected SetActorData key 139 = 0, got %+v", sent[0])
++		}
+ 		data := map[string]any{}
+ 		p.saveArmorVisibility(data)
+ 		if data[hideArmorTag] != uint8(0) {
+diff --git a/actor/player/offhand_parity.go b/actor/player/offhand_parity.go
+index 5cba5b0..79606f0 100644
+--- a/actor/player/offhand_parity.go
++++ b/actor/player/offhand_parity.go
+@@ -1,13 +1,15 @@
+ package player
+ 
+-// swapOffhand is the Off-hand Parity experiment's swap input: the selected hotbar item and
+-// the off-hand item trade places, as the client predicted. Clients send one press both as the
++// swapOffhand handles Bedrock 1.26.70's swap input (F / controller X / touch swap): the
++// selected hotbar item and the off-hand item trade places. With the Off-hand Parity
++// experiment enabled, any unlocked item may enter the off-hand; without it, only items the
++// off-hand accepts (or an empty main hand) swap. Clients may send one press both as the
+ // PlayerAuthInput SwapOffhand flag and as the PlayerAction SwapOffhand action, so a second
+ // swap within two ticks of one is taken as the same press and ignored. Runs: the player's
+ // region.
+ func (p *Player) swapOffhand() {
+ 	inv := &p.inventory
+-	if !p.offhandParity() || p.entity == nil || p.dead() {
++	if p.entity == nil || p.dead() {
+ 		return
+ 	}
+ 	r := p.entity.Region()
+@@ -19,16 +21,23 @@ func (p *Player) swapOffhand() {
+ 		return
+ 	}
+ 	p.swapOffhandAt = now + 1
+-	if lockedInSlot(inv.main[inv.held]) || lockedInSlot(inv.offhand[0]) {
++	main := inv.main[inv.held]
++	if !p.offhandParity() && !main.Empty() {
++		t, _ := p.s.reg.Items.ByName(main.Name)
++		if !t.Offhand {
++			return
++		}
++	}
++	if lockedInSlot(main) || lockedInSlot(inv.offhand[0]) {
+ 		// A locked item stays in its slot: both slots are sent back as they are.
+-		p.sendHeld()
++		p.sendSlot(int(inv.held))
+ 		p.sendOffhand()
+ 		p.flush()
+ 		return
+ 	}
+ 	p.stopUsing()
+ 	inv.main[inv.held], inv.offhand[0] = inv.offhand[0], inv.main[inv.held]
+-	p.sendHeld()
++	p.sendSlot(int(inv.held))
+ 	p.sendOffhand()
+ 	p.sendEquipment()
+ 	p.flush()
+diff --git a/actor/player/offhand_parity_test.go b/actor/player/offhand_parity_test.go
+index 4ab054b..606a60b 100644
+--- a/actor/player/offhand_parity_test.go
++++ b/actor/player/offhand_parity_test.go
+@@ -1,6 +1,14 @@
+ package player
+ 
+-import "testing"
++import (
++	"testing"
++
++	"github.com/go-gl/mathgl/mgl32"
++	"github.com/helix-bedrock/helix-data/itemname"
++	"github.com/helix-bedrock/helix/world"
++	"github.com/helix-bedrock/protocol"
++	"github.com/helix-bedrock/protocol/packet"
++)
+ 
+ // TestActingHand checks that inventory actions read and write the off-hand while an off-hand
+ // transaction runs, and the selected hotbar slot otherwise.
+@@ -50,3 +58,79 @@ func TestUsingStackOffhand(t *testing.T) {
+ 		t.Fatal("main-hand use went on after another slot was selected")
+ 	}
+ }
++
++// TestSwapOffhand checks that swapOffhand conserves items, syncs the offhand with
++// InventoryContent (never InventorySlot for WindowIDOffHand), debounces duplicate signals
++// from one press, and respects the offhand_parity experiment gate.
++func TestSwapOffhand(t *testing.T) {
++	t.Parallel()
++	p, d := machineWorld(t)
++	var sent []packet.Packet
++	p.flush = func() {}
++	p.unsent = func(pk packet.Packet) { sent = append(sent, pk) }
++	p.entity = d.NewEntity(world.EntityConfig{UniqueID: 3, RuntimeID: p.s.runtimeIDs.Add(1), Pos: mgl32.Vec3{4, 0, 5}, Owner: p})
++	d.Add(p.entity)
++	waitPlayer(t, d, p)
++
++	onRegion(d, func(r *world.Region) {
++		sword := ItemStack{Name: itemname.DiamondSword, Count: 1, NetID: 42}
++		p.inventory.held = 0
++		p.inventory.main[0] = sword
++		p.inventory.offhand[0] = ItemStack{}
++
++		// Without offhand_parity, a non-offhand item (sword) does not swap.
++		p.s.level.Experiments = nil
++		p.swapOffhand()
++		if p.inventory.main[0].Name != itemname.DiamondSword || !p.inventory.offhand[0].Empty() {
++			t.Fatalf("swapped sword without offhand_parity: main=%+v offhand=%+v", p.inventory.main[0], p.inventory.offhand[0])
++		}
++
++		// Without offhand_parity, a vanilla offhand item (shield) still swaps on F.
++		p.swapOffhandAt = 0
++		p.inventory.main[0] = ItemStack{Name: itemname.Shield, Count: 1, NetID: 43}
++		sent = nil
++		p.swapOffhand()
++		if !p.inventory.main[0].Empty() || p.inventory.offhand[0].Name != itemname.Shield {
++			t.Fatalf("shield swap without experiment failed: main=%+v offhand=%+v", p.inventory.main[0], p.inventory.offhand[0])
++		}
++
++		// With offhand_parity enabled, swapping a diamond sword moves it to offhand and sends
++		// InventorySlot for main hand plus InventoryContent for WindowIDOffHand.
++		p.s.level.Experiments = []protocol.ExperimentData{{Name: ExperimentOffhandParity, Enabled: true}}
++		p.swapOffhandAt = 0
++		p.inventory.main[0] = sword
++		p.inventory.offhand[0] = ItemStack{}
++		sent = nil
++		p.swapOffhand()
++		if !p.inventory.main[0].Empty() || p.inventory.offhand[0].Name != itemname.DiamondSword || p.inventory.offhand[0].NetID != 42 {
++			t.Fatalf("swap with offhand_parity failed: main=%+v offhand=%+v", p.inventory.main[0], p.inventory.offhand[0])
++		}
++
++		// Duplicate signal on the same tick is debounced so it does not immediately swap back.
++		p.swapOffhand()
++		if !p.inventory.main[0].Empty() || p.inventory.offhand[0].Name != itemname.DiamondSword {
++			t.Fatalf("duplicate signal swapped back: main=%+v offhand=%+v", p.inventory.main[0], p.inventory.offhand[0])
++		}
++
++		var gotMainSlot, gotOffhandContent bool
++		for _, pk := range sent {
++			switch pk := pk.(type) {
++			case *packet.InventorySlot:
++				if pk.WindowID == protocol.WindowIDOffHand {
++					t.Fatalf("sent InventorySlot for WindowIDOffHand (Bedrock clients ignore it): %+v", pk)
++				}
++				if pk.WindowID == protocol.WindowIDInventory && pk.Slot == 0 && pk.NewItem.Stack.Count == 0 {
++					gotMainSlot = true
++				}
++			case *packet.InventoryContent:
++				if pk.WindowID == protocol.WindowIDOffHand && len(pk.Content) == 1 && pk.Content[0].StackNetworkID == 42 && pk.Content[0].Stack.Count == 1 {
++					gotOffhandContent = true
++				}
++			}
++		}
++		if !gotMainSlot || !gotOffhandContent {
++			t.Fatalf("missing sync packets: mainSlot=%v offhandContent=%v sent=%#v", gotMainSlot, gotOffhandContent, sent)
++		}
++		_ = r
++	})
++}
+diff --git a/actor/player/player_input.go b/actor/player/player_input.go
+index 81731d4..0045cf1 100644
+--- a/actor/player/player_input.go
++++ b/actor/player/player_input.go
+@@ -292,7 +292,7 @@ func handlePlayerAuthInput(p *Player, pk *packet.PlayerAuthInput) {
+ 		} else {
+ 			p.handleBlockActions(nil)
+ 		}
+-		if p.offhandParity() && pk.InputData.Load(packet.InputFlagSwapOffhand) {
++		if pk.InputData.Load(packet.InputFlagSwapOffhand) {
+ 			p.swapOffhand()
+ 		}
+ 		sys.MoveFlags(p, pk.InputData)
+diff --git a/actor/player/player_move_state.go b/actor/player/player_move_state.go
+index 83e755e..c2e7cc3 100644
+--- a/actor/player/player_move_state.go
++++ b/actor/player/player_move_state.go
+@@ -167,7 +167,11 @@ func (p *Player) sendActorFlags() {
+ 		return
+ 	}
+ 	if r := p.entity.Region(); r != nil {
+-		r.Broadcast(p.eyeBlock(), actorDataAt(p.runtimeID, protocol.EntityMetadata{protocol.EntityDataKeyFlags: p.actorFlags(), protocol.EntityDataKeyFlagsTwo: p.actorFlagsTwo()}, p.entity.Tick()), p.viewer)
++		r.Broadcast(p.eyeBlock(), actorDataAt(p.runtimeID, protocol.EntityMetadata{
++			protocol.EntityDataKeyFlags:    p.actorFlags(),
++			protocol.EntityDataKeyFlagsTwo: p.actorFlagsTwo(),
++			actorDataKeyFlags3:             p.actorFlagsThree(),
++		}, p.entity.Tick()), p.viewer)
+ 	}
+ }
+ 
+diff --git a/actor/player/player_view.go b/actor/player/player_view.go
+index 8e1232e..8eb310f 100644
+--- a/actor/player/player_view.go
++++ b/actor/player/player_view.go
+@@ -45,8 +45,8 @@ func (p *Player) spawnPackets(e *world.Entity) []packet.Packet {
+ 	if p.aimAssist.target != 0 {
+ 		p.aimAssist.data(meta)
+ 	}
+-	if p.armor.hidden {
+-		meta[actorDataKeyFlags3] = p.actorFlagsThree()
++	if f := p.actorFlagsThree(); f != 0 {
++		meta[actorDataKeyFlags3] = f
+ 	}
+ 	var links []protocol.EntityLink
+ 	if p.vehicle != nil {
+@@ -138,6 +138,7 @@ func (p *Player) ownMetadata() protocol.EntityMetadata {
+ 		protocol.EntityDataKeyVisibleMobEffects:        p.visibleEffects(),
+ 		protocol.EntityDataKeyEnterBedPosition:         mgl32.Vec3{},
+ 		protocol.EntityDataKeyFireworkShooterID:        uint8(0),
++		actorDataKeyFlags3:                             p.actorFlagsThree(),
+ 	})
+ 	p.aimAssist.data(md)
+ 	return md
+diff --git a/game/container/inventory.go b/game/container/inventory.go
+index e5697e4..74094be 100644
+--- a/game/container/inventory.go
++++ b/game/container/inventory.go
+@@ -406,8 +406,17 @@ func (inv *Inventory[V, E]) SendSlot(p V, slot int, now bool) {
+ 	inv.sendSlots(p, []int{slot}, now)
+ }
+ 
+-// sendSlots sends some slots to p, each as BDS's InventorySlot.
++// sendSlots sends some slots to p, each as BDS's InventorySlot. For the offhand
++// window (WindowIDOffHand), Bedrock clients ignore InventorySlot and only apply
++// InventoryContent, matching BDS.
+ func (inv *Inventory[V, E]) sendSlots(p V, slots []int, now bool) {
++	if inv != nil && inv.kind == KindOffhand {
++		if len(slots) == 0 {
++			return
++		}
++		inv.SendAll(p, now)
++		return
++	}
+ 	window, ok := inv.windowFor(p)
+ 	if !ok || len(slots) == 0 {
+ 		return
+diff --git a/test/game/container/inventory_test.go b/test/game/container/inventory_test.go
+index 8ed6453..42dd1a0 100644
+--- a/test/game/container/inventory_test.go
++++ b/test/game/container/inventory_test.go
+@@ -204,6 +204,17 @@ func TestOwnSlots(t *testing.T) {
+ 	if len(s.equipped) != 1 {
+ 		t.Errorf("%d equip sounds", len(s.equipped))
+ 	}
++	off := container.New(container.Config[*viewer, shown]{
++		Server: s, Kind: container.KindOffhand, Slots: [2][]item.Stack{make([]item.Stack, 1)}, Holder: h, Owner: v, Window: protocol.WindowIDOffHand,
++	})
++	v.sent = nil
++	off.SetItem(0, stack(itemname.Shield, 1))
++	if len(v.sent) != 1 {
++		t.Fatalf("offhand sent %d packets, want 1", len(v.sent))
++	}
++	if pk, ok := v.sent[0].(*packet.InventoryContent); !ok || pk.WindowID != protocol.WindowIDOffHand || len(pk.Content) != 1 {
++		t.Errorf("offhand sent %T %+v, want InventoryContent WindowIDOffHand", v.sent[0], v.sent[0])
++	}
+ }
+ 
+ // TestNilInventory checks that no inventory, as an ender chest's block has, holds nothing.

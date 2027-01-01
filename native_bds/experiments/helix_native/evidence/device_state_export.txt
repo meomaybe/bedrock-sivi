@@ -1,0 +1,75 @@
+﻿== date ==
+Fri Jan  1 07:10:51 +07 2027
+== processes (rootd / helix) ==
+31677 ppid=1 cwd=/ cmd=/data/local/tmp/native_bds/bds_rootd --base /data/local/tmp/native_bds --socket /data/data/com.bedrock.localbds/files/rootd.sock --token-file /data/data/com.bedrock.localbds/files/rootd.token --mode helix --pairip-policy warn --uid 10193 --gid 10193 --autostart 
+6019 ppid=31677 cwd=/data/local/tmp/native_bds/helix cmd=/data/local/tmp/native_bds/helix/helix -config /data/local/tmp/native_bds/data/server.properties 
+adb.exe : /data/local/tmp/bds_test_bin/device_state_export.sh[14]: can't open /proc/9659/cmdline: No such file or 
+directory
+At line:1 char:287
++ ... | Out-Null; & $adb -s $d shell 'su -c sh /data/local/tmp/bds_test_bin ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (/data/local/tmp...le or directory:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+/data/local/tmp/bds_test_bin/device_state_export.sh[14]: can't open /proc/9660/cmdline: No such file or directory
+== box64/ld-linux/bedrock_server procs ==
+/data/local/tmp/bds_test_bin/device_state_export.sh[22]: can't open /proc/9576/cmdline: No such file or directory
+(none above = clean)
+== sha256 ==
+97db36c945886885ac5b9db6e48a8d6adcb140f0f3c069c0f24d1a4b17b7b0f9  /data/local/tmp/native_bds/bds_rootd
+bd6d95c0729437b0575d878286f8744bc155215e9993a922566d3afff016f21c  /data/local/tmp/native_bds/helix/helix
+938507aa2530dbf341be40b694412986e728b7eb7f916f2f5ef9a8c72437d9f1  /data/local/tmp/native_bds/helix/helix.v2-identity
+261e7da4ebc014189e8beb07c726f209fcff34a34406d8b947b207c9e1b0b540  /data/local/tmp/native_bds/backups/bds_rootd_1.3.0.bak
+598a148b147bf6fa98134baa17e915661b5dc5572e751e2e91e9192e267bfb0b  /sdcard/Download/Bedrock level-20270101-065937.mcworld
+7e33d5b0ef295a9f2306d31539c89706e48e97d54241f0e331edf6bfce48a5d5  /sdcard/Download/Bedrock level-20270101-070644.mcworld
+== ls sizes ==
+-rwxr-xr-x 1 root    root       587384 2027-01-01 06:57 /data/local/tmp/native_bds/bds_rootd
+-rwxr-xr-x 1 root    root     58327200 2027-01-01 07:06 /data/local/tmp/native_bds/helix/helix
+-rwxr-xr-x 1 root    root     58327200 2027-01-01 06:57 /data/local/tmp/native_bds/helix/helix.v2-identity
+-rw-rw---- 1 u0_a186 media_rw 60389908 2027-01-01 07:00 /sdcard/Download/Bedrock level-20270101-065937.mcworld
+-rw-rw---- 1 u0_a186 media_rw 60389908 2027-01-01 07:07 /sdcard/Download/Bedrock level-20270101-070644.mcworld
+
+/data/local/tmp/native_bds/exports:
+total 6
+drwxr-xr-x  2 root root 3452 2027-01-01 07:07 .
+drwxr-xr-x 15 root root 3452 2027-01-01 06:57 ..
+== df /data ==
+/dev/block/dm-11  53G  7.7G   45G  15% /mnt/installer/0/emulated/0/Android/obb
+== rootd status ==
+{"ok":true,"service":"bds_rootd","version":"1.4.0","daemon_pid":31677,"daemon_uptime_ms":781227,"loader_running":true,"loader_pid":6019,"loader_mode":"helix","last_exit_code":-1,"loader_uptime_ms":289914,"loader_started_epoch_s":1798761977,"rss_kb":120016,"cpu_ticks":2683,"utime_ticks":2444,"stime_ticks":239,"threads":15,"temp_c":31.6,"load1":3.28,"base":"/data/local/tmp/native_bds","data_dir":"/data/local/tmp/native_bds/data","worlds_dir":"/data/local/tmp/native_bds/worlds","packs_dir":"/data/local/tmp/native_bds/packs","assets_dir":"/data/local/tmp/native_bds/assets","lib_dir":"/data/local/tmp/native_bds/lib","ctl_socket":"/data/local/tmp/native_bds/run/bds_ctl.sock","socket_path":"/data/data/com.bedrock.localbds/files/rootd.sock","token_file":"/data/data/com.bedrock.localbds/files/rootd.token","pairip_policy":"warn"}
+
+== rootd log (export lines) ==
+76:[2027-01-01 06:59:53.964][rootd] exportbds start world=Bedrock level method=live dest=/data/user/0/com.bedrock.localbds/cache/exports/Bedrock level-20270101-065953.mcworld
+77:[2027-01-01 07:00:06.711][rootd] exportbds ok world=Bedrock level method=live files=9 bytes=60388972 mcworld=60389908 dest=/data/user/0/com.bedrock.localbds/cache/exports/Bedrock level-20270101-065953.mcworld duration_ms=12747
+81:[2027-01-01 07:06:56.892][rootd] exportbds start world=Bedrock level method=live dest=/data/user/0/com.bedrock.localbds/cache/exports/Bedrock level-20270101-070656.mcworld
+82:[2027-01-01 07:07:08.615][rootd] exportbds ok world=Bedrock level method=live files=9 bytes=60388972 mcworld=60389908 dest=/data/user/0/com.bedrock.localbds/cache/exports/Bedrock level-20270101-070656.mcworld duration_ms=11723
+== loader.log export markers ==
+661:time=2026-12-31T23:59:53.965Z level=INFO msg=bds_export_start part=console dst=/data/local/tmp/native_bds/exports/.stage-31677-1798761593963
+662:time=2027-01-01T00:00:05.976Z level=INFO msg=bds_export_ok part=console dst=/data/local/tmp/native_bds/exports/.stage-31677-1798761593963 time=12.011s
+675:time=2027-01-01T00:06:56.892Z level=INFO msg=bds_export_start part=console dst=/data/local/tmp/native_bds/exports/.stage-31677-1798762016891
+676:time=2027-01-01T00:07:07.833Z level=INFO msg=bds_export_ok part=console dst=/data/local/tmp/native_bds/exports/.stage-31677-1798762016891 time=10.94s
+== loader.log tail ==
+time=2027-01-01T00:06:19.216Z level=INFO msg="Registry frozen" "block states"=25047 items=2109 biomes=90 "entity types"=139
+time=2027-01-01T00:06:23.710Z level=INFO msg="World opened" dir="worlds/Bedrock level" name="Bedrock level" new=false type=vanilla seed=4916548460936364551 spawn="[53 35]"
+time=2027-01-01T00:06:24.993Z level=INFO msg="Plugin enabled" plugin=chat version=""
+time=2027-01-01T00:06:24.995Z level=INFO msg="server identity key loaded" path=keys/server_identity_key.pem
+time=2027-01-01T00:06:25.000Z level=INFO msg="NetherNet listening" addr=[::]:19132
+time=2027-01-01T00:06:25.000Z level=INFO msg="Server started"
+time=2027-01-01T00:06:56.892Z level=INFO msg=bds_export_start part=console dst=/data/local/tmp/native_bds/exports/.stage-31677-1798762016891
+time=2027-01-01T00:07:07.833Z level=INFO msg=bds_export_ok part=console dst=/data/local/tmp/native_bds/exports/.stage-31677-1798762016891 time=10.94s
+== exports dir (should be empty) ==
+total 6
+drwxr-xr-x  2 root root 3452 2027-01-01 07:07 .
+drwxr-xr-x 15 root root 3452 2027-01-01 06:57 ..
+== app cache/exports (should be empty) ==
+total 6
+drwx--S--- 2 u0_a193 u0_a193_cache 3452 2027-01-01 07:07 .
+drwxrws--x 3 u0_a193 u0_a193_cache 3452 2027-01-01 06:59 ..
+== key file ==
+total 10
+drwxr-xr-x 2 root root 3452 2026-12-31 22:00 .
+drwxr-xr-x 4 root root 3452 2027-01-01 07:06 ..
+-rw------- 1 root root  288 2026-12-31 22:00 server_identity_key.pem
+== loader log error/warn count ==
+11
+16

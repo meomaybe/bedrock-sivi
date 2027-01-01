@@ -1,0 +1,19 @@
+{
+  "_comment": "Offsets derived from static analysis of libminecraftpe.so (arm64-v8a, Play Store build). Addresses are ELF virtual addresses; runtime address = load_base + offset. Override any entry after identifying server functions for your exact APK build.",
+  "abi_fingerprint": "minecraftpe arm64-v8a stripped, sha256 4c52b6c0c64726add7f84316e19f1ae771dcdf3ac3adccba091f1b77987771b2",
+  "entry": "server_instance_initialize_server",
+  "entry_mode": "sret_x8",
+  "this_size": "0x3a0",
+  "args_size": "0x800",
+  "ret_size": "0x400",
+  "call_ctor": false,
+  "jni_onload": "0x7b9ac0c",
+  "gameactivity_initialize_native": "0x74b1444",
+  "gameactivity_on_create": "0x74b4938",
+  "app_platform_set_storage_external": "0xb51fb98",
+  "app_platform_set_storage_appdata": "0xb51fd14",
+  "server_instance_factory": "0x8e7588c",
+  "server_instance_ctor": "0xecc88ec",
+  "server_instance_bootstrap": "0x8e75920",
+  "server_instance_initialize_server": "0xecca1bc"
+}

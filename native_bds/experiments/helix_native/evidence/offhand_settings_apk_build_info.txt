@@ -1,0 +1,40 @@
+App Android build after adding Live (world) settings (2027-01-01 12:30:11 +07)
+================================================================================
+APK: android_app/app/build/outputs/apk/debug/app-debug.apk
+Size: 17,765,021 B
+sha256: c50117fc8b876c405883cb2f35beb6d6c441eb5906734780b7839c47604db84a
+Build: gradle 8.7 --offline --no-daemon assembleDebug (JDK 17.0.21.1+2, AGP 8.5.2, NDK r27c, CMake 3.22.1)
+       BUILD SUCCESSFUL in 3m 26s (compileDebugKotlin, dexBuilderDebug, mergeProjectDexDebug, packageDebug)
+       @ 12:30:11 +07, exit 0.
+
+Contents verified by unpacking the APK:
+- classes7.dex 656,864 B (sha256 26b2abcbe0c8ac21...) contains the Live tab strings
+  "Live (world)", "changesetting mob-spawning", "overrides" and the override note
+  "chưa lưu được server.properties". (The earlier 12:23 build had classes7.dex
+  654,936 B, APK sha256 1bd4484d...1d833; the APK byte size is the same 17,765,021 B
+  in both builds because uncompressed entry alignment pads the difference.)
+- assets/root_daemon.sh 11,173 B sha256 0a5c0f7d0642cd4c8d503c3801cb804f67324b3b3f78be2a47f4442c317de381
+  (unchanged).
+- Native libs unchanged (no JNI/C++ changes needed):
+  lib/arm64-v8a/libbds_ctrl_jni.so 445,744 B,
+  lib/armeabi-v7a/libbds_ctrl_jni.so 270,376 B.
+Status: built but NOT installed on RMX3235 (adb 192.168.1.234:37245 offline since 12:14 +07,
+ping timeout, adb connect fails; retried 12:26 and 12:34). No on-device UI test of the new
+Live tab yet.
+
+Changed app files:
+- ui/LiveSettingsScreen.kt (new): Live (world) tab sending console commands while Helix runs:
+  difficulty (/difficulty + persist difficulty), changesetting mob-spawning (+ persist
+  mob-spawning), simdistance 4/6/8/10/12 (+ persist tick-distance), changesetting allow-cheats
+  (+ persist allow-cheats), gamerules (doMobSpawning, doDayLightCycle, doWeatherCycle,
+  keepInventory, mobGriefing, doFireTick, doMobLoot, naturalRegeneration, doImmediateRespawn,
+  showCoordinates) read via /gamerule list and set via /gamerule <rule> true|false,
+  time/weather quick buttons, arbitrary console command box, Refresh (queries status,
+  server.properties, gamerule, simdistance), result log with OK/Lỗi + summarized console
+  output (text= or key= params=), local overrides so live values show even if persisting
+  server.properties fails. Persists keys only when the live command succeeded.
+- ui/SettingsScreen.kt: scrollable section row + third tab "Live (world)"; restart note now
+  points to Live tab.
+- data/ServerPropertiesRepository.kt: added mob-spawning to COMMON_KEYS (true/false) and
+  DEFAULT_TEMPLATE; clarified difficulty label (Helix keeps difficulty in level.dat; app
+  writes server.properties for sync).
