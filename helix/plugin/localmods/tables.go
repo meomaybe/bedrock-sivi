@@ -4,6 +4,83 @@ import (
 	"math"
 	"strconv"
 	"strings"
+
+	"github.com/helix-bedrock/helix-data/blockname"
+	"github.com/helix-bedrock/helix-data/itemname"
+	"github.com/helix-bedrock/helix-data/statename"
+)
+
+// Block name fragments and string state values the tables use.
+const (
+	blockNamespace = "minecraft:"
+	litOrePrefix   = "minecraft:lit_"
+	poplarLeaves   = "minecraft:poplar_leaves"
+	stateTrue      = "true"
+)
+
+// Group names shared by the chain tables and the sounds of their blocks.
+const (
+	groupCoal          = "coal"
+	groupIron          = "iron"
+	groupCopper        = "copper"
+	groupGold          = "gold"
+	groupRedstone      = "redstone"
+	groupLapis         = "lapis"
+	groupDiamond       = "diamond"
+	groupEmerald       = "emerald"
+	groupNetherGold    = "nether_gold"
+	groupQuartz        = "quartz"
+	groupAncientDebris = "ancient_debris"
+	groupSand          = "sand"
+	groupGravel        = "gravel"
+	groupClay          = "clay"
+	groupWheat         = "wheat"
+	groupCarrots       = "carrots"
+	groupPotatoes      = "potatoes"
+	groupBeetroot      = "beetroot"
+	groupNetherWart    = "nether_wart"
+	groupTorchflower   = "torchflower"
+	groupBamboo        = "bamboo"
+)
+
+// Tree species groups of logs, wood, stems and leaves.
+const (
+	speciesOak      = "oak"
+	speciesSpruce   = "spruce"
+	speciesBirch    = "birch"
+	speciesJungle   = "jungle"
+	speciesAcacia   = "acacia"
+	speciesDarkOak  = "dark_oak"
+	speciesMangrove = "mangrove"
+	speciesCherry   = "cherry"
+	speciesPaleOak  = "pale_oak"
+	speciesPoplar   = "poplar"
+	speciesCrimson  = "crimson"
+	speciesWarped   = "warped"
+)
+
+// Log suffix names and tool names in item IDs.
+const (
+	logSuffix    = "log"
+	woodSuffix   = "wood"
+	stemSuffix   = "stem"
+	hyphaeSuffix = "hyphae"
+)
+
+const (
+	tierWooden    = "wooden"
+	tierGolden    = "golden"
+	tierStone     = "stone"
+	tierIron      = "iron"
+	tierDiamond   = "diamond"
+	tierNetherite = "netherite"
+)
+
+const (
+	suffixPickaxe = "_pickaxe"
+	suffixAxe     = "_axe"
+	suffixShovel  = "_shovel"
+	suffixHoe     = "_hoe"
 )
 
 // Chain limits, including the block the player broke first. Ported from
@@ -57,17 +134,17 @@ type oreGroupDef struct {
 }
 
 var oreGroupDefs = []oreGroupDef{
-	{"coal", []string{"minecraft:coal_ore", "minecraft:deepslate_coal_ore"}, 0, "minecraft:coal", 1, 1, true, 0, 2, false},
-	{"iron", []string{"minecraft:iron_ore", "minecraft:deepslate_iron_ore"}, 1, "minecraft:raw_iron", 1, 1, true, 0, 0, false},
-	{"copper", []string{"minecraft:copper_ore", "minecraft:deepslate_copper_ore"}, 1, "minecraft:raw_copper", 2, 5, true, 0, 0, false},
-	{"gold", []string{"minecraft:gold_ore", "minecraft:deepslate_gold_ore"}, 2, "minecraft:raw_gold", 1, 1, true, 0, 0, false},
-	{"redstone", []string{"minecraft:redstone_ore", "minecraft:deepslate_redstone_ore", "minecraft:lit_redstone_ore", "minecraft:lit_deepslate_redstone_ore"}, 2, "minecraft:redstone", 4, 5, true, 1, 5, true},
-	{"lapis", []string{"minecraft:lapis_ore", "minecraft:deepslate_lapis_ore"}, 1, "minecraft:lapis_lazuli", 4, 9, true, 2, 5, false},
-	{"diamond", []string{"minecraft:diamond_ore", "minecraft:deepslate_diamond_ore"}, 2, "minecraft:diamond", 1, 1, true, 3, 7, false},
-	{"emerald", []string{"minecraft:emerald_ore", "minecraft:deepslate_emerald_ore"}, 2, "minecraft:emerald", 1, 1, true, 3, 7, false},
-	{"nether_gold", []string{"minecraft:nether_gold_ore"}, 0, "minecraft:gold_nugget", 2, 6, true, 0, 1, false},
-	{"quartz", []string{"minecraft:quartz_ore"}, 0, "minecraft:quartz", 1, 1, true, 2, 5, false},
-	{"ancient_debris", []string{"minecraft:ancient_debris"}, 3, "minecraft:ancient_debris", 1, 1, false, 0, 0, false},
+	{groupCoal, []string{blockname.CoalOre, blockname.DeepslateCoalOre}, 0, itemname.Coal, 1, 1, true, 0, 2, false},
+	{groupIron, []string{blockname.IronOre, blockname.DeepslateIronOre}, 1, itemname.RawIron, 1, 1, true, 0, 0, false},
+	{groupCopper, []string{blockname.CopperOre, blockname.DeepslateCopperOre}, 1, itemname.RawCopper, 2, 5, true, 0, 0, false},
+	{groupGold, []string{blockname.GoldOre, blockname.DeepslateGoldOre}, 2, itemname.RawGold, 1, 1, true, 0, 0, false},
+	{groupRedstone, []string{blockname.RedstoneOre, blockname.DeepslateRedstoneOre, blockname.LitRedstoneOre, blockname.LitDeepslateRedstoneOre}, 2, itemname.Redstone, 4, 5, true, 1, 5, true},
+	{groupLapis, []string{blockname.LapisOre, blockname.DeepslateLapisOre}, 1, itemname.LapisLazuli, 4, 9, true, 2, 5, false},
+	{groupDiamond, []string{blockname.DiamondOre, blockname.DeepslateDiamondOre}, 2, itemname.Diamond, 1, 1, true, 3, 7, false},
+	{groupEmerald, []string{blockname.EmeraldOre, blockname.DeepslateEmeraldOre}, 2, itemname.Emerald, 1, 1, true, 3, 7, false},
+	{groupNetherGold, []string{blockname.NetherGoldOre}, 0, itemname.GoldNugget, 2, 6, true, 0, 1, false},
+	{groupQuartz, []string{blockname.QuartzOre}, 0, itemname.Quartz, 1, 1, true, 2, 5, false},
+	{groupAncientDebris, []string{blockname.AncientDebris}, 3, blockname.AncientDebris, 1, 1, false, 0, 0, false},
 }
 
 var ores = buildOres()
@@ -83,7 +160,7 @@ func buildOres() map[string]oreDef {
 				min:             g.min,
 				max:             g.max,
 				fortune:         g.fortune,
-				silkItem:        strings.Replace(id, "minecraft:lit_", "minecraft:", 1),
+				silkItem:        strings.Replace(id, litOrePrefix, blockNamespace, 1),
 				xpMin:           g.xpMin,
 				xpMax:           g.xpMax,
 				discreteFortune: g.discreteFortune,
@@ -102,32 +179,32 @@ var logs = buildLogs()
 
 func buildLogs() map[string]logDef {
 	out := make(map[string]logDef)
-	for _, species := range []string{"oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "pale_oak", "poplar"} {
-		for _, suffix := range []string{"log", "wood"} {
-			out["minecraft:"+species+"_"+suffix] = logDef{group: species}
+	for _, species := range []string{speciesOak, speciesSpruce, speciesBirch, speciesJungle, speciesAcacia, speciesDarkOak, speciesMangrove, speciesCherry, speciesPaleOak, speciesPoplar} {
+		for _, suffix := range []string{logSuffix, woodSuffix} {
+			out[blockNamespace+species+"_"+suffix] = logDef{group: species}
 		}
 	}
-	for _, species := range []string{"crimson", "warped"} {
-		for _, suffix := range []string{"stem", "hyphae"} {
-			out["minecraft:"+species+"_"+suffix] = logDef{group: species}
+	for _, species := range []string{speciesCrimson, speciesWarped} {
+		for _, suffix := range []string{stemSuffix, hyphaeSuffix} {
+			out[blockNamespace+species+"_"+suffix] = logDef{group: species}
 		}
 	}
-	out["minecraft:bamboo_block"] = logDef{group: "bamboo"}
+	out[blockname.BambooBlock] = logDef{group: groupBamboo}
 	return out
 }
 
 // treeLeaves are the leaf blocks cleared for each tree group.
 var treeLeaves = map[string][]string{
-	"oak":      {"minecraft:oak_leaves", "minecraft:azalea_leaves", "minecraft:azalea_leaves_flowered"},
-	"spruce":   {"minecraft:spruce_leaves"},
-	"birch":    {"minecraft:birch_leaves"},
-	"jungle":   {"minecraft:jungle_leaves"},
-	"acacia":   {"minecraft:acacia_leaves"},
-	"dark_oak": {"minecraft:dark_oak_leaves"},
-	"mangrove": {"minecraft:mangrove_leaves"},
-	"cherry":   {"minecraft:cherry_leaves"},
-	"pale_oak": {"minecraft:pale_oak_leaves"},
-	"poplar":   {"minecraft:poplar_leaves", "minecraft:red_poplar_leaves", "minecraft:orange_poplar_leaves", "minecraft:yellow_poplar_leaves"},
+	speciesOak:      {blockname.OakLeaves, blockname.AzaleaLeaves, blockname.AzaleaLeavesFlowered},
+	speciesSpruce:   {blockname.SpruceLeaves},
+	speciesBirch:    {blockname.BirchLeaves},
+	speciesJungle:   {blockname.JungleLeaves},
+	speciesAcacia:   {blockname.AcaciaLeaves},
+	speciesDarkOak:  {blockname.DarkOakLeaves},
+	speciesMangrove: {blockname.MangroveLeaves},
+	speciesCherry:   {blockname.CherryLeaves},
+	speciesPaleOak:  {blockname.PaleOakLeaves},
+	speciesPoplar:   {poplarLeaves, blockname.RedPoplarLeaves, blockname.OrangePoplarLeaves, blockname.YellowPoplarLeaves},
 }
 
 // allowedLeaves is treeLeaves as sets, built once.
@@ -155,21 +232,21 @@ type leafDef struct {
 }
 
 var leafDrops = map[string]leafDef{
-	"minecraft:oak_leaves":             {sapling: "minecraft:oak_sapling", saplingChance: 0.05, apple: true},
-	"minecraft:spruce_leaves":          {sapling: "minecraft:spruce_sapling", saplingChance: 0.05},
-	"minecraft:birch_leaves":           {sapling: "minecraft:birch_sapling", saplingChance: 0.05},
-	"minecraft:jungle_leaves":          {sapling: "minecraft:jungle_sapling", saplingChance: 0.025},
-	"minecraft:acacia_leaves":          {sapling: "minecraft:acacia_sapling", saplingChance: 0.05},
-	"minecraft:dark_oak_leaves":        {sapling: "minecraft:dark_oak_sapling", saplingChance: darkOakSaplingChance, apple: true},
-	"minecraft:mangrove_leaves":        {sapling: "minecraft:mangrove_propagule", saplingChance: 0.05},
-	"minecraft:cherry_leaves":          {sapling: "minecraft:cherry_sapling", saplingChance: 0.05},
-	"minecraft:pale_oak_leaves":        {sapling: "minecraft:pale_oak_sapling", saplingChance: 0.05},
-	"minecraft:azalea_leaves":          {sapling: "minecraft:azalea", saplingChance: 0.05},
-	"minecraft:azalea_leaves_flowered": {sapling: "minecraft:flowering_azalea", saplingChance: 0.05},
-	"minecraft:poplar_leaves":          {sapling: "minecraft:poplar_sapling", saplingChance: 0.05},
-	"minecraft:red_poplar_leaves":      {sapling: "minecraft:poplar_sapling", saplingChance: 0.05},
-	"minecraft:orange_poplar_leaves":   {sapling: "minecraft:poplar_sapling", saplingChance: 0.05},
-	"minecraft:yellow_poplar_leaves":   {sapling: "minecraft:poplar_sapling", saplingChance: 0.05},
+	blockname.OakLeaves:            {sapling: blockname.OakSapling, saplingChance: 0.05, apple: true},
+	blockname.SpruceLeaves:         {sapling: blockname.SpruceSapling, saplingChance: 0.05},
+	blockname.BirchLeaves:          {sapling: blockname.BirchSapling, saplingChance: 0.05},
+	blockname.JungleLeaves:         {sapling: blockname.JungleSapling, saplingChance: 0.025},
+	blockname.AcaciaLeaves:         {sapling: blockname.AcaciaSapling, saplingChance: 0.05},
+	blockname.DarkOakLeaves:        {sapling: blockname.DarkOakSapling, saplingChance: darkOakSaplingChance, apple: true},
+	blockname.MangroveLeaves:       {sapling: blockname.MangrovePropagule, saplingChance: 0.05},
+	blockname.CherryLeaves:         {sapling: blockname.CherrySapling, saplingChance: 0.05},
+	blockname.PaleOakLeaves:        {sapling: blockname.PaleOakSapling, saplingChance: 0.05},
+	blockname.AzaleaLeaves:         {sapling: blockname.Azalea, saplingChance: 0.05},
+	blockname.AzaleaLeavesFlowered: {sapling: blockname.FloweringAzalea, saplingChance: 0.05},
+	poplarLeaves:                   {sapling: blockname.PoplarSapling, saplingChance: 0.05},
+	blockname.RedPoplarLeaves:      {sapling: blockname.PoplarSapling, saplingChance: 0.05},
+	blockname.OrangePoplarLeaves:   {sapling: blockname.PoplarSapling, saplingChance: 0.05},
+	blockname.YellowPoplarLeaves:   {sapling: blockname.PoplarSapling, saplingChance: 0.05},
 }
 
 // soilDef is a soil block's group.
@@ -178,10 +255,10 @@ type soilDef struct {
 }
 
 var soils = map[string]soilDef{
-	"minecraft:sand":     {group: "sand"},
-	"minecraft:red_sand": {group: "sand"},
-	"minecraft:gravel":   {group: "gravel"},
-	"minecraft:clay":     {group: "clay"},
+	blockname.Sand:    {group: groupSand},
+	blockname.RedSand: {group: groupSand},
+	blockname.Gravel:  {group: groupGravel},
+	blockname.Clay:    {group: groupClay},
 }
 
 // cropDef is a hoe-harvestable crop: the state that holds growth and the ripe value.
@@ -193,13 +270,13 @@ type cropDef struct {
 }
 
 var crops = map[string]cropDef{
-	"minecraft:wheat":            {group: "wheat", state: "growth", ripe: 7},
-	"minecraft:carrots":          {group: "carrots", state: "growth", ripe: 7},
-	"minecraft:potatoes":         {group: "potatoes", state: "growth", ripe: 7},
-	"minecraft:beetroot":         {group: "beetroot", state: "growth", ripe: 7},
-	"minecraft:nether_wart":      {group: "nether_wart", state: "age", ripe: 3},
-	"minecraft:torchflower_crop": {group: "torchflower", state: "growth", ripe: 1},
-	"minecraft:pitcher_crop":     {group: "pitcher", state: "growth", ripe: 4, lowerOnly: true},
+	blockname.Wheat:           {group: groupWheat, state: statename.Growth, ripe: 7},
+	blockname.Carrots:         {group: groupCarrots, state: statename.Growth, ripe: 7},
+	blockname.Potatoes:        {group: groupPotatoes, state: statename.Growth, ripe: 7},
+	blockname.Beetroot:        {group: groupBeetroot, state: statename.Growth, ripe: 7},
+	blockname.NetherWart:      {group: groupNetherWart, state: statename.Age, ripe: 3},
+	blockname.TorchflowerCrop: {group: groupTorchflower, state: statename.Growth, ripe: 1},
+	blockname.PitcherCrop:     {group: pitcherGroup, state: statename.Growth, ripe: 4, lowerOnly: true},
 }
 
 // classify maps a block name to its chain class.
@@ -219,7 +296,7 @@ func classify(blockID string) (blockClass, bool) {
 	return blockClass{}, false
 }
 
-// truthyState is the script's truthyState: exactly true, 1 or "true". Helix
+// truthyState is the script's truthyState: exactly true, 1 or stateTrue. Helix
 // holds boolean-like block states as 0/1 numbers, so every integer type counts.
 func truthyState(v any) bool {
 	switch x := v.(type) {
@@ -244,7 +321,7 @@ func truthyState(v any) bool {
 	case int:
 		return x == 1
 	case string:
-		return x == "true"
+		return x == stateTrue
 	}
 	return false
 }
@@ -295,7 +372,7 @@ func isMatureCrop(blockID string, states map[string]any) bool {
 	if !ok {
 		return false
 	}
-	if crop.lowerOnly && truthyState(states["upper_block_bit"]) {
+	if crop.lowerOnly && truthyState(states[statename.UpperBlockBit]) {
 		return false
 	}
 	value, ok := stateNumber(states[crop.state])
@@ -319,12 +396,12 @@ type toolInfo struct {
 }
 
 var pickaxeTiers = map[string]int{
-	"wooden":    0,
-	"golden":    0,
-	"stone":     1,
-	"iron":      2,
-	"diamond":   3,
-	"netherite": 4,
+	tierWooden:    0,
+	tierGolden:    0,
+	tierStone:     1,
+	tierIron:      2,
+	tierDiamond:   3,
+	tierNetherite: 4,
 }
 
 // toolOf returns the tool class of an item name, if any. Unknown pickaxes
@@ -338,17 +415,17 @@ func toolOf(itemID string) (toolInfo, bool) {
 		name = name[i+1:]
 	}
 	switch {
-	case strings.HasSuffix(name, "_pickaxe"):
-		prefix := strings.TrimSuffix(name, "_pickaxe")
+	case strings.HasSuffix(name, suffixPickaxe):
+		prefix := strings.TrimSuffix(name, suffixPickaxe)
 		if tier, ok := pickaxeTiers[prefix]; ok {
 			return toolInfo{kind: toolPickaxe, tier: tier}, true
 		}
 		return toolInfo{kind: toolPickaxe, tier: 3}, true
-	case strings.HasSuffix(name, "_axe"):
+	case strings.HasSuffix(name, suffixAxe):
 		return toolInfo{kind: toolAxe}, true
-	case strings.HasSuffix(name, "_shovel"):
+	case strings.HasSuffix(name, suffixShovel):
 		return toolInfo{kind: toolShovel}, true
-	case strings.HasSuffix(name, "_hoe"):
+	case strings.HasSuffix(name, suffixHoe):
 		return toolInfo{kind: toolHoe}, true
 	}
 	return toolInfo{}, false
@@ -456,16 +533,16 @@ func rollDrops(blockID string, silkTouch bool, fortune int, rng floatSource) []i
 	}
 	if _, ok := soils[blockID]; ok {
 		switch blockID {
-		case "minecraft:clay":
+		case blockname.Clay:
 			if silkTouch {
-				return []itemDrop{{item: "minecraft:clay", count: 1}}
+				return []itemDrop{{item: blockname.Clay, count: 1}}
 			}
-			return []itemDrop{{item: "minecraft:clay_ball", count: 4}}
-		case "minecraft:gravel":
+			return []itemDrop{{item: itemname.ClayBall, count: 4}}
+		case blockname.Gravel:
 			if !silkTouch && rng.Float64() < flintChance[min(max(cleanFortune(fortune), 0), 3)] {
-				return []itemDrop{{item: "minecraft:flint", count: 1}}
+				return []itemDrop{{item: itemname.Flint, count: 1}}
 			}
-			return []itemDrop{{item: "minecraft:gravel", count: 1}}
+			return []itemDrop{{item: blockname.Gravel, count: 1}}
 		}
 		return []itemDrop{{item: blockID, count: 1}}
 	}
@@ -481,35 +558,35 @@ func rollCropDrops(blockID string, fortune int, rng floatSource) []itemDrop {
 	const seedChance = 8.0 / 15.0
 	var drops []itemDrop
 	switch blockID {
-	case "minecraft:wheat":
+	case blockname.Wheat:
 		drops = []itemDrop{
-			{item: "minecraft:wheat", count: 1},
-			{item: "minecraft:wheat_seeds", count: binomial(rng, 3+lvl, seedChance)},
+			{item: blockname.Wheat, count: 1},
+			{item: itemname.WheatSeeds, count: binomial(rng, 3+lvl, seedChance)},
 		}
-	case "minecraft:beetroot":
+	case blockname.Beetroot:
 		drops = []itemDrop{
-			{item: "minecraft:beetroot", count: 1},
-			{item: "minecraft:beetroot_seeds", count: binomial(rng, 3+lvl, seedChance)},
+			{item: blockname.Beetroot, count: 1},
+			{item: itemname.BeetrootSeeds, count: binomial(rng, 3+lvl, seedChance)},
 		}
-	case "minecraft:carrots":
+	case blockname.Carrots:
 		drops = []itemDrop{{
-			item:  "minecraft:carrot",
+			item:  itemname.Carrot,
 			count: randInt(rng, 1, 1+lvl) + binomial(rng, 3+lvl, seedChance),
 		}}
-	case "minecraft:potatoes":
+	case blockname.Potatoes:
 		drops = []itemDrop{{
-			item:  "minecraft:potato",
+			item:  itemname.Potato,
 			count: randInt(rng, 1, 1+lvl) + binomial(rng, 3+lvl, seedChance),
 		}}
 		if rng.Float64() < 0.02 {
-			drops = append(drops, itemDrop{item: "minecraft:poisonous_potato", count: 1})
+			drops = append(drops, itemDrop{item: itemname.PoisonousPotato, count: 1})
 		}
-	case "minecraft:nether_wart":
-		drops = []itemDrop{{item: "minecraft:nether_wart", count: randInt(rng, 2, 4+lvl)}}
-	case "minecraft:torchflower_crop":
-		drops = []itemDrop{{item: "minecraft:torchflower", count: 1}}
-	case "minecraft:pitcher_crop":
-		drops = []itemDrop{{item: "minecraft:pitcher_plant", count: 1}}
+	case blockname.NetherWart:
+		drops = []itemDrop{{item: blockname.NetherWart, count: randInt(rng, 2, 4+lvl)}}
+	case blockname.TorchflowerCrop:
+		drops = []itemDrop{{item: blockname.Torchflower, count: 1}}
+	case blockname.PitcherCrop:
+		drops = []itemDrop{{item: blockname.PitcherPlant, count: 1}}
 	default:
 		return nil
 	}
@@ -543,10 +620,10 @@ func rollLeafDrops(blockID string, rng floatSource) []itemDrop {
 		drops = append(drops, itemDrop{item: def.sapling, count: 1})
 	}
 	if rng.Float64() < 0.02 {
-		drops = append(drops, itemDrop{item: "minecraft:stick", count: randInt(rng, 1, 2)})
+		drops = append(drops, itemDrop{item: itemname.Stick, count: randInt(rng, 1, 2)})
 	}
 	if def.apple && rng.Float64() < 0.005 {
-		drops = append(drops, itemDrop{item: "minecraft:apple", count: 1})
+		drops = append(drops, itemDrop{item: itemname.Apple, count: 1})
 	}
 	return drops
 }
