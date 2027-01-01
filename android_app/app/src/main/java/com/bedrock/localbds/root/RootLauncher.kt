@@ -29,12 +29,17 @@ object RootLauncher {
     fun ensureLocalToken(context: Context): String {
         val f = localTokenFile(context)
         if (f.exists()) {
-            val t = f.readText().trim()
+            val t = try {
+                f.readText().trim()
+            } catch (_: Throwable) {
+                ""
+            }
             if (t.length >= 16) return t
         }
         val bytes = ByteArray(24)
         SecureRandom().nextBytes(bytes)
         val hex = bytes.joinToString("") { "%02x".format(it) }
+        f.parentFile?.mkdirs()
         f.writeText(hex + "\n")
         f.setReadable(true, true)
         f.setWritable(true, true)
@@ -51,6 +56,12 @@ object RootLauncher {
         mode: String = "helix",
         pairipPolicy: String = "warn",
     ): LaunchResult {
+        if (mode !in listOf("helix", "headless", "jni")) {
+            return LaunchResult(false, "invalid mode: $mode")
+        }
+        if (pairipPolicy !in listOf("warn", "strict", "off")) {
+            return LaunchResult(false, "invalid pairip policy: $pairipPolicy")
+        }
         ensureLocalToken(context)
         val sock = localSocketFile(context).absolutePath
         val token = localTokenFile(context).absolutePath
@@ -81,7 +92,9 @@ object RootLauncher {
     private fun runSu(cmd: String, timeoutSec: Int): LaunchResult {
         return try {
             val process = ProcessBuilder("su", "-c", cmd).redirectErrorStream(true).start()
-            val out = StringBuilder()
+            // StringBuffer is synchronized: the reader thread and the timeout
+            // path can touch it concurrently.
+            val out = StringBuffer()
             val reader = Thread {
                 try {
                     process.inputStream.bufferedReader().use { r -> out.append(r.readText()) }
@@ -94,12 +107,17 @@ object RootLauncher {
             val finished = process.waitFor(timeoutSec.toLong(), TimeUnit.SECONDS)
             if (!finished) {
                 process.destroy()
+                if (!process.waitFor(500, TimeUnit.MILLISECONDS)) {
+                    process.destroyForcibly()
+                }
+                reader.join(1000)
                 return LaunchResult(false, "su timed out after ${timeoutSec}s\n$out")
             }
             reader.join(1000)
             val code = process.exitValue()
-            Log.d(TAG, "su -c exit=$code output=$out")
-            LaunchResult(code == 0, out.toString().trim())
+            val text = out.toString()
+            Log.d(TAG, "su -c exit=$code output=$text")
+            LaunchResult(code == 0, text.trim())
         } catch (e: Exception) {
             LaunchResult(false, "cannot run su: ${e.message}")
         }

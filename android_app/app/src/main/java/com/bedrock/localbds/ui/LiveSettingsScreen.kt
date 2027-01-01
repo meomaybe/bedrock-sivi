@@ -139,7 +139,7 @@ fun LiveWorldSettings(controller: AppController) {
         scope.launch {
             try {
                 val status = controller.client.status()
-                val online = status.reachable && status.loaderRunning
+                val online = status.reachable && status.error == null && status.loaderRunning
                 running = online
                 val loaded = repo.load()
                 if (loaded.fromRemote) {
@@ -168,8 +168,12 @@ fun LiveWorldSettings(controller: AppController) {
                             simDistance = it.groupValues[1].toIntOrNull()
                         }
                     }
+                } else {
+                    rules = emptyMap()
+                    simDistance = null
                 }
             } catch (_: Throwable) {
+                running = false
             } finally {
                 refreshBusy = false
             }

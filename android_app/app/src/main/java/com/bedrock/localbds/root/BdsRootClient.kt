@@ -97,14 +97,18 @@ class BdsRootClient(private val context: Context) {
         return JSONObject().put("ok", false).put("error", errors.toString().trim())
     }
 
-    /** Pings every candidate socket without authentication. */
-    fun pingAny(): Boolean {
+    /** Pings every candidate socket without authentication (blocking; run on an IO thread). */
+    private fun pingAnyBlocking(): Boolean {
         val sockets = LinkedHashSet<String>()
         sockets.add(localSocketFile.absolutePath)
         sockets.add(legacySocket)
         prefs.getString("custom_socket", null)?.takeIf { it.isNotBlank() }?.let { sockets.add(it) }
         for (s in sockets) {
-            val jo = parseJsonObject(NativeBridge.nativeSocketExchange(s, "", "PING", 1200))
+            val jo = try {
+                parseJsonObject(NativeBridge.nativeSocketExchange(s, "", "PING", 1200))
+            } catch (_: Throwable) {
+                null
+            }
             if (jo != null && jo.optBoolean("ok", false)) {
                 lastSocketUsed = s
                 return true
@@ -113,7 +117,10 @@ class BdsRootClient(private val context: Context) {
         return false
     }
 
-    fun daemonReachableSync(): Boolean = pingAny()
+    /** Pings every candidate socket without authentication on the IO dispatcher. */
+    suspend fun pingAny(): Boolean = withContext(Dispatchers.IO) { pingAnyBlocking() }
+
+    fun daemonReachableSync(): Boolean = pingAnyBlocking()
 
     suspend fun status(): DaemonStatus = withContext(Dispatchers.IO) {
         val jo = requestSync("STATUS", 4000)
@@ -125,8 +132,16 @@ class BdsRootClient(private val context: Context) {
                 socketUsed = lastSocketUsed,
             )
         }
-        val temp = if (jo.has("temp_c")) jo.optDouble("temp_c") else null
-        val load = if (jo.has("load1")) jo.optDouble("load1") else null
+        val temp = if (jo.has("temp_c") && !jo.isNull("temp_c")) {
+            jo.optDouble("temp_c").takeIf { !it.isNaN() && !it.isInfinite() }
+        } else {
+            null
+        }
+        val load = if (jo.has("load1") && !jo.isNull("load1")) {
+            jo.optDouble("load1").takeIf { !it.isNaN() && !it.isInfinite() }
+        } else {
+            null
+        }
         DaemonStatus(
             reachable = true,
             daemonPid = jo.optInt("daemon_pid"),

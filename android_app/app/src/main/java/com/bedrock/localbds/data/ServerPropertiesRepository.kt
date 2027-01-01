@@ -92,30 +92,45 @@ mob-spawning=true
         if (!validation.ok) {
             return@withContext SaveResult(false, "Validation failed", validation, false)
         }
-        val remoteWritten = try {
+        var daemonOnline = false
+        var backedUp = false
+        try {
             val current = client.readText(REMOTE_PATH)
             if (current != null) {
+                daemonOnline = true
                 val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
-                client.writeText("$BACKUP_DIR/server.properties.$stamp.bak", current)
+                val bak = client.writeText("$BACKUP_DIR/server.properties.$stamp.bak", current)
+                if (!bak.optBoolean("ok", false)) {
+                    val err = bak.optString("error").ifEmpty { "unknown error" }
+                    return@withContext SaveResult(false, "Backup failed: $err", validation, false)
+                }
+                backedUp = true
             }
             val resp = client.writeText(REMOTE_PATH, raw)
-            resp.optBoolean("ok", false)
-        } catch (_: Exception) {
-            false
-        } catch (_: Throwable) {
-            false
+            if (resp.optBoolean("ok", false)) {
+                cacheWrite(raw)
+                val msg = if (backedUp) "Saved to $REMOTE_PATH (backup created in $BACKUP_DIR)"
+                else "Saved to $REMOTE_PATH (no previous file to back up)"
+                return@withContext SaveResult(true, msg, validation, true)
+            }
+            if (daemonOnline || client.pingAny()) {
+                val err = resp.optString("error").ifEmpty { "unknown error" }
+                return@withContext SaveResult(false, "Save failed: $err", validation, false)
+            }
+        } catch (e: Throwable) {
+            if (daemonOnline) {
+                return@withContext SaveResult(
+                    false, "Save failed: ${e.message ?: e.toString()}", validation, false
+                )
+            }
         }
         cacheWrite(raw)
-        if (remoteWritten) {
-            SaveResult(true, "Saved to $REMOTE_PATH (backup created in $BACKUP_DIR)", validation, true)
-        } else {
-            SaveResult(
-                true,
-                "Saved locally only (daemon offline). Start the root daemon to push changes.",
-                validation,
-                false,
-            )
-        }
+        SaveResult(
+            true,
+            "Saved locally only (daemon offline). Start the root daemon to push changes.",
+            validation,
+            false,
+        )
     }
 
     fun parse(raw: String): List<PropEntry> {
