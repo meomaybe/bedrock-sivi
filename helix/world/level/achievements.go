@@ -68,10 +68,14 @@ func achievementsRepairable(ldat *leveldat.Data) bool {
 		ldat.EditorWorldType != EditorProject
 }
 
-// hasBehaviorPacks reports whether the world in the folder dir uses behaviour packs. A list that
-// cannot be read counts as one with packs.
+// hasBehaviorPacks reports whether the world in the folder dir uses behaviour packs. A world
+// converted from BDS keeps its list in the BDS folder beside it, as pack.Open reads it. A list
+// that cannot be read counts as one with packs.
 func hasBehaviorPacks(dir string) bool {
 	list, err := os.ReadFile(filepath.Join(dir, BehaviorPacksFile)) //nolint:gosec // the server's own world folder
+	if os.IsNotExist(err) {
+		list, err = os.ReadFile(filepath.Join(dir+BDSSuffix, BehaviorPacksFile)) //nolint:gosec // the BDS world kept beside it
+	}
 	if os.IsNotExist(err) {
 		return false
 	}
