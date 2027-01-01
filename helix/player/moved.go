@@ -1165,6 +1165,9 @@ type ExhaustFunc = moved.ExhaustFunc
 // ExperienceEvent is player.ExperienceEvent.
 type ExperienceEvent = moved.ExperienceEvent
 
+// ExperimentOffhandParity is player.ExperimentOffhandParity.
+const ExperimentOffhandParity = moved.ExperimentOffhandParity
+
 // ExplodeFunc is player.ExplodeFunc.
 type ExplodeFunc = moved.ExplodeFunc
 
@@ -1233,9 +1236,6 @@ type FallingBlock = moved.FallingBlock
 
 // FeaturePlacer is player.FeaturePlacer.
 type FeaturePlacer = moved.FeaturePlacer
-
-// StructurePlacer is player.StructurePlacer.
-type StructurePlacer = moved.StructurePlacer
 
 // FireworkEvent is player.FireworkEvent.
 type FireworkEvent = moved.FireworkEvent
@@ -3282,6 +3282,9 @@ const StructureModeLoad = moved.StructureModeLoad
 
 // StructureModeSave is player.StructureModeSave.
 const StructureModeSave = moved.StructureModeSave
+
+// StructurePlacer is player.StructurePlacer.
+type StructurePlacer = moved.StructurePlacer
 
 // StructureSave is player.StructureSave.
 type StructureSave = moved.StructureSave
