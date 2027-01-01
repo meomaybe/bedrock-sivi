@@ -25,6 +25,10 @@ func (p *Player) swapOffhand() {
 	if !p.offhandParity() && !main.Empty() {
 		t, _ := p.s.reg.Items.ByName(main.Name)
 		if !t.Offhand {
+			// The client may have predicted the swap: send both slots back as they are.
+			p.sendSlot(int(inv.held))
+			p.sendOffhand()
+			p.flush()
 			return
 		}
 	}
