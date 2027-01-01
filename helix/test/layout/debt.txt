@@ -11,7 +11,6 @@ file-min actor/mob/mingle.go 62
 file-min actor/mob/projectile.go 59
 file-min actor/player/block_infested.go 33
 file-min actor/player/block_liquidevents.go 65
-file-min actor/player/command_place.go 53
 file-min actor/player/player_steal.go 39
 file-min game/particle/particle.go 16
 file-min world/chunkhooks.go 35
