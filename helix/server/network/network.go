@@ -410,6 +410,7 @@ func (l *Listener) login(t conn.Transport) {
 	}
 	c := conn.New(t, conn.Config{
 		Log: log, FlushInterval: l.conf.FlushInterval, Shared: l.conf.Hooks, MaxBatchSize: l.conf.MaxBatchSize, ShieldID: l.conf.ShieldID,
+		Pool: clientPackets(),
 		// Every player sends one 20 times a second: read into the same few packets, released
 		// after the region tick handles them (player package), it allocates nothing.
 		ReusePackets: []uint32{packet.IDPlayerAuthInput},
