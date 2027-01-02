@@ -127,18 +127,26 @@ if [ "${BDS_VERBOSE:-0}" = "1" ]; then set -- "$@" --verbose; fi
 } > "$DATA_DIR/logs/launcher.env" 2>/dev/null || true
 
 # Prefer taskset (toybox); the loader also applies sched_setaffinity itself.
-# If nice/taskset fail (e.g. not root for negative nice), fall back to running
-# the loader directly so the --nice/--cpus handling inside it still applies.
-run_direct() {
-  exec "$@"
-}
-if command -v taskset >/dev/null 2>&1 && [ -n "$CPUS" ]; then
-  if [ -n "$NICE_VAL" ]; then
-    exec taskset -c "$CPUS" nice -n "$NICE_VAL" "$@" 2>/dev/null || run_direct "$@"
-  fi
-  exec taskset -c "$CPUS" "$@" 2>/dev/null || run_direct "$@"
+# Test each wrapper before the final exec: `exec` replaces the shell (a failed
+# exec exits it), so `exec cmd || fallback` never reaches the fallback.  Do not
+# redirect stderr on the final exec either: the loader's crash diagnostics go
+# to fd 2 and must stay visible.
+HAVE_TASKSET=0
+if command -v taskset >/dev/null 2>&1 && [ -n "$CPUS" ] &&
+   taskset -c "$CPUS" true >/dev/null 2>&1; then
+  HAVE_TASKSET=1
 fi
-if [ -n "$NICE_VAL" ]; then
-  exec nice -n "$NICE_VAL" "$@" 2>/dev/null || run_direct "$@"
+HAVE_NICE=0
+if [ -n "$NICE_VAL" ] && nice -n "$NICE_VAL" true >/dev/null 2>&1; then
+  HAVE_NICE=1
 fi
-run_direct "$@"
+if [ "$HAVE_TASKSET" = "1" ] && [ "$HAVE_NICE" = "1" ]; then
+  exec taskset -c "$CPUS" nice -n "$NICE_VAL" "$@"
+fi
+if [ "$HAVE_TASKSET" = "1" ]; then
+  exec taskset -c "$CPUS" "$@"
+fi
+if [ "$HAVE_NICE" = "1" ]; then
+  exec nice -n "$NICE_VAL" "$@"
+fi
+exec "$@"
