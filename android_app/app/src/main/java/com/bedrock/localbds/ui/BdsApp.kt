@@ -36,7 +36,7 @@ fun BdsApp(controller: AppController) {
         TabItem("Dashboard", Icons.Outlined.Dashboard),
         TabItem("Console", Icons.Outlined.Terminal),
         TabItem("Settings", Icons.Outlined.Settings),
-        TabItem("Worlds & Packs", Icons.Outlined.Public),
+        TabItem("Worlds", Icons.Outlined.Public),
     )
     Scaffold(
         containerColor = Color(0xFF0E1216),

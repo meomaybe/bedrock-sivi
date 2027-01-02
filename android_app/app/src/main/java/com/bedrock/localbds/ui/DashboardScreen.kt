@@ -304,7 +304,10 @@ fun DashboardScreen(controller: AppController) {
                     }
                     Spacer(Modifier.height(10.dp))
                     Text("Run mode", style = MaterialTheme.typography.labelMedium, color = Color(0xFF9FB0C0))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(top = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
                         FilterChip(
                             selected = mode == "helix",
                             onClick = { mode = "helix" },
