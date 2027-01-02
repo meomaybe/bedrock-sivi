@@ -1,4 +1,4 @@
-﻿diff --git a/cmd/helix/main.go b/cmd/helix/main.go
+diff --git a/cmd/helix/main.go b/cmd/helix/main.go
 index cb25687..24f9e46 100644
 --- a/cmd/helix/main.go
 +++ b/cmd/helix/main.go

@@ -89,8 +89,7 @@ sắt, bản build đã áp **9 patch** trong `patches/` (thứ tự bắt buộ
 - `patches/0003-compiled-localmods-plugins.patch` — thêm package `plugin/localmods/` (8 file
   `.go`, gồm test) và đăng ký 2 plugin Go trong `cmd/helix/main.go` (`conf.Plugins = append(...,
   &localmods.VeinMiner{}, &localmods.ZenRegeneration{})`); patch áp sạch trên nền 0001+0002.
-  Chi tiết ở mục 2b. Lưu ý: chỉ 0001 trong `patches/` có BOM + CRLF; 0002..0009 đều LF,
-  không BOM.
+  Chi tiết ở mục 2b. Tất cả patch trong `patches/` đều LF, không BOM.
 - `patches/0004-send-resource-packs-to-clients.patch` — 28.887 B, sha256 `9ae83342d57ec40364fe1d805213e78254aafa3d9e16ea1c76f6914349012b76`,
   LF no BOM: set `network.Config.Packs` và thêm luồng gửi ResourcePacksInfo/Stack/Download +
   xử lý ResourcePackClientResponse (`server/network/packs.go`, `inside.go`, `transport.go`,
@@ -168,12 +167,13 @@ Build lại (Go **1.27.5**; `go.mod` yêu cầu ≥ 1.26.7; module cache cần m
 ```bash
 git clone https://github.com/helix-bedrock/helix && cd helix
 git checkout d750f8b93c1bd50cd6938080cc98461617194dc2
-# patch lưu trong repo: 0001 có BOM + CRLF; bỏ BOM/CRLF rồi apply tuần tự 0001 → 0008
+# patch lưu trong repo đều LF, không BOM; apply tuần tự 0001 → 0010
 for p in 0001-save-identity-key-automatically 0002-console-export-bds-command \
          0003-compiled-localmods-plugins 0004-send-resource-packs-to-clients \
          0005-lan-discovery-reliable-signals 0006-dark-oak-sapling-chance \
-         0007-allow-anonymous-offline-lan-offers 0008-read-pack-lists-from-kept-bds-world; do
-  sed '1s/^\xEF\xBB\xBF//' "/duong/dan/$p.patch" | tr -d '\r' | git apply
+         0007-allow-anonymous-offline-lan-offers 0008-read-pack-lists-from-kept-bds-world \
+         0009-offhand-parity-experiments-live-settings 0010-offhand-sync-and-invisible-armor-fix; do
+  git apply "/duong/dan/$p.patch"
 done
 GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build \
   -ldflags="-checklinkname=0 -s -w" -o helix-arm64-localmod ./cmd/helix
