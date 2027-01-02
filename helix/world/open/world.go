@@ -262,6 +262,8 @@ func (w *World) newScheduler() *world.Scheduler {
 // first weather times.
 func (w *World) newLevel(ldat *leveldat.Data) {
 	ldat.LevelName = w.conf.LevelName
+	// A new BDS 1.26.70 world starts with invisible armor on.
+	ldat.InvisibleArmor = true
 	// What BDS reads for a world it has never started.
 	ldat.WorldStartCount = -1
 	ldat.RandomSeed = config.RandomSeed()

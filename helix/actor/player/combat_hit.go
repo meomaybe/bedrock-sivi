@@ -535,6 +535,9 @@ func vanillaTakeHit(h *Hit) bool {
 	if r := p.entity.Region(); r != nil && !p.dead() {
 		r.Broadcast(p.eyeBlock(), actorEventData(p.runtimeID, packet.ActorEventHurt, int32(src.Cause)), nil)
 	}
+	if !p.dead() {
+		p.armorHurt()
+	}
 	h.afterHurt(raw)
 	p.effectsHurt(src)
 	if p.dead() {

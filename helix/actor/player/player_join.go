@@ -132,6 +132,7 @@ func (p *Player) startGame(spawn mgl32.Vec3, worldSpawn protocol.BlockPos, rot w
 		EnchantmentSeed: p.EnchantSeed(),
 		WorldSeed:       lv.Seed, Generator: lv.Generator, WorldGameMode: lv.GameMode, Difficulty: s.Difficulty(), WorldSpawn: worldSpawn,
 		AchievementsDisabled: !s.achievementsOn(), MultiPlayerGame: true, LANBroadcastEnabled: true, CommandsEnabled: s.Cheats(),
+		GameRules:         s.rules().Packet(),
 		PlayerPermissions: p.abilities.Permission, BaseGameVersion: baseGameVersion,
 		WorldName: lv.Name, PlayerMovementSettings: protocol.PlayerMovementSettings{RewindHistorySize: 40, ServerAuthoritativeBlockBreaking: true},
 		MultiPlayerCorrelationID: uuid.NewString(), ServerAuthoritativeInventory: true, GameVersion: protocol.CurrentVersion,
