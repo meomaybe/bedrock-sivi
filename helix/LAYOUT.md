@@ -51,7 +51,9 @@ Folders:
 - `server/network`: transports (NetherNet, RakNet; `serve.go` opens a server's and adds the
   checks of who is on it, `Guests`) and the login sequence as named,
   replaceable steps, in BDS 1.26.60's order. `guard.go` has the limits on logins in progress (`Guard`,
-  `Listener.PendingLogins`), `packetlimit.go` those on a player's packets. Tests: `test/server/network`;
+  `Listener.PendingLogins`), `packetlimit.go` those on a player's packets. `conn.go` decodes
+  `ClientMovementPredictionSync` with 1.26.70's 133 actor flags (`test/server/network/client_movement_prediction_sync_test.go`).
+  Tests: `test/server/network`;
   `inside.go` lets them at a NetherNet transport's signaling and the packet count.
 - `server/registry`: the one boot `Setup` (register, replace, delete) and the
   frozen tables. Blocks so far: dense state IDs, network hashes, a per-state

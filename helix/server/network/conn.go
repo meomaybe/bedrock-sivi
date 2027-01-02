@@ -10,6 +10,7 @@ import (
 	"github.com/helix-bedrock/protocol/conn"
 	"github.com/helix-bedrock/protocol/login"
 	"github.com/helix-bedrock/protocol/packet"
+	"github.com/helix-bedrock/protocol/version"
 )
 
 // Conn is a player's connection after the login sequence. Reads must come
@@ -130,3 +131,55 @@ func (c *Conn) Latency() time.Duration {
 
 // Hooks are the connection's own packet hooks.
 func (c *Conn) Hooks() *conn.Hooks { return c.c.Hooks() }
+
+// movementPredictionFlagCount is the actor flag bitset width in a 1.26.70
+// ClientMovementPredictionSync. BDS 1.26.70 has 133 actor flags: the 131 named
+// flags in the protocol library plus USING_OFFHAND_ITEM (131) and hidden armour
+// (132). The protocol library's packet still reads
+// protocol.EntityDataFlagCount (131) bits, so a valid client packet with either
+// new flag set fails with "bitset overflows size". The wire format is a
+// varint128, whose 19 groups of 7 bits hold at most 133 bits, so this is the full
+// width and still rejects any continuation beyond it.
+const movementPredictionFlagCount = 133
+
+// movementPredictionSync decodes ClientMovementPredictionSync with the full
+// 1.26.70 actor flag set. It embeds the protocol library's packet so its fields
+// and ID stay the same; only the bitset width differs.
+type movementPredictionSync struct {
+	packet.ClientMovementPredictionSync
+}
+
+// ID returns the packet's ID.
+func (*movementPredictionSync) ID() uint32 {
+	return packet.IDClientMovementPredictionSync
+}
+
+// Marshal reads or writes the packet with the 133-bit actor flag bitset.
+func (pk *movementPredictionSync) Marshal(io protocol.IO) {
+	io.Bitset(&pk.ActorFlags, movementPredictionFlagCount)
+	io.Float32(&pk.BoundingBoxScale)
+	io.Float32(&pk.BoundingBoxWidth)
+	io.Float32(&pk.BoundingBoxHeight)
+	io.Float32(&pk.MovementSpeed)
+	io.Float32(&pk.UnderwaterMovementSpeed)
+	io.Float32(&pk.LavaMovementSpeed)
+	io.Float32(&pk.JumpStrength)
+	io.Float32(&pk.Health)
+	io.Float32(&pk.Hunger)
+	io.Float32(&pk.FrictionModifier)
+	io.Float32(&pk.Bounciness)
+	io.Float32(&pk.AirDragModifier)
+	io.ActorUniqueID(&pk.EntityUniqueID)
+	io.Bool(&pk.Flying)
+}
+
+// clientPackets returns the packets a client sends, with
+// ClientMovementPredictionSync reading the full 1.26.70 actor flag bitset
+// instead of the protocol library's outdated 131-bit width.
+func clientPackets() packet.Pool {
+	pool := version.Latest.Packets(true)
+	pool[packet.IDClientMovementPredictionSync] = func() packet.Packet {
+		return &movementPredictionSync{}
+	}
+	return pool
+}
