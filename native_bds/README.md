@@ -110,7 +110,7 @@ native_bds/
 │                                RENAME/COPY/COPYIN/EXPORT — đường dẫn có khoảng trắng/§
 ├─ experiments/
 │  ├─ helix_native/              Helix 1.26.70 native ARM64 (đang dùng): README, patches/
-│  │                             (2 patch: identity key + console export hook), sample, evidence/
+│  │                             (10 patch; chi tiết trong experiments/helix_native/README.md), sample, evidence/
 │  └─ bds_box64/                 (lịch sử/backup) BDS 1.26.70.3 + box64: README, run_box.sh,
 │                                start_bds.sh, check_nethernet.py, ping_bds.py, check_ports.sh,
 │                                bds_ctl_tool.c, server.properties.sample, evidence/
