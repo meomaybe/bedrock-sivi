@@ -89,6 +89,7 @@ jstring to_jstring(JNIEnv* env, const std::string& s) {
         size_t extra = 0;
         if (c < 0x80) {
             cp = c;
+            ++i;
         } else if ((c & 0xE0) == 0xC0) {
             cp = c & 0x1F;
             extra = 1;

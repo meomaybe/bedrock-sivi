@@ -148,7 +148,7 @@ private fun ServerPropertiesEditor(controller: AppController) {
                 loadError = res.error
                 dirty = false
                 validation = null
-                message = if (res.fromRemote) "Loaded from ${ServerPropertiesRepository.REMOTE_PATH}" else (res.error ?: "Loaded")
+                message = if (res.fromRemote) "Loaded from ${ServerPropertiesRepository.REMOTE_PATH}" else if (res.error == null) "Loaded" else ""
             } finally {
                 busy = false
                 reloadBackups()
@@ -164,7 +164,7 @@ private fun ServerPropertiesEditor(controller: AppController) {
             fromRemote = res.fromRemote
             loadError = res.error
             dirty = false
-            message = if (res.fromRemote) "Loaded from ${ServerPropertiesRepository.REMOTE_PATH}" else (res.error ?: "")
+            message = if (res.fromRemote) "Loaded from ${ServerPropertiesRepository.REMOTE_PATH}" else ""
         } finally {
             busy = false
             reloadBackups()
@@ -211,7 +211,7 @@ private fun ServerPropertiesEditor(controller: AppController) {
         }
 
         Row(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -529,7 +529,7 @@ private fun OffsetsEditor(controller: AppController) {
                 loadError = res.error
                 dirty = false
                 validation = null
-                message = if (res.fromRemote) "Loaded from ${com.bedrock.localbds.data.OffsetsRepository.REMOTE_PATH}" else (res.error ?: "")
+                message = if (res.fromRemote) "Loaded from ${com.bedrock.localbds.data.OffsetsRepository.REMOTE_PATH}" else ""
             } finally {
                 busy = false
                 reloadBackups()
@@ -596,7 +596,7 @@ private fun OffsetsEditor(controller: AppController) {
             FilterChip(selected = tab == 2, onClick = { tab = 2; reloadBackups() }, label = { Text("Backups (${backups.size})") })
         }
         Row(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
