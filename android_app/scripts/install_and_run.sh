@@ -21,7 +21,7 @@
 #
 # Usage:
 #   scripts/install_and_run.sh [--serial SERIAL] [--no-install] [--no-start]
-#                              [--mode headless|jni] [--pairip warn|strict|off]
+#                              [--mode helix|headless|jni] [--pairip warn|strict|off]
 #                              [--cpus 4,5,6,7] [--nice -15]
 #                              [--game-lib-dir DIR] [--assets-dir DIR]
 #                              [--apk PATH] [--dist DIR]
@@ -71,6 +71,8 @@ while [ $# -gt 0 ]; do
     *) die "unknown argument: $1" ;;
   esac
 done
+case "$MODE" in helix|headless|jni) ;; *) die "invalid --mode '$MODE' (helix|headless|jni)" ;; esac
+case "$PAIRIP" in warn|strict|off) ;; *) die "invalid --pairip '$PAIRIP' (warn|strict|off)" ;; esac
 
 ADB_CMD=("$ADB")
 if [ -n "$SERIAL" ]; then ADB_CMD+=(-s "$SERIAL"); fi
@@ -139,7 +141,13 @@ log "app uid=$APP_UID filesDir=$APP_DIR"
 
 # ---- 2. push native runtime into /data/local/tmp/native_bds ----------------
 log "creating $BASE layout ..."
-adb_root "mkdir -p $BASE/run $BASE/lib $BASE/stubs $BASE/assets $BASE/data/logs $BASE/data/backups $BASE/data/games/com.mojang/minecraftWorlds $BASE/worlds $BASE/packs/resource_packs $BASE/packs/behavior_packs $BASE/config $BASE/config.default"
+adb_root "mkdir -p $BASE/run $BASE/lib $BASE/stubs $BASE/assets $BASE/data/logs $BASE/data/backups $BASE/data/games/com.mojang/minecraftWorlds $BASE/packs/resource_packs $BASE/packs/behavior_packs $BASE/config $BASE/config.default $BASE/helix $BASE/helix/worlds"
+if [ "$MODE" = "helix" ]; then
+  # Helix stores worlds under <base>/helix/worlds; the app/rootd use <base>/worlds.
+  adb_root "if [ ! -e $BASE/worlds ] && [ ! -L $BASE/worlds ]; then ln -s $BASE/helix/worlds $BASE/worlds; elif [ -d $BASE/worlds ] && [ ! -L $BASE/worlds ]; then rmdir $BASE/worlds 2>/dev/null && ln -s $BASE/helix/worlds $BASE/worlds || mkdir -p $BASE/worlds; fi"
+else
+  adb_root "mkdir -p $BASE/worlds"
+fi
 
 TMP_PUSH="/data/local/tmp/bds_push.$$"
 adb_shell "mkdir -p $TMP_PUSH"

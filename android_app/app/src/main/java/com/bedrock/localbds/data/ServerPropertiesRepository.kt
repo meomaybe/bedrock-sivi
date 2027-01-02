@@ -95,9 +95,31 @@ mob-spawning=true
         var daemonOnline = false
         var backedUp = false
         try {
-            val current = client.readText(REMOTE_PATH)
+            var current: String? = null
+            when (val read = client.readTextResult(REMOTE_PATH)) {
+                is BdsRootClient.TextReadResult.Ok -> {
+                    daemonOnline = true
+                    current = read.text
+                }
+                BdsRootClient.TextReadResult.Missing -> daemonOnline = true
+                is BdsRootClient.TextReadResult.Error -> {
+                    // Only fall back to the local cache when the daemon is really offline;
+                    // never overwrite the remote file after an online read error.
+                    if (!client.pingAny()) {
+                        cacheWrite(raw)
+                        return@withContext SaveResult(
+                            true,
+                            "Saved locally only (daemon offline). Start the root daemon to push changes.",
+                            validation,
+                            false,
+                        )
+                    }
+                    return@withContext SaveResult(
+                        false, "Cannot read $REMOTE_PATH: ${read.message}", validation, false
+                    )
+                }
+            }
             if (current != null) {
-                daemonOnline = true
                 val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
                 val bak = client.writeText("$BACKUP_DIR/server.properties.$stamp.bak", current)
                 if (!bak.optBoolean("ok", false)) {
@@ -113,12 +135,10 @@ mob-spawning=true
                 else "Saved to $REMOTE_PATH (no previous file to back up)"
                 return@withContext SaveResult(true, msg, validation, true)
             }
-            if (daemonOnline || client.pingAny()) {
-                val err = resp.optString("error").ifEmpty { "unknown error" }
-                return@withContext SaveResult(false, "Save failed: $err", validation, false)
-            }
+            val err = resp.optString("error").ifEmpty { "unknown error" }
+            return@withContext SaveResult(false, "Save failed: $err", validation, false)
         } catch (e: Throwable) {
-            if (daemonOnline) {
+            if (daemonOnline || client.pingAny()) {
                 return@withContext SaveResult(
                     false, "Save failed: ${e.message ?: e.toString()}", validation, false
                 )

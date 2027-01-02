@@ -21,10 +21,12 @@ class PackManager(private val client: BdsRootClient) {
     )
 
     private suspend fun readEnabledIds(world: String?): WorldPackSnapshot {
-        if (world.isNullOrBlank()) return WorldPackSnapshot(emptySet(), emptySet())
+        if (world.isNullOrBlank() || !isValidPathComponent(world)) {
+            return WorldPackSnapshot(emptySet(), emptySet())
+        }
         suspend fun parseList(rel: String): Set<String> {
             val raw = client.readText(rel) ?: return emptySet()
-            val arr = try { JSONArray(raw) } catch (_: Exception) { return emptySet() }
+            val arr = try { JSONArray(raw.removePrefix("\uFEFF")) } catch (_: Exception) { return emptySet() }
             val ids = HashSet<String>()
             for (i in 0 until arr.length()) {
                 val o = arr.optJSONObject(i) ?: continue
@@ -76,6 +78,10 @@ class PackManager(private val client: BdsRootClient) {
             if (activeWorld.isNullOrBlank()) {
                 return@withContext JSONObject().put("ok", false).put("error", "No active world set in server.properties")
             }
+            if (!isValidPathComponent(activeWorld)) {
+                return@withContext JSONObject().put("ok", false)
+                    .put("error", "Invalid active world folder name: $activeWorld")
+            }
             if (pack.packId.isBlank()) {
                 return@withContext JSONObject().put("ok", false).put("error", "Pack manifest has no header.uuid")
             }
@@ -84,7 +90,13 @@ class PackManager(private val client: BdsRootClient) {
             } else {
                 "worlds/$activeWorld/world_behavior_packs.json"
             }
-            val raw = client.readText(fileRel)
+            val raw = when (val read = client.readTextResult(fileRel)) {
+                is BdsRootClient.TextReadResult.Ok -> read.text
+                BdsRootClient.TextReadResult.Missing -> null
+                is BdsRootClient.TextReadResult.Error ->
+                    return@withContext JSONObject().put("ok", false)
+                        .put("error", "Cannot read $fileRel: ${read.message}")
+            }
             val arr = try {
                 if (raw.isNullOrBlank()) JSONArray() else JSONArray(raw.removePrefix("\uFEFF"))
             } catch (e: Exception) {

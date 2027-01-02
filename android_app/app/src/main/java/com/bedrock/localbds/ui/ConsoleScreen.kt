@@ -117,6 +117,10 @@ fun ConsoleScreen(controller: AppController) {
             liveLastUpdate = SimpleDateFormat("HH:mm:ss", Locale.US).format(Date())
         } catch (_: Throwable) {
             liveOnline = false
+            liveLoaderRunning = false
+            liveLoaderMode = ""
+            liveRaw = ""
+            liveLines = emptyList()
             liveLastUpdate = SimpleDateFormat("HH:mm:ss", Locale.US).format(Date())
         }
     }

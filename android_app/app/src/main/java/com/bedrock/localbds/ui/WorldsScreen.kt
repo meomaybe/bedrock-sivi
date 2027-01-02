@@ -515,7 +515,12 @@ fun WorldsScreen(controller: AppController) {
                         runOp("Rename") {
                             val jo = controller.worldManager.renameWorld(target, newName)
                             if (jo.optBoolean("ok", false)) {
-                                "Renamed '$target' → '$newName'" + if (jo.optBoolean("active_world_updated", false)) " (level-name updated)" else ""
+                                val updateErr = jo.optString("active_world_error")
+                                "Renamed '$target' → '$newName'" + when {
+                                    jo.optBoolean("active_world_updated", false) -> " (level-name updated)"
+                                    updateErr.isNotBlank() -> " (WARNING: level-name NOT updated: $updateErr)"
+                                    else -> ""
+                                }
                             } else {
                                 "Rename failed: ${jo.optString("error")}"
                             }

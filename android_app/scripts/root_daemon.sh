@@ -143,11 +143,26 @@ ensure_layout() {
   for d in \
     "$BASE" "$BASE/run" "$BASE/data" "$LOGDIR" "$BASE/data/backups" \
     "$BASE/data/games/com.mojang/minecraftWorlds" \
-    "$BASE/worlds" "$BASE/packs" "$BASE/packs/resource_packs" "$BASE/packs/behavior_packs" \
+    "$BASE/packs" "$BASE/packs/resource_packs" "$BASE/packs/behavior_packs" \
     "$BASE/assets" "$BASE/lib" "$BASE/stubs" "$BASE/helix" "$BASE/helix/worlds"
   do
     mkdir -p "$d" 2>/dev/null || die "cannot create directory: $d"
   done
+  # Helix uses <base>/helix/worlds (cwd=<base>/helix), while the app and
+  # rootd file API use <base>/worlds. In helix mode make <base>/worlds a
+  # symlink to the same directory; headless/jni keep a real directory.
+  if [ "$MODE" = "helix" ]; then
+    if [ ! -e "$BASE/worlds" ] && [ ! -L "$BASE/worlds" ]; then
+      ln -s "$BASE/helix/worlds" "$BASE/worlds" 2>/dev/null || mkdir -p "$BASE/worlds"
+    elif [ -d "$BASE/worlds" ] && [ ! -L "$BASE/worlds" ]; then
+      # An older/fresh install created a real directory; replace it only if empty.
+      if rmdir "$BASE/worlds" 2>/dev/null; then
+        ln -s "$BASE/helix/worlds" "$BASE/worlds" 2>/dev/null || mkdir -p "$BASE/worlds"
+      fi
+    fi
+  else
+    mkdir -p "$BASE/worlds" 2>/dev/null || die "cannot create directory: $BASE/worlds"
+  fi
   # Helix looks for server behavior and resource packs in
   # <base>/helix/behavior_packs and <base>/helix/resource_packs; point both at
   # the app's packs folders so packs enabled for the world are found.

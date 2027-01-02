@@ -219,6 +219,7 @@ fun DashboardScreen(controller: AppController) {
         cm.setPrimaryClip(ClipData.newPlainText("BDS log", exportText))
         toast("Copied ${logEntries.size} log lines to clipboard")
     }
+    val online = status.reachable && status.error == null
     val exportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("text/plain")
     ) { uri ->
@@ -250,8 +251,16 @@ fun DashboardScreen(controller: AppController) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("Root bridge & loader", fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                         StatusPill(
-                            text = if (status.reachable) "daemon OK" else "daemon offline",
-                            color = if (status.reachable) Color(0xFF6FD08C) else Color(0xFFFF8080),
+                            text = when {
+                                online -> "daemon OK"
+                                status.reachable -> "daemon auth error"
+                                else -> "daemon offline"
+                            },
+                            color = when {
+                                online -> Color(0xFF6FD08C)
+                                status.reachable -> Color(0xFFFFC46B)
+                                else -> Color(0xFFFF8080)
+                            },
                         )
                         Spacer(Modifier.width(6.dp))
                         StatusPill(
@@ -351,7 +360,7 @@ fun DashboardScreen(controller: AppController) {
                                     if (jo.optBoolean("ok", false)) "START $mode -> pid=${jo.optInt("loader_pid")}" else "START failed: ${jo.optString("error")}"
                                 }
                             },
-                            enabled = !busy && status.reachable && !status.loaderRunning,
+                            enabled = !busy && online && !status.loaderRunning,
                             modifier = Modifier.weight(1f),
                         ) { Text("Start") }
                         Button(
@@ -361,7 +370,7 @@ fun DashboardScreen(controller: AppController) {
                                     if (jo.optBoolean("ok", false)) "STOP ok (exit=${jo.optInt("exit_code")})" else "STOP failed: ${jo.optString("error")}"
                                 }
                             },
-                            enabled = !busy && status.reachable,
+                            enabled = !busy && online,
                             modifier = Modifier.weight(1f),
                             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2C5C3D)),
                         ) { Text("Stop") }
@@ -375,7 +384,7 @@ fun DashboardScreen(controller: AppController) {
                                     if (jo.optBoolean("ok", false)) "RESTART $mode ok" else "RESTART failed: ${jo.optString("error")}"
                                 }
                             },
-                            enabled = !busy && status.reachable,
+                            enabled = !busy && online,
                             modifier = Modifier.weight(1f),
                         ) { Text("Restart") }
                         OutlinedButton(
@@ -385,7 +394,7 @@ fun DashboardScreen(controller: AppController) {
                                     if (jo.optBoolean("ok", false)) "KILL ok (was_running=${jo.optBoolean("was_running")})" else "KILL failed: ${jo.optString("error")}"
                                 }
                             },
-                            enabled = !busy && status.reachable && status.loaderRunning,
+                            enabled = !busy && online && status.loaderRunning,
                             modifier = Modifier.weight(1f),
                             colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFFF8080)),
                         ) { Text("Force kill") }
@@ -485,7 +494,7 @@ fun DashboardScreen(controller: AppController) {
         if (logEntries.isEmpty()) {
             item {
                 Text(
-                    if (status.reachable) "No log lines yet — start the loader or check filters."
+                    if (online) "No log lines yet — start the loader or check filters."
                     else "Daemon offline — no logs available.",
                     style = MaterialTheme.typography.bodySmall,
                     color = Color(0xFF9FB0C0),
@@ -500,8 +509,13 @@ fun DashboardScreen(controller: AppController) {
                         .background(Color(0xFF12181E))
                         .padding(horizontal = 8.dp, vertical = 4.dp)
                 ) {
+                    val stamp = if (e.timestamp.contains('T')) {
+                        e.timestamp.substringAfter('T').take(12)
+                    } else {
+                        e.timestamp.takeLast(12)
+                    }
                     Text(
-                        "${e.timestamp.takeLast(12)} [${e.level}] [${e.tag}]",
+                        "$stamp [${e.level}] [${e.tag}]",
                         fontFamily = FontFamily.Monospace,
                         fontSize = 10.sp,
                         color = levelColor(e.level).copy(alpha = 0.85f),
