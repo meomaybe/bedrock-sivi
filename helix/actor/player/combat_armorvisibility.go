@@ -22,6 +22,9 @@ const (
 	actorDataKeyFlags3 = 139
 	// armorToggleTicks is how long after a change the flag may change again.
 	armorToggleTicks = 20
+	// armorRevealTicks is how long hidden armour shows after its wearer takes damage:
+	// five seconds, as BDS 1.26.70.
+	armorRevealTicks = 100
 	// hideArmorTag is where BDS saves the flag on the player.
 	hideArmorTag = "HideArmor"
 )
@@ -33,8 +36,10 @@ type armorVisibility struct {
 	asked bool
 	hide  bool
 	until uint64
-	// hidden is the actor flag.
+	// hidden is the actor flag: whether the player asked for armour to be hidden.
 	hidden bool
+	// revealUntil is the entity tick until which hidden armour shows after a hurt.
+	revealUntil uint64
 }
 
 // handleToggleArmorVisibility is BDS's handler: it only records what was asked; the
@@ -45,28 +50,63 @@ func handleToggleArmorVisibility(p *Player, pk *packet.PlayerToggleArmorVisibili
 
 // tickArmorVisibility is BDS's tick for hidden armour. With the rule off a request
 // is dropped and the flag cleared at once; with it on the flag follows the request,
-// no more than once in armorToggleTicks. A request to show armour is done with once
+// no more than once in armorToggleTicks. A hurt shows hidden armour for
+// armorRevealTicks before the flag returns. A request to show armour is done with once
 // the flag is clear and the wait is over. Runs: the player's region, once a tick.
 func (p *Player) tickArmorVisibility() {
 	a := &p.armor
-	if !a.asked || p.entity == nil {
+	if p.entity == nil || (!a.asked && a.revealUntil == 0) {
 		return
 	}
 	now := p.entity.Tick()
 	if !p.s.rules().InvisibleArmor {
 		a.hide = false
+		a.revealUntil = 0
 		if a.hidden {
 			a.hidden = false
 			p.sendArmorFlag()
 		}
-	} else if a.hide != a.hidden && now >= a.until {
-		a.hidden = a.hide
-		a.until = now + armorToggleTicks
-		p.sendArmorFlag()
+	} else {
+		if a.asked && a.hide != a.hidden && now >= a.until {
+			a.hidden = a.hide
+			a.until = now + armorToggleTicks
+			if !a.hidden {
+				a.revealUntil = 0
+			}
+			p.sendArmorFlag()
+		}
+		if a.revealUntil != 0 && now >= a.revealUntil {
+			a.revealUntil = 0
+			if a.hidden {
+				p.sendArmorFlag()
+			}
+		}
 	}
-	if !a.hide && !a.hidden && now >= a.until {
+	if a.asked && !a.hide && !a.hidden && now >= a.until {
 		a.asked = false
 	}
+}
+
+// armorHurt shows hidden armour for armorRevealTicks, as BDS 1.26.70 shows it for
+// five seconds after its wearer takes damage. Runs: the player's region.
+func (p *Player) armorHurt() {
+	a := &p.armor
+	if !a.hidden || p.entity == nil || !p.s.rules().InvisibleArmor {
+		return
+	}
+	now := p.entity.Tick()
+	wasRevealed := now < a.revealUntil
+	a.revealUntil = now + armorRevealTicks
+	if !wasRevealed {
+		p.sendArmorFlag()
+	}
+}
+
+// armorHidden reports whether the actor flag hides the player's armour now: a player
+// may have asked for hidden armour and still be showing it after a hurt.
+func (p *Player) armorHidden() bool {
+	a := &p.armor
+	return a.hidden && (p.entity == nil || p.entity.Tick() >= a.revealUntil)
 }
 
 // actorFlagsThree is the third actor flag set.
@@ -75,7 +115,7 @@ func (p *Player) actorFlagsThree() int64 {
 	if p.using.active && p.using.offhand {
 		f |= 1 << (actorFlagUsingOffhand - flagsThreeFirst)
 	}
-	if p.armor.hidden {
+	if p.armorHidden() {
 		f |= 1 << (actorFlagArmorHidden - flagsThreeFirst)
 	}
 	return f

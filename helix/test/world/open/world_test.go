@@ -46,6 +46,9 @@ func TestNewWorld(t *testing.T) {
 	if w.Level.Name != "Test level" {
 		t.Fatalf("name %q, want %q", w.Level.Name, "Test level")
 	}
+	if !w.Level.Rules.InvisibleArmor {
+		t.Error("new world starts with invisible armor off")
+	}
 	if _, ok, err := w.PlayerSaves.LoadPlayer(mcdb.PlayerIDs{MsaID: "a", SelfSignedID: "b"}); ok || err != nil {
 		t.Fatalf("LoadPlayer of an unknown player: %v %v", ok, err)
 	}
