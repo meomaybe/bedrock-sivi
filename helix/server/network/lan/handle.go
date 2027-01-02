@@ -30,7 +30,9 @@ func (l *Listener) handlePacket(data []byte, addr net.Addr) error {
 	if _, request := pk.(*RequestPacket); !request && senderID != 0 {
 		now := time.Now()
 		l.addressesMu.Lock()
-		l.deleteInactiveAddressesLocked(now)
+		if _, ok := l.addresses[senderID]; !ok && len(l.addresses) >= maxPeers {
+			l.evictOldestAddressLocked()
+		}
 		if _, ok := l.addresses[senderID]; ok || len(l.addresses) < maxPeers {
 			l.addresses[senderID] = address{networkID: senderID, version: h.Version, t: now, addr: addr}
 		}
@@ -119,18 +121,22 @@ func (l *Listener) handleMessage(pk *MessagePacket, senderID uint64) error {
 	return nil
 }
 
-// deleteInactiveAddressesLocked forgets peers silent for addressLifetime, as vanilla
-// does whenever it updates or reads its address table. addressesMu must be held.
-func (l *Listener) deleteInactiveAddressesLocked(now time.Time) {
+// evictOldestAddressLocked drops the peer heard from longest ago. addressesMu must be held.
+func (l *Listener) evictOldestAddressLocked() {
+	var oldestID uint64
+	var oldest time.Time
+	found := false
 	for id, a := range l.addresses {
-		if now.Sub(a.t) >= addressLifetime {
-			delete(l.addresses, id)
+		if !found || a.t.Before(oldest) {
+			oldestID = id
+			oldest = a.t
+			found = true
 		}
 	}
+	if found {
+		delete(l.addresses, oldestID)
+	}
 }
-
-// addressLifetime is how long vanilla keeps a LAN peer's address after its last response or message.
-const addressLifetime = time.Minute
 
 // address encapsulates a mapping for NetherNet IDs and the UDP address responsible for sending
 // packets. It is used for signaling a NetherNet network with an ID in [Listener.Signal].

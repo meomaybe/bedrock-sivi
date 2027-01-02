@@ -125,6 +125,25 @@ func TestSignalRepeatsReliablePacketAtVanillaIntervals(t *testing.T) {
 	})
 }
 
+// A client that has joined can stop sending discovery packets. Signaling must
+// still find that peer, including after another peer's packet arrives.
+func TestSignalKeepsQuietPeerAddress(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		l, conn := newReliableTestListener()
+		defer close(l.closed)
+		hearFromPeer(t, l, discoveryVersion)
+		time.Sleep(2 * time.Minute)
+		other := marshalPayload(&MessagePacket{RecipientID: testLocalID, Data: "Ping"}, testPeerID+1)
+		if err := l.handlePacket(sealPayload(other), &net.UDPAddr{IP: net.IPv4(192, 168, 1, 3), Port: 50001}); err != nil {
+			t.Fatalf("other peer packet: %v", err)
+		}
+		signalPeer(t, l)
+		if len(conn.sent) == 0 {
+			t.Fatal("Signal sent nothing after the peer went quiet")
+		}
+	})
+}
+
 func TestAcknowledgementStopsRepeats(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		l, conn := newReliableTestListener()

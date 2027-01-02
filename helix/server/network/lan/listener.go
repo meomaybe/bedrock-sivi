@@ -196,10 +196,11 @@ func (l *Listener) Signal(ctx context.Context, signal *nethernet.Signal) error {
 			return fmt.Errorf("parse network ID as uint64: %w", err)
 		}
 
-		l.addressesMu.Lock()
-		l.deleteInactiveAddressesLocked(time.Now())
+		// A joined client can stop sending discovery packets. Signaling still
+		// has to reach that peer, or a later ICE candidate closes the game connection.
+		l.addressesMu.RLock()
 		addr, ok := l.addresses[networkID]
-		l.addressesMu.Unlock()
+		l.addressesMu.RUnlock()
 
 		if !ok {
 			return fmt.Errorf("no address found for network ID: %d", networkID)
