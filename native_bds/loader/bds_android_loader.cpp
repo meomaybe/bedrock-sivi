@@ -32,7 +32,9 @@
 
 #include <android/log.h>
 #include <atomic>
+#include <cctype>
 #include <cerrno>
+#include <cstdint>
 #include <chrono>
 #include <csignal>
 #include <cstdio>
@@ -214,14 +216,28 @@ bool parse_args(int argc, char** argv, Options& o, std::string& err) {
         auto need_u64 = [&](const char* name, uint64_t& out) -> bool {
             std::string v;
             if (!need(name, v)) return false;
+            if (v.empty() || v[0] == '-' || std::isspace(static_cast<unsigned char>(v[0]))) {
+                err = std::string("invalid number for ") + name + ": " + v;
+                return false;
+            }
             char* end = nullptr;
             errno = 0;
             unsigned long long x = std::strtoull(v.c_str(), &end, 0);
-            if (end == v.c_str() || *end != '\0') {
+            if (errno == ERANGE || end == v.c_str() || *end != '\0') {
                 err = std::string("invalid number for ") + name + ": " + v;
                 return false;
             }
             out = static_cast<uint64_t>(x);
+            return true;
+        };
+        auto need_size = [&](const char* name, size_t& out) -> bool {
+            uint64_t x = 0;
+            if (!need_u64(name, x)) return false;
+            if (x > static_cast<uint64_t>(SIZE_MAX)) {
+                err = std::string("number out of range for ") + name;
+                return false;
+            }
+            out = static_cast<size_t>(x);
             return true;
         };
 
@@ -260,21 +276,27 @@ bool parse_args(int argc, char** argv, Options& o, std::string& err) {
             if (!need_u64("--entry-offset", x)) return false;
             o.entry_offset = x;
         } else if (a == "--this-size" || a.rfind("--this-size=", 0) == 0) {
-            uint64_t x = 0;
-            if (!need_u64("--this-size", x)) return false;
-            o.this_size = static_cast<size_t>(x);
+            if (!need_size("--this-size", o.this_size)) return false;
         } else if (a == "--args-size" || a.rfind("--args-size=", 0) == 0) {
-            uint64_t x = 0;
-            if (!need_u64("--args-size", x)) return false;
-            o.args_size = static_cast<size_t>(x);
+            if (!need_size("--args-size", o.args_size)) return false;
         } else if (a == "--ret-size" || a.rfind("--ret-size=", 0) == 0) {
-            uint64_t x = 0;
-            if (!need_u64("--ret-size", x)) return false;
-            o.ret_size = static_cast<size_t>(x);
+            if (!need_size("--ret-size", o.ret_size)) return false;
         } else if (a == "--nice" || a.rfind("--nice=", 0) == 0) {
             std::string nv;
             if (!need("--nice", nv)) return false;
-            o.nice_value = std::atoi(nv.c_str());
+            if (nv.empty() || std::isspace(static_cast<unsigned char>(nv[0]))) {
+                err = "invalid number for --nice: " + nv;
+                return false;
+            }
+            char* end = nullptr;
+            errno = 0;
+            long n = std::strtol(nv.c_str(), &end, 10);
+            if (errno == ERANGE || end == nv.c_str() || *end != '\0' ||
+                n < INT_MIN || n > INT_MAX) {
+                err = "invalid number for --nice: " + nv;
+                return false;
+            }
+            o.nice_value = static_cast<int>(n);
         } else {
             err = "unknown argument: " + a;
             return false;
@@ -477,6 +499,22 @@ void* preload_from(const std::string& dir, const char* soname, bool required) {
     return h;
 }
 
+static bool parse_cpu_id(const std::string& s, int& out) {
+    if (s.empty()) return false;
+    for (char c : s) {
+        if (c < '0' || c > '9') return false;
+    }
+    errno = 0;
+    char* end = nullptr;
+    long v = std::strtol(s.c_str(), &end, 10);
+    if (errno == ERANGE || end == s.c_str() || *end != '\0' ||
+        v < 0 || v >= CPU_SETSIZE) {
+        return false;
+    }
+    out = static_cast<int>(v);
+    return true;
+}
+
 bool apply_cpu_list(const std::string& list, std::string& applied) {
     if (list.empty()) return false;
     cpu_set_t set;
@@ -486,19 +524,25 @@ bool apply_cpu_list(const std::string& list, std::string& applied) {
     while (i < list.size()) {
         size_t j = list.find(',', i);
         std::string tok = (j == std::string::npos) ? list.substr(i) : list.substr(i, j - i);
-        size_t dash = tok.find('-');
         int lo = -1, hi = -1;
+        bool ok = false;
+        size_t dash = tok.find('-');
         if (dash == std::string::npos) {
-            lo = hi = std::atoi(tok.c_str());
-        } else {
-            lo = std::atoi(tok.substr(0, dash).c_str());
-            hi = std::atoi(tok.substr(dash + 1).c_str());
+            if (parse_cpu_id(tok, lo)) { hi = lo; ok = true; }
+        } else if (tok.find('-', dash + 1) == std::string::npos) {
+            int a = -1, b = -1;
+            if (parse_cpu_id(tok.substr(0, dash), a) &&
+                parse_cpu_id(tok.substr(dash + 1), b) && b >= a) {
+                lo = a; hi = b; ok = true;
+            }
         }
-        if (lo >= 0 && hi >= lo && hi < CPU_SETSIZE) {
+        if (ok) {
             for (int c = lo; c <= hi; ++c) {
                 CPU_SET(c, &set);
                 ++count;
             }
+        } else {
+            LOGW("--cpus: ignoring invalid token '%s'", tok.c_str());
         }
         if (j == std::string::npos) break;
         i = j + 1;
@@ -1134,7 +1178,7 @@ int main(int argc, char** argv) {
             ConsoleState cs = make_console_state();
             run_console_loop(cs);
         }
-        bool keep_serving = opt.serve || ctl_started;
+        bool keep_serving = opt.serve;
         if (keep_serving) {
             LOGI("serving IPC (socket=%s fifo=%s); send STOP or SIGTERM to exit ...",
                  ctl_started ? opt.ipc_socket.c_str() : "(disabled)",

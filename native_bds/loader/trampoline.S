@@ -17,6 +17,7 @@
     .type bds_call_sret, %function
 bds_call_sret:
     // x0=fn, x1=self, x2=args, x3=retbuf, x4=a2, x5=a3
+    stp     x29, x30, [sp, #-16]!
     mov     x16, x0
     mov     x8, x3          // AAPCS64 indirect result location
     mov     x0, x1          // this
@@ -28,6 +29,7 @@ bds_call_sret:
     mov     x6, xzr
     mov     x7, xzr
     blr     x16
+    ldp     x29, x30, [sp], #16
     ret
     .size bds_call_sret, .-bds_call_sret
 
@@ -35,6 +37,7 @@ bds_call_sret:
     .type bds_call_void_this_args, %function
 bds_call_void_this_args:
     // x0=fn, x1=self, x2=args
+    stp     x29, x30, [sp, #-16]!
     mov     x16, x0
     mov     x0, x1
     mov     x1, x2
@@ -45,6 +48,7 @@ bds_call_void_this_args:
     mov     x6, xzr
     mov     x7, xzr
     blr     x16
+    ldp     x29, x30, [sp], #16
     ret
     .size bds_call_void_this_args, .-bds_call_void_this_args
 
@@ -52,6 +56,7 @@ bds_call_void_this_args:
     .type bds_call_void_this, %function
 bds_call_void_this:
     // x0=fn, x1=self
+    stp     x29, x30, [sp, #-16]!
     mov     x16, x0
     mov     x0, x1
     mov     x1, xzr
@@ -62,6 +67,7 @@ bds_call_void_this:
     mov     x6, xzr
     mov     x7, xzr
     blr     x16
+    ldp     x29, x30, [sp], #16
     ret
     .size bds_call_void_this, .-bds_call_void_this
 
@@ -69,6 +75,7 @@ bds_call_void_this:
     .type bds_call_generic, %function
 bds_call_generic:
     // x0=fn, x1=uint64_t regs[8] -> x0..x7
+    stp     x29, x30, [sp, #-16]!
     mov     x16, x0
     mov     x9, x1
     ldp     x0, x1, [x9]
@@ -76,6 +83,7 @@ bds_call_generic:
     ldp     x4, x5, [x9, #32]
     ldp     x6, x7, [x9, #48]
     blr     x16
+    ldp     x29, x30, [sp], #16
     ret
     .size bds_call_generic, .-bds_call_generic
 
