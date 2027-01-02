@@ -154,6 +154,44 @@ func handleLevelSoundEvent(p *Player, pk *packet.LevelSoundEvent) {
 	playSound(r, p.eyeBlock(), s, nil)
 }
 
+// handleActorEvent is an actor event the client says its player did. The eating and
+// drinking event (Feed) the client sends while it uses a food or a drink is passed back
+// to it: the client plays its own chewing and gulping from that copy instead of playing
+// them itself, so without the echo eating and drinking are silent but for the burp the
+// server sends at the end of a food. Only the player's own event, for the item the
+// server has it using, at most once a tick, is passed on; anything else is dropped,
+// Helix's own rule beyond BDS, as for client sounds.
+func handleActorEvent(p *Player, pk *packet.ActorEvent) {
+	if p.entity == nil || p.dead() || pk.EntityRuntimeID != p.runtimeID {
+		return
+	}
+	if pk.EventType != packet.ActorEventFeed {
+		return
+	}
+	u := &p.using
+	if !u.active {
+		return
+	}
+	r := p.entity.Region()
+	if r == nil {
+		return
+	}
+	now := r.CurrentTick()
+	if p.feedTick == now {
+		return
+	}
+	held, ok := p.usingStack(u)
+	if !ok || held.Empty() || held.Name != u.item.Name || held.Meta != u.item.Meta {
+		return
+	}
+	t, ok := p.s.reg.Items.ByName(held.Name)
+	if !ok || pk.EventData != int32(t.ID)<<16|int32(uint16(held.Meta)) {
+		return
+	}
+	p.feedTick = now
+	p.send(actorEventData(p.runtimeID, packet.ActorEventFeed, pk.EventData))
+}
+
 // playSound plays s to every player near at, except the one given. Runs: owner of the
 // region.
 func playSound(r *world.Region, at cube.Pos, s soundEvent, except *world.Viewer) {

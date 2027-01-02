@@ -233,6 +233,9 @@ func vanillaHandlers(s *Setup) error {
 	if err := Handle(s, handleLevelSoundEvent); err != nil {
 		return err
 	}
+	if err := Handle(s, handleActorEvent); err != nil {
+		return err
+	}
 	if err := Handle(s, handlePositionTrackingRequest); err != nil {
 		return err
 	}
