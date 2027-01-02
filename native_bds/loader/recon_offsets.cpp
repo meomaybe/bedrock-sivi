@@ -1,6 +1,7 @@
 #include "recon_offsets.h"
 
 #include <cctype>
+#include <cerrno>
 #include <cstdlib>
 #include <fstream>
 #include <sstream>
@@ -83,12 +84,22 @@ static bool json_lookup_raw(const std::string& text, const std::string& key, std
 }
 
 static bool parse_u64(const std::string& s, uint64_t& out) {
-    if (s.empty()) return false;
+    if (s.empty() || s[0] == '-' ||
+        std::isspace(static_cast<unsigned char>(s[0]))) {
+        return false;
+    }
     char* end = nullptr;
     errno = 0;
     unsigned long long v = std::strtoull(s.c_str(), &end, 0);
-    if (end == s.c_str() || *end != '\0') return false;
+    if (errno == ERANGE || end == s.c_str() || *end != '\0') return false;
     out = static_cast<uint64_t>(v);
+    return true;
+}
+
+static bool parse_size(const std::string& s, size_t& out) {
+    uint64_t v = 0;
+    if (!parse_u64(s, v) || v > static_cast<uint64_t>(SIZE_MAX)) return false;
+    out = static_cast<size_t>(v);
     return true;
 }
 
@@ -107,9 +118,9 @@ bool load_offsets_file(const std::string& path, OffsetsConfig& cfg, std::string&
     if (json_lookup_raw(text, "entry", v) && v != "null") cfg.entry = v;
     if (json_lookup_raw(text, "entry_mode", v)) cfg.entry_mode = v;
     uint64_t num = 0;
-    if (json_lookup_raw(text, "this_size", v) && parse_u64(v, num)) cfg.this_size = static_cast<size_t>(num);
-    if (json_lookup_raw(text, "args_size", v) && parse_u64(v, num)) cfg.args_size = static_cast<size_t>(num);
-    if (json_lookup_raw(text, "ret_size", v) && parse_u64(v, num)) cfg.ret_size = static_cast<size_t>(num);
+    if (json_lookup_raw(text, "this_size", v)) parse_size(v, cfg.this_size);
+    if (json_lookup_raw(text, "args_size", v)) parse_size(v, cfg.args_size);
+    if (json_lookup_raw(text, "ret_size", v)) parse_size(v, cfg.ret_size);
     if (json_lookup_raw(text, "call_ctor", v)) cfg.call_ctor = (v == "true" || v == "1");
     // Every entry in the built-in table can be overridden by name; the value is a hex string.
     for (const auto& rs : builtin_recon_symbols()) {

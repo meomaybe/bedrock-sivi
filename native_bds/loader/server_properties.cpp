@@ -2,6 +2,8 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cerrno>
+#include <climits>
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
@@ -100,8 +102,12 @@ int ServerProperties::get_int(const std::string& key, int def) const {
     auto it = values_.find(lower_copy(key));
     if (it == values_.end() || it->second.empty()) return def;
     char* end = nullptr;
+    errno = 0;
     long v = std::strtol(it->second.c_str(), &end, 0);
-    if (end == it->second.c_str()) return def;
+    if (errno == ERANGE || end == it->second.c_str() || *end != '\0' ||
+        v < INT_MIN || v > INT_MAX) {
+        return def;
+    }
     return static_cast<int>(v);
 }
 

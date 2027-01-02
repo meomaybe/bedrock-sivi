@@ -26,8 +26,18 @@ if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release CACHE STRING "" FORCE)
 endif()
 
+if(ANDROID_ABI STREQUAL "arm64-v8a")
+  set(BDS_TRAMPOLINE loader/trampoline.S)
+  set(BDS_ABI_LINK_OPTIONS -Wl,-z,max-page-size=16384)
+elseif(ANDROID_ABI STREQUAL "armeabi-v7a")
+  set(BDS_TRAMPOLINE loader/trampoline_arm.cpp)
+  set(BDS_ABI_LINK_OPTIONS -Wl,--fix-cortex-a8)
+else()
+  message(FATAL_ERROR "Unsupported ANDROID_ABI='${ANDROID_ABI}' (supported: arm64-v8a, armeabi-v7a)")
+endif()
+
 add_compile_options(-O2 -Wall -Wextra -D_GNU_SOURCE)
-add_link_options(-Wl,-z,max-page-size=16384)
+add_link_options(${BDS_ABI_LINK_OPTIONS})
 
 # ---------------------------------------------------------------------------
 # Loader executable
@@ -41,10 +51,14 @@ add_executable(bds_android_loader
   loader/control_server.cpp
   loader/pairip_check.cpp
   loader/jni_host.cpp
-  loader/trampoline.S
+  ${BDS_TRAMPOLINE}
 )
 target_include_directories(bds_android_loader PRIVATE loader ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(bds_android_loader PRIVATE log dl android)
+target_compile_definitions(bds_android_loader PRIVATE BDS_TARGET_ABI="${ANDROID_ABI}")
+# Do NOT link -landroid (same reason as build_loader.sh): the loader uses no
+# libandroid symbol and the system libandroid.so pulls libgui.so, which fails
+# to resolve eglDestroySyncKHR against the stub libEGL.so after re-exec.
+target_link_libraries(bds_android_loader PRIVATE log dl)
 target_link_options(bds_android_loader PRIVATE -fPIE -pie -static-libstdc++)
 set_target_properties(bds_android_loader PROPERTIES
   OUTPUT_NAME "bds_android_loader"
@@ -84,3 +98,8 @@ add_bds_stub(bdsshims stubs/tls_stub.c  libbdsshims.so)
 install(TARGETS bds_android_loader bds_rootd RUNTIME DESTINATION .)
 install(TARGETS EGL GLESv2 fmod bdsshims LIBRARY DESTINATION stubs)
 install(FILES bds_offsets.json DESTINATION .)
+install(FILES config/server.properties DESTINATION config)
+install(PROGRAMS run_native_bds.sh DESTINATION .)
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../android_app/scripts/root_daemon.sh")
+  install(PROGRAMS ../android_app/scripts/root_daemon.sh DESTINATION .)
+endif()

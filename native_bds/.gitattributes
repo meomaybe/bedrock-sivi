@@ -1,0 +1,4 @@
+# Android's /system/bin/sh and `git apply` need LF line endings; Windows
+# checkouts with core.autocrlf=true would otherwise corrupt scripts and patches.
+*.sh text eol=lf
+*.patch text eol=lf

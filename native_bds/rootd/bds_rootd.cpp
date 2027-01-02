@@ -73,6 +73,11 @@
 namespace {
 
 constexpr const char* kVersion = "1.4.1";
+constexpr size_t kMaxFileBytes = 32 * 1024 * 1024;
+// Base64 of kMaxFileBytes plus command/path prefix and margin, so a maximum
+// size WRITE reaches op_write() and gets a JSON answer instead of being cut
+// off silently by the request-line reader.
+constexpr size_t kMaxRequestLineBytes = ((kMaxFileBytes + 2) / 3) * 4 + 64 * 1024;
 
 volatile sig_atomic_t g_terminate = 0;
 int g_signal_pipe[2] = {-1, -1};
@@ -428,6 +433,20 @@ bool send_line(int fd, const std::string& line) {
     std::string out = line;
     out.push_back('\n');
     return send_all(fd, out.data(), out.size());
+}
+
+bool write_all_fd(int fd, const char* data, size_t len) {
+    size_t off = 0;
+    while (off < len) {
+        ssize_t n = ::write(fd, data + off, len - off);
+        if (n < 0) {
+            if (errno == EINTR) continue;
+            return false;
+        }
+        if (n == 0) return false;
+        off += static_cast<size_t>(n);
+    }
+    return true;
 }
 
 bool recv_line(int fd, std::string& out, int timeout_ms, size_t max_len = 16 * 1024 * 1024) {
@@ -988,6 +1007,8 @@ struct Daemon {
             loader_running = false;
             close_game_stdin();
             loader_pid = -1;
+            last_exit_code = -1;
+            ::unlink(pid_file().c_str());
         } else {
             // Defensive: treat missing process as exited.
             if (::kill(loader_pid, 0) != 0 && errno == ESRCH) {
@@ -1171,7 +1192,10 @@ struct Daemon {
             if (::chdir(helix_dir().c_str()) != 0) _exit(126);
             // Soft Go memory limit; an environment override from the daemon wins.
             ::setenv("GOMEMLIMIT", "1024MiB", 0);
-            if (opt.nice_value != 0) ::nice(opt.nice_value);
+            if (opt.nice_value != 0) {
+                int nice_rc = ::nice(opt.nice_value);
+                (void)nice_rc;
+            }
             std::vector<char*> argv;
             for (auto& a : args) argv.push_back(const_cast<char*>(a.c_str()));
             argv.push_back(nullptr);
@@ -1288,8 +1312,7 @@ struct Daemon {
             // wait for the world to save (normally about 1 s).
             if (game_stdin_fd >= 0) {
                 const char kStop[] = "stop\n";
-                ssize_t w = ::write(game_stdin_fd, kStop, sizeof(kStop) - 1);
-                ctl_ok = (w == static_cast<ssize_t>(sizeof(kStop) - 1));
+                ctl_ok = write_all_fd(game_stdin_fd, kStop, sizeof(kStop) - 1);
                 if (ctl_ok) ctl_resp = "helix: sent 'stop' to server stdin";
             }
         } else if (::access(ctl_socket().c_str(), F_OK) == 0) {
@@ -1339,8 +1362,7 @@ struct Daemon {
             struct stat st0;
             off_t before = (::stat(loader_log().c_str(), &st0) == 0) ? st0.st_size : 0;
             std::string line = cmd + "\n";
-            ssize_t w = ::write(game_stdin_fd, line.data(), line.size());
-            if (w != static_cast<ssize_t>(line.size())) {
+            if (!write_all_fd(game_stdin_fd, line.data(), line.size())) {
                 return json_error(std::string("write helix stdin: ") + std::strerror(errno));
             }
             // Helix logs command answers (slog "msg=Command ...") to stderr,
@@ -1415,7 +1437,6 @@ struct Daemon {
         std::string content;
         // Only read the last 4 MiB of loader.log for tail requests: the log
         // grows forever and the app polls it every ~1.5 s for the live console.
-        off_t full_size = 0;
         bool got_tail = false;
         {
             FILE* f = std::fopen(loader_log().c_str(), "rb");
@@ -1423,7 +1444,6 @@ struct Daemon {
                 if (::fseeko(f, 0, SEEK_END) == 0) {
                     off_t sz = ::ftello(f);
                     if (sz >= 0) {
-                        full_size = sz;
                         const off_t kMaxTail = 4 * 1024 * 1024;
                         off_t start = sz > kMaxTail ? sz - kMaxTail : 0;
                         if (::fseeko(f, start, SEEK_SET) == 0) {
@@ -1493,7 +1513,7 @@ struct Daemon {
         struct stat st;
         if (::stat(abs.c_str(), &st) != 0) return json_error(std::string("stat: ") + std::strerror(errno));
         if (S_ISDIR(st.st_mode)) return json_error("is a directory");
-        if (st.st_size > 32 * 1024 * 1024) return json_error("file too large for READ (>32MB)");
+        if (st.st_size > static_cast<off_t>(kMaxFileBytes)) return json_error("file too large for READ (>32MB)");
         std::string data;
         if (!read_file(abs, data)) return json_error("read failed");
         return "{\"ok\":true,\"path\":" + json_str(rel) + ",\"size\":" + std::to_string(data.size()) +
@@ -1505,7 +1525,7 @@ struct Daemon {
         if (!resolve_rel(rel, abs, err)) return json_error(err);
         std::string data;
         if (!base64_decode(b64, data, err)) return json_error(err);
-        if (data.size() > 32 * 1024 * 1024) return json_error("payload too large for WRITE (>32MB)");
+        if (data.size() > kMaxFileBytes) return json_error("payload too large for WRITE (>32MB)");
         if (!write_file_atomic(abs, data, err)) return json_error(err);
         ::chmod(abs.c_str(), 0644);
         return "{\"ok\":true,\"path\":" + json_str(rel) + ",\"size\":" + std::to_string(data.size()) + "}";
@@ -1623,8 +1643,7 @@ struct Daemon {
         struct stat st0;
         off_t read_pos = (::stat(loader_log().c_str(), &st0) == 0) ? st0.st_size : 0;
         std::string line = "__bds_export " + staging + "\n";
-        ssize_t w = ::write(game_stdin_fd, line.data(), line.size());
-        if (w != static_cast<ssize_t>(line.size())) {
+        if (!write_all_fd(game_stdin_fd, line.data(), line.size())) {
             err = std::string("write helix stdin: ") + std::strerror(errno);
             return false;
         }
@@ -1711,7 +1730,10 @@ struct Daemon {
             }
             if (::chdir(helix_dir().c_str()) != 0) _exit(126);
             ::setenv("GOMEMLIMIT", "512MiB", 1);
-            if (opt.nice_value != 0) ::nice(opt.nice_value);
+            if (opt.nice_value != 0) {
+                int nice_rc = ::nice(opt.nice_value);
+                (void)nice_rc;
+            }
             std::vector<std::string> args = {
                 helix_bin(), "-config", cfg_tmp, "-export-bds", staging, "-memwatch-dir=",
             };
@@ -1769,7 +1791,7 @@ struct Daemon {
         if (folder.empty() || folder == "." || folder == ".." ||
             folder.find('/') != std::string::npos || folder.find('\\') != std::string::npos ||
             folder.find('\t') != std::string::npos || folder.find('\n') != std::string::npos ||
-            folder.find('\r') != std::string::npos) {
+            folder.find('\r') != std::string::npos || folder.find('\0') != std::string::npos) {
             return json_error("invalid world folder name");
         }
         if (!path_allowed_for_host(dest_abs)) {
@@ -1962,7 +1984,7 @@ void handle_client(Daemon& d, int fd, uid_t peer_uid) {
         send_line(fd, "{\"ok\":true,\"authenticated\":true,\"service\":\"bds_rootd\",\"version\":" +
                       json_str(kVersion) + ",\"pid\":" + std::to_string(::getpid()) + "}");
         std::string req;
-        if (!recv_line(fd, req, 10000)) return;
+        if (!recv_line(fd, req, 10000, kMaxRequestLineBytes)) return;
         std::string resp = dispatch(d, req);
         if (!send_line(fd, resp)) return;
         return;
