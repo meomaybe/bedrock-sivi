@@ -192,7 +192,7 @@ type Player struct {
 	// heldAt is the world tick the player last changed its held hotbar slot (block_respawnanchor.go).
 	heldAt int64
 	// swapOffhandAt is the world tick plus one the off-hand was last swapped by the Off-hand
-	// Parity input (offhand_parity.go), 0 if never; it debounces the client's two signals for
+	// Parity input (player_input.go), 0 if never; it debounces the client's two signals for
 	// one press.
 	swapOffhandAt int64
 	// takeCredits pay for taking items out of containers (player_steal.go).

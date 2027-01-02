@@ -11,6 +11,12 @@ import (
 	"github.com/helix-bedrock/protocol/packet"
 )
 
+// Names of the setup hooks in hook reports.
+const (
+	hookWhatThink   = "think"
+	hookWhatCommand = "command"
+)
+
 // Setup is the player part of the boot Setup: the handlers of the packets
 // that change the world, the movement and gameplay systems, and the
 // enchantments, effects and block behaviours they use. Vanilla registers
@@ -72,7 +78,7 @@ func (s *Setup) Think(fn ThinkHandler) error {
 		return registry.ErrFrozen
 	}
 	if fn != nil {
-		s.h.think = append(s.h.think, thinkEntry{hook: hook{owner: s.ownerState(), what: "think"}, fn: fn})
+		s.h.think = append(s.h.think, thinkEntry{hook: hook{owner: s.ownerState(), what: hookWhatThink}, fn: fn})
 	}
 	return nil
 }
@@ -92,7 +98,7 @@ func newSetup(log *slog.Logger) *Setup {
 	}
 	owners, commands := plugin.NewOwners(log), command.NewManager(log)
 	commands.SetEnabled(func(owner string) bool { return owners.Get(owner).Enabled() })
-	commands.OnPanic(func(owner string, v any) { owners.Get(owner).Panicked("command", v) })
+	commands.OnPanic(func(owner string, v any) { owners.Get(owner).Panicked(hookWhatCommand, v) })
 	owners.OnChange(commands.Refresh)
 	return &Setup{owner: vanillaOwner, h: &handlerState{log: log, packets: map[uint32]handlerEntry{}, game: newGameState(), commands: commands, owners: owners}}
 }

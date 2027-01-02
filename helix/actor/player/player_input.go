@@ -483,3 +483,76 @@ func (p *Player) LockInput(l InputLock, locked bool) {
 		p.sendNow(&packet.UpdateClientInputLocks{Locks: after})
 	}
 }
+
+// Names of the experiments the server knows by name. The names are the keys level.dat keeps in
+// its experiments compound and the names the client gets in ExperimentData.
+const (
+	// ExperimentOffhandParity is 1.26.70's Off-hand Parity: using, placing from and swapping the
+	// off-hand. The client does the holding and aiming; the server has to follow the hand the
+	// client's transactions name and accept the swap input.
+	ExperimentOffhandParity = "offhand_parity"
+)
+
+// ExperimentEnabled reports whether the experiment named is enabled in this world's level.dat.
+// Runs: anywhere.
+func (s *Host) ExperimentEnabled(name string) bool {
+	for _, e := range s.level.Experiments {
+		if e.Name == name && e.Enabled {
+			return true
+		}
+	}
+	return false
+}
+
+// offhandParity reports whether the world runs the Off-hand Parity experiment.
+func (s *Host) offhandParity() bool { return s.ExperimentEnabled(ExperimentOffhandParity) }
+
+// offhandParity reports whether the world runs the Off-hand Parity experiment.
+func (p *Player) offhandParity() bool { return p.s.offhandParity() }
+
+// swapOffhand handles Bedrock 1.26.70's swap input (F / controller X / touch swap): the
+// selected hotbar item and the off-hand item trade places. With the Off-hand Parity
+// experiment enabled, any unlocked item may enter the off-hand; without it, only items the
+// off-hand accepts (or an empty main hand) swap. Clients may send one press both as the
+// PlayerAuthInput SwapOffhand flag and as the PlayerAction SwapOffhand action, so a second
+// swap within two ticks of one is taken as the same press and ignored. Runs: the player's
+// region.
+func (p *Player) swapOffhand() {
+	inv := &p.inventory
+	if p.entity == nil || p.dead() {
+		return
+	}
+	r := p.entity.Region()
+	if r == nil {
+		return
+	}
+	now := r.CurrentTick()
+	if p.swapOffhandAt != 0 && now+1-p.swapOffhandAt < 2 {
+		return
+	}
+	p.swapOffhandAt = now + 1
+	main := inv.main[inv.held]
+	if !p.offhandParity() && !main.Empty() {
+		t, _ := p.s.reg.Items.ByName(main.Name)
+		if !t.Offhand {
+			// The client may have predicted the swap: send both slots back as they are.
+			p.sendSlot(int(inv.held))
+			p.sendOffhand()
+			p.flush()
+			return
+		}
+	}
+	if lockedInSlot(main) || lockedInSlot(inv.offhand[0]) {
+		// A locked item stays in its slot: both slots are sent back as they are.
+		p.sendSlot(int(inv.held))
+		p.sendOffhand()
+		p.flush()
+		return
+	}
+	p.stopUsing()
+	inv.main[inv.held], inv.offhand[0] = inv.offhand[0], inv.main[inv.held]
+	p.sendSlot(int(inv.held))
+	p.sendOffhand()
+	p.sendEquipment()
+	p.flush()
+}
