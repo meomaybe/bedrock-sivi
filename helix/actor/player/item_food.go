@@ -289,13 +289,17 @@ func (p *Player) sendUseDone(held ItemStack, method int32) {
 	}
 }
 
-// showEating sends those who see the player the eating event, with the item.
+// showEating sends the eating event, with the item, to the player and to those who see it: the
+// player's own client plays its eating or drinking sound for it, as BDS sends it back to the
+// player whose use it answers.
 func (p *Player) showEating(held ItemStack) {
 	t, ok := p.s.reg.Items.ByName(held.Name)
 	if !ok || p.entity == nil {
 		return
 	}
-	p.entity.Send(actorEventData(p.runtimeID, packet.ActorEventFeed, int32(t.ID)<<16|int32(uint16(held.Meta))))
+	pk := actorEventData(p.runtimeID, packet.ActorEventFeed, int32(t.ID)<<16|int32(uint16(held.Meta)))
+	p.entity.Send(pk)
+	p.send(pk)
 }
 
 // vanillaEat is BDS's finishing a food: hunger and saturation, the burp, one item

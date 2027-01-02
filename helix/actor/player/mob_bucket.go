@@ -42,8 +42,8 @@ import (
 //
 // Milk (useTimeDepleted) is drunk in 32 ticks like every bucket's use time; it
 // clears every effect and, outside creative, leaves an empty bucket. While it is drunk the
-// eating event goes out as for food, which the client plays the drink sound for (taken to
-// be the same for milk as for food, not read).
+// eating event goes out to the drinker and those who see it as for food, which the client
+// plays the drink sound for (taken to be the same for milk as for food, not read).
 
 // mobBucket is one entry of BDS's mob bucket table.
 type mobBucket struct {
