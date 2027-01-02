@@ -215,6 +215,10 @@ func (w *World) Open() error {
 	// Achievements may change level.dat (a new world starts in survival), so they are decided
 	// before this run takes its values from it.
 	achievements := w.openAchievements(ldat, dir, isNew)
+	// Helix always turns on Off-hand Parity, for new and existing worlds alike, without
+	// touching any other experiment. It is decided after achievements so that a world
+	// being repaired keeps the old experiments it was judged by.
+	experimentsChanged := enableOffhandParity(ldat)
 	w.Level = levelOf(ldat)
 	w.Level.Achievements = achievements
 	if len(w.Level.Experiments) > 0 {
@@ -245,6 +249,16 @@ func (w *World) Open() error {
 	}
 	if w.Farm != nil {
 		w.Farm.SetClock(w.Clock)
+	}
+	if experimentsChanged {
+		// Persist the experiment so other tools and BDS exports see it too. A world whose
+		// storage refuses the write still gets the experiment for this run, as the levels
+		// above already hold it; the next save tries again.
+		if err := w.db.SaveLevelDat(); err != nil {
+			w.conf.Log.Warn("Off-hand Parity is on for this run but could not be saved to level.dat", "err", err)
+		} else {
+			w.conf.Log.Info("Enabled experiment offhand_parity")
+		}
 	}
 	w.conf.Log.Info("World opened", "dir", dir, "name", w.Level.Name, "new", isNew, "type", worldType, "seed", ldat.RandomSeed, "spawn", [2]int32{ldat.SpawnX, ldat.SpawnZ})
 	return nil
@@ -318,6 +332,26 @@ func levelOf(ldat *leveldat.Data) player.Level {
 	}
 	slices.SortFunc(lv.Experiments, func(a, b protocol.ExperimentData) int { return strings.Compare(a.Name, b.Name) })
 	return lv
+}
+
+// enableOffhandParity turns on the Off-hand Parity experiment in level.dat, for a new
+// world or one made before Helix enabled it automatically. As BDS stores a toggled
+// experiment, the compound gets the experiment itself and the two keys that record that
+// experiments were used in the world. Every other experiment is left as it is. It reports
+// whether anything changed.
+func enableOffhandParity(ldat *leveldat.Data) bool {
+	if ldat.Experiments == nil {
+		ldat.Experiments = make(map[string]any, 3)
+	}
+	changed := false
+	for _, name := range []string{player.ExperimentOffhandParity, experimentsEverUsedKey, experimentsToggledKey} {
+		if experimentOn(ldat.Experiments[name]) {
+			continue
+		}
+		ldat.Experiments[name] = uint8(1)
+		changed = true
+	}
+	return changed
 }
 
 // experimentOn reads one number of level.dat's experiments compound as on or off.

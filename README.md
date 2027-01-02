@@ -10,6 +10,8 @@ Local Bedrock server project for Android. The tree has three parts:
 
 This copy includes the local Helix work that was still uncommitted: leash/offhand fixes, missing BDS commands, `/place structure`, and behavior-pack loot table overlay.
 
+Helix automatically enables the `offhand_parity` experiment when it opens or creates any world: it writes `offhand_parity`, `experiments_ever_used` and `saved_with_toggled_experiments` to the world's `level.dat` while leaving other experiments untouched, so no manual `level.dat` edit or app toggle is needed for left-hand use.
+
 Build Helix from `helix/`:
 
 ```shell

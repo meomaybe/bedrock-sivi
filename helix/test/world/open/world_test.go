@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -18,6 +19,7 @@ import (
 	"github.com/helix-bedrock/helix/world/level"
 	"github.com/helix-bedrock/helix/world/open"
 	"github.com/helix-bedrock/world/dbkey"
+	"github.com/helix-bedrock/world/hx"
 	"github.com/helix-bedrock/world/mcdb"
 	"github.com/helix-bedrock/world/mcdb/leveldat"
 )
@@ -158,6 +160,169 @@ func TestLevelKeysSavedAfterFullDisk(t *testing.T) {
 		if st.keys[key] == nil {
 			t.Errorf("%s was not saved once the disk had room again", key)
 		}
+	}
+}
+
+// experimentIn reports whether lv carries the named experiment, and if so, whether it is
+// enabled.
+func experimentIn(lv player.Level, name string) (enabled, found bool) {
+	for _, e := range lv.Experiments {
+		if e.Name == name {
+			return e.Enabled, true
+		}
+	}
+	return false, false
+}
+
+// savedExperiments reads the experiments compound of the world's level.dat file.
+func savedExperiments(t *testing.T, dir string) map[string]any {
+	t.Helper()
+	ld, err := leveldat.ReadFile(filepath.Join(dir, "level.dat"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var d leveldat.Data
+	if err := ld.Unmarshal(&d); err != nil {
+		t.Fatal(err)
+	}
+	return d.Experiments
+}
+
+// setWorldExperiments replaces the experiments compound stored in an existing world, as a
+// world saved before Helix enabled Off-hand Parity automatically would hold it. It writes a
+// fresh level.dat record, because a save merges into the stored compound and would keep
+// keys left out of experiments.
+func setWorldExperiments(t *testing.T, dir string, experiments map[string]any) {
+	t.Helper()
+	w, err := hx.Open(dir, hx.Config{Blocks: regtest.Vanilla(t).Blocks})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ld, err := w.LevelDat()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var d leveldat.Data
+	if err := ld.Unmarshal(&d); err != nil {
+		t.Fatal(err)
+	}
+	d.Experiments = experiments
+	fresh := &leveldat.LevelDat{}
+	if err := fresh.Marshal(d); err != nil {
+		t.Fatal(err)
+	}
+	r := w.NewRound()
+	if err := r.PutLevelDat(fresh); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := w.Commit(r); err != nil {
+		t.Fatal(err)
+	}
+	if err := w.Close(); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// checkOffhandExperiments checks the live level, the session fields StartGame and
+// ResourcePackStack read, and the level.dat file all have Off-hand Parity on, with the
+// sentinel keys BDS writes for a world with a toggled experiment.
+func checkOffhandExperiments(t *testing.T, lv player.Level, dir string) {
+	t.Helper()
+	if enabled, found := experimentIn(lv, player.ExperimentOffhandParity); !found || !enabled {
+		t.Errorf("Off-hand Parity is %v (found %v) in the level, want enabled", enabled, found)
+	}
+	if !lv.ExperimentsPreviouslyToggled {
+		t.Error("the level does not report experiments previously toggled")
+	}
+	saved := savedExperiments(t, dir)
+	for _, name := range []string{
+		player.ExperimentOffhandParity,
+		"experiments_ever_used",
+		"saved_with_toggled_experiments",
+	} {
+		if v, ok := saved[name].(uint8); !ok || v != 1 {
+			t.Errorf("level.dat experiments[%q] = %#v, want uint8(1)", name, saved[name])
+		}
+	}
+}
+
+// TestOffhandParityNewWorld checks that a new world gets Off-hand Parity on, both in the
+// live level and persisted in level.dat, and keeps it when opened again.
+func TestOffhandParityNewWorld(t *testing.T) {
+	dir := t.TempDir()
+	w := opened(t, dir, "NewWorld", false)
+	worldDir := filepath.Join(dir, "NewWorld")
+	checkOffhandExperiments(t, w.Level, worldDir)
+	if err := w.Close(); err != nil {
+		t.Fatal(err)
+	}
+	w = opened(t, dir, "NewWorld", false)
+	checkOffhandExperiments(t, w.Level, worldDir)
+	if err := w.Close(); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// TestOffhandParityExistingWorld checks that an existing world without the experiment gets
+// it on open, along with the sentinel keys, that an experiment explicitly saved off is
+// turned on, and that every other experiment is kept exactly as it was. Opening and
+// closing again changes nothing.
+func TestOffhandParityExistingWorld(t *testing.T) {
+	dir := t.TempDir()
+	const name = "Existing"
+	worldDir := filepath.Join(dir, name)
+	w := opened(t, dir, name, false)
+	if err := w.Close(); err != nil {
+		t.Fatal(err)
+	}
+	original := map[string]any{
+		"gametest":                uint8(1),
+		"nether_spawning_balance": uint8(1),
+		"some_disabled":           uint8(0),
+		"offhand_parity":          uint8(0),
+	}
+	setWorldExperiments(t, worldDir, original)
+	if got := savedExperiments(t, worldDir); !reflect.DeepEqual(got, original) {
+		t.Fatalf("world set up with experiments %#v, want %#v", got, original)
+	}
+
+	w = opened(t, dir, name, false)
+	checkOffhandExperiments(t, w.Level, worldDir)
+	for _, c := range []struct {
+		name    string
+		enabled bool
+	}{
+		{"gametest", true},
+		{"nether_spawning_balance", true},
+		{"some_disabled", false},
+	} {
+		if enabled, found := experimentIn(w.Level, c.name); !found || enabled != c.enabled {
+			t.Errorf("experiment %q: enabled %v, found %v; want enabled %v, found true", c.name, enabled, found, c.enabled)
+		}
+	}
+	if err := w.Close(); err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]any{
+		"gametest":                       uint8(1),
+		"nether_spawning_balance":        uint8(1),
+		"some_disabled":                  uint8(0),
+		"offhand_parity":                 uint8(1),
+		"experiments_ever_used":          uint8(1),
+		"saved_with_toggled_experiments": uint8(1),
+	}
+	if got := savedExperiments(t, worldDir); !reflect.DeepEqual(got, want) {
+		t.Errorf("experiments after open on disk: %#v, want %#v", got, want)
+	}
+	// Reopening an already-enabled world keeps the same experiments and does not duplicate
+	// or drop any key.
+	w = opened(t, dir, name, false)
+	checkOffhandExperiments(t, w.Level, worldDir)
+	if err := w.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if got := savedExperiments(t, worldDir); !reflect.DeepEqual(got, want) {
+		t.Errorf("experiments after reopening on disk: %#v, want %#v", got, want)
 	}
 }
 

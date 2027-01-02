@@ -91,3 +91,27 @@ func TestResourcePackDownload(t *testing.T) {
 		t.Fatalf("identity %+v", c.Identity())
 	}
 }
+
+// TestExperimentInPackStack checks that the experiments set on a listener reach the
+// client in the resource pack stack, as they do in StartGame.
+func TestExperimentInPackStack(t *testing.T) {
+	l, tr := listen(t, network.DefaultConfig())
+	l.SetExperiments([]protocol.ExperimentData{{Name: "offhand_parity", Enabled: true}}, true)
+	if got, prev := l.Experiments(); len(got) != 1 || got[0].Name != "offhand_parity" || !got[0].Enabled || !prev {
+		t.Fatalf("listener experiments = %+v, %v", got, prev)
+	}
+	cl := newClient(t, dialMemory(t, tr))
+	cl.requestSettings(protocol.CurrentProtocol)
+	cl.login()
+	cl.encrypt()
+	if ps := read[*packet.PlayStatus](cl); ps.Status != packet.PlayStatusLoginSuccess {
+		t.Fatalf("play status %d", ps.Status)
+	}
+	read[*packet.ResourcePacksInfo](cl)
+	cl.send(&packet.ResourcePackClientResponse{Response: packet.PackResponseAllPacksDownloaded})
+	st := read[*packet.ResourcePackStack](cl)
+	if len(st.Experiments) != 1 || st.Experiments[0].Name != "offhand_parity" || !st.Experiments[0].Enabled || !st.ExperimentsPreviouslyToggled {
+		t.Fatalf("pack stack experiments = %+v, previously toggled %v", st.Experiments, st.ExperimentsPreviouslyToggled)
+	}
+	cl.send(&packet.ResourcePackClientResponse{Response: packet.PackResponseCompleted})
+}
