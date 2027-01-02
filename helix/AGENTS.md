@@ -95,7 +95,7 @@ code broke when they were written are in `test/layout/debt.txt`: an entry may sh
 removed, never grow or be added. Fix what you touch.
 
 - **Imports only go down.** A package imports its own layer or a lower one. Layers, top down:
-  9 `cmd/*`, `debug/sim`, `test`; 8 root; 7 `command/vanilla`, `server/chat`, `game/endfight`, `world/open`; 6 `actor/player`;
+  9 `cmd/*`, `debug/sim`, `test`; 8 root, `plugin/*`; 7 `command/vanilla`, `server/chat`, `game/endfight`, `world/open`; 6 `actor/player`;
   5 `actor/mob`, `debug/view`; 4 `block/*`, `game/{portal,ride,village,weather,worldmap,structure}`,
   `actor/{vehicle,projectile}`; 3 `world`, `world/generator`, `world/level`; 2 `server/registry`, `game/{container,enchant,item,trade}`; 1 the rest of `game/*`,
   `command`, `server/*`, `debug/memwatch`, `debug/playback/image`, `debug/playback/film`, `internal/inside`, `internal/nbtnum`, `internal/alloctest` (these never import `world` or the registry). A new

@@ -27,6 +27,9 @@ func (placeStructureName) Type() string { return commandenum.JigsawStructure }
 // Dynamic makes the list a soft enum, as BDS sends it.
 func (placeStructureName) Dynamic() {}
 
+// liquidIgnoreWaterlogging is the liquid setting that leaves water in place.
+const liquidIgnoreWaterlogging placeLiquid = "ignore_waterlogging"
+
 // placeLiquid is how /place treats water the structure meets.
 type placeLiquid string
 
@@ -112,7 +115,7 @@ func livePlace(keep, entities command.Optional[bool], liquid command.Optional[pl
 	if entities.Set {
 		opts.IncludeEntities = entities.Value
 	}
-	if liquid.Set && liquid.Value == "ignore_waterlogging" {
+	if liquid.Set && liquid.Value == liquidIgnoreWaterlogging {
 		opts.IgnoreWater = true
 	}
 	return opts

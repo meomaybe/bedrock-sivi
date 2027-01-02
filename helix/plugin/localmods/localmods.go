@@ -7,6 +7,8 @@
 //     regeneration with an action-bar HUD.
 //
 // They run natively as compiled plugins inside the server binary.
+//
+// API: internal (built-in plugins of this repo).
 package localmods
 
 import (
@@ -31,10 +33,13 @@ type VeinMiner struct {
 	regionEvery func(d *world.Dimension, pos cube.Pos, fn func(*world.Region) bool)
 }
 
+// pluginNameVeinMiner is the plugin name the VeinMiner behavior pack reports.
+const pluginNameVeinMiner = "VeinMiner"
+
 // Info names the plugin.
 func (*VeinMiner) Info() helix.Info {
 	return helix.Info{
-		Name:        "VeinMiner",
+		Name:        pluginNameVeinMiner,
 		Description: "Sneak-mine connected ores, trees, soil and crops, and clear felled leaves (Vein Miner + Tree Capitator port).",
 		Version:     "1.1.0",
 	}

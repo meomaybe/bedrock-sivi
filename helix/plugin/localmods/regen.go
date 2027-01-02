@@ -68,10 +68,13 @@ type regenState struct {
 	lastTick   int64
 }
 
+// pluginNameZenRegeneration is the plugin name the ZenRegeneration behavior pack reports.
+const pluginNameZenRegeneration = "ZenRegeneration"
+
 // Info names the plugin.
 func (*ZenRegeneration) Info() helix.Info {
 	return helix.Info{
-		Name:        "ZenRegeneration",
+		Name:        pluginNameZenRegeneration,
 		Description: "Saturation and hunger based health regeneration with the ZenXveda action-bar readout (Java Regeneration Pro port).",
 		Version:     "2.0.7",
 	}

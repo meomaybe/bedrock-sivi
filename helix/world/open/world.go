@@ -286,6 +286,12 @@ func (w *World) useStores(db *hxdb.DB) {
 	w.PlayerSaves = world.NewPlayerSaves(w.playerStore, w.conf.Log.With("part", "world"))
 }
 
+// level.dat experiment keys that record that experiments were ever toggled.
+const (
+	experimentsEverUsedKey = "experiments_ever_used"
+	experimentsToggledKey  = "saved_with_toggled_experiments"
+)
+
 // levelOf is the level.dat values the players read.
 func levelOf(ldat *leveldat.Data) player.Level {
 	lv := player.Level{
@@ -302,7 +308,7 @@ func levelOf(ldat *leveldat.Data) player.Level {
 	// keys say experiments were used in the world; the rest are the experiments themselves.
 	for name, v := range ldat.Experiments {
 		switch name {
-		case "experiments_ever_used", "saved_with_toggled_experiments":
+		case experimentsEverUsedKey, experimentsToggledKey:
 			if experimentOn(v) {
 				lv.ExperimentsPreviouslyToggled = true
 			}

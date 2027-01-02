@@ -13,8 +13,19 @@ import (
 
 // /wsserver as BDS 1.26.70 has it: the player who runs it is told to connect to a websocket.
 
+// wsServerAlias is the other name of /wsserver.
+const wsServerAlias = "connect"
+
+// Websocket URL schemes /wsserver accepts.
+const (
+	wsScheme    = "ws"
+	wssScheme   = "wss"
+	httpScheme  = "http"
+	httpsScheme = "https"
+)
+
 var wsServerSpec = command.Spec{
-	Name: commandname.Wsserver, Permission: command.Admin, Aliases: []string{"connect"},
+	Name: commandname.Wsserver, Permission: command.Admin, Aliases: []string{wsServerAlias},
 	Overloads: []command.Runnable{wsServer{}},
 }
 
@@ -49,7 +60,7 @@ func validWSURI(uri string) bool {
 		return false
 	}
 	switch strings.ToLower(u.Scheme) {
-	case "ws", "wss", "http", "https":
+	case wsScheme, wssScheme, httpScheme, httpsScheme:
 		return u.Host != ""
 	case "":
 		return strings.Contains(uri, ":")

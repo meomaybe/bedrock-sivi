@@ -5,6 +5,7 @@ import (
 	"strconv"
 
 	"github.com/go-gl/mathgl/mgl32"
+	"github.com/helix-bedrock/helix-data/statename"
 	"github.com/helix-bedrock/helix/actor/player"
 	"github.com/helix-bedrock/helix/game/item"
 	"github.com/helix-bedrock/helix/server/registry"
@@ -18,6 +19,16 @@ const (
 	leafLogsPerTick  = 8
 	leafAttachRadius = 5
 	leafAttachSq     = leafAttachRadius * leafAttachRadius
+)
+
+// Sound names the chain plays.
+const (
+	soundBreak     = "random.break"
+	soundDigStone  = "dig.stone"
+	soundDigWood   = "dig.wood"
+	soundDigGrass  = "dig.grass"
+	soundDigSand   = "dig.sand"
+	soundDigGravel = "dig.gravel"
 )
 
 // lowerOnlyCrop checks the two-block pitcher crop. The group name is "pitcher".
@@ -277,7 +288,7 @@ func (v *VeinMiner) onBlockDrops(e *player.BlockDropsEvent) {
 	if hasDurability && damageTaken > 0 {
 		if toolBroke {
 			pl.Inventory().SetItem(pl.HeldSlot(), player.ItemStack{})
-			pl.PlaySound("random.break", pl.Position(), 1, 1)
+			pl.PlaySound(soundBreak, pl.Position(), 1, 1)
 		} else {
 			pl.SetHeldDamage(tool.Damage() + int32(damageTaken)) //nolint:gosec // bounded by the item's durability
 		}
@@ -340,22 +351,22 @@ func kindLabel(kind blockKind) string {
 func soundFor(cls blockClass) string {
 	switch cls.kind {
 	case kindOre:
-		return "dig.stone"
+		return soundDigStone
 	case kindTree:
-		return "dig.wood"
+		return soundDigWood
 	case kindCrop:
-		return "dig.grass"
+		return soundDigGrass
 	case kindSoil:
 		switch cls.group {
-		case "sand":
-			return "dig.sand"
-		case "clay":
-			return "dig.stone"
+		case groupSand:
+			return soundDigSand
+		case groupClay:
+			return soundDigStone
 		default:
-			return "dig.gravel"
+			return soundDigGravel
 		}
 	default:
-		return "dig.stone"
+		return soundDigStone
 	}
 }
 
@@ -495,7 +506,7 @@ func (l *leafCleanup) tick(r *world.Region) bool {
 	}
 	if broken > 0 {
 		n := float32(broken)
-		r.PlaySound("dig.grass", mgl32.Vec3{
+		r.PlaySound(soundDigGrass, mgl32.Vec3{
 			float32(sx)/n + 0.5, float32(sy)/n + 0.5, float32(sz)/n + 0.5,
 		}, 0.5, 1.15)
 	}
@@ -547,7 +558,7 @@ func (l *leafCleanup) breakLeaf(r *world.Region, rng floatSource, pos cube.Pos) 
 	if _, ok := l.allowed[name]; !ok {
 		return false
 	}
-	if truthyState(l.blocks.States(state)["persistent_bit"]) {
+	if truthyState(l.blocks.States(state)[statename.PersistentBit]) {
 		return false
 	}
 	if !r.Overwrite(pos, 0, l.blocks.Air()) {
