@@ -482,6 +482,34 @@ func TestSwapOffhandWithInventoryRequest(t *testing.T) {
 	})
 }
 
+// TestOffhandParityInStartGame checks that an enabled offhand_parity experiment reaches
+// StartGame intact and that the session sees the offhand gate as on.
+func TestOffhandParityInStartGame(t *testing.T) {
+	t.Parallel()
+	p, d := machineWorld(t)
+	p.dim = d
+	runIn(t, d, func(*world.Region) {
+		p.s.level.Experiments = []protocol.ExperimentData{{Name: ExperimentOffhandParity, Enabled: true}}
+		p.s.level.ExperimentsPreviouslyToggled = true
+		pk := p.startGame(mgl32.Vec3{}, protocol.BlockPos{}, world.Rotation{})
+		if !p.offhandParity() {
+			t.Fatal("session does not see offhand_parity as enabled")
+		}
+		found := false
+		for _, e := range pk.Experiments {
+			if e.Name == ExperimentOffhandParity && e.Enabled {
+				found = true
+			}
+		}
+		if !found {
+			t.Fatalf("StartGame experiments = %+v, want enabled %s", pk.Experiments, ExperimentOffhandParity)
+		}
+		if !pk.ExperimentsPreviouslyToggled {
+			t.Fatal("StartGame does not report experiments previously toggled")
+		}
+	})
+}
+
 // TestSwapOffhandNoOp checks that swapping equal or empty hands keeps both stacks and the
 // selected slot unchanged.
 func TestSwapOffhandNoOp(t *testing.T) {

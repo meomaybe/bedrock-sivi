@@ -270,6 +270,11 @@ báo **farm sắt không chạy sau khi mang world từ local lên**. Nguyên nh
 Sửa trong patch 0009 (`0009-offhand-parity-experiments-live-settings.patch`, 58.747 B, sha256
 `e3fb0dc1...b3053f8`, 49 file +536/−99):
 
+- **Tự động bật Off-hand Parity (source 2027-01-02)**: `world/open/world.go` tự bật
+  `offhand_parity:1` + `experiments_ever_used:1` + `saved_with_toggled_experiments:1` trong
+  `level.dat` khi tạo/mở mọi world (world cũ, world BDS đã convert), giữ nguyên experiment
+  khác và lưu ngay khi mở; không cần sửa `level.dat` thủ công nữa. Cần build/deploy lại binary
+  Helix để áp dụng trên máy.
 - **Experiment Off-hand Parity**: `actor/player/experiments.go` thêm `ExperimentEnabled` /
   `offhandParity()` đọc `experiments` của `level.dat` (`offhand_parity`,
   `nether_spawning_balance`...); `world/open/world.go` giữ `Experiments` +

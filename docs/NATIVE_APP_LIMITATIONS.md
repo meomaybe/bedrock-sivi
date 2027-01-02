@@ -3,6 +3,17 @@
 Tài liệu này ghi trung thực những gì **đã kiểm chứng** và những gì **chưa thể
 làm an toàn** trong bộ mã nguồn này. Đọc kỹ trước khi cài APK lên máy root.
 
+> **Cập nhật 2027-01-02 — tự động bật Off-hand Parity cho mọi world Helix.** Source Helix
+> (`helix/world/open/world.go`) tự động bật `offhand_parity` cùng 2 key sentinel
+> `experiments_ever_used` và `saved_with_toggled_experiments` (`uint8(1)`) trong `level.dat`
+> khi mở world mới hoặc world đã có, giữ nguyên các experiment khác, lưu ngay khi mở (nếu lưu
+> lỗi chỉ cảnh báo và vẫn bật cho phiên chạy hiện tại). Nhờ đó client nhận `offhand_parity`
+> enabled trong StartGame/ResourcePackStack mà không cần sửa `level.dat` hay bật trong app.
+> Có test cho world mới, world cũ (kể cả `offhand_parity:0`), bảo toàn experiment khác, mở lại
+> idempotent, StartGame và ResourcePackStack. **Chưa build/deploy binary mới lên máy**; cần
+> build lại Helix ARM64 và test client thật sau khi merge (mục offhand phía dưới là lịch sử
+> kiểm tra trước thay đổi này).
+>
 > **Cập nhật 2027-01-01 (đợt 8) — Off-hand Parity + farm sắt + Live settings (patch 0009, 12:13–13:10 +07).**
 > Binary `helix` trên máy là **patch 0001..0009** (58.523.808 B, sha256
 > `21939eda...49b07d`, deploy 12:13 +07, backup `helix_patch0001_0008_lanjoin.bak`):
