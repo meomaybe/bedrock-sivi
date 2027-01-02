@@ -60,6 +60,14 @@ func TestNewWorld(t *testing.T) {
 			t.Error(err)
 		}
 	}
+	// The rule new worlds start with is saved, not only set on the first open.
+	w = opened(t, dir, "Test level", false)
+	if !w.Level.Rules.InvisibleArmor {
+		t.Error("reopened world lost invisible armor rule")
+	}
+	if err := w.Close(); err != nil {
+		t.Fatal(err)
+	}
 }
 
 // TestWorldAchievements checks which worlds give achievements: one that never had cheats on and is
