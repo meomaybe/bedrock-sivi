@@ -233,8 +233,6 @@ type Player struct {
 	reseatTicks int32
 	window      windowState
 	using       usingState
-	// feedTick is the world tick a client eating/drinking event was last echoed to the player.
-	feedTick int64
 	// cooldowns are the item cooldowns running: the tick each category ends.
 	cooldowns map[string]int64
 	// charge is the spear charge the player runs (combat_spear.go).

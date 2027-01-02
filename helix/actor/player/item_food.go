@@ -38,6 +38,12 @@ type usingState struct {
 	crossbow bool
 	// spear is a spear's charge (combat_spear.go), held until let go.
 	spear bool
+	// feedLeft is the use countdown at which a FEED event was last sent to the
+	// player, and feedSent whether one was sent since this use began. The client's
+	// own echoed Feed and showEating share them so one copy goes out per
+	// eatEffectEvery ticks.
+	feedLeft int32
+	feedSent bool
 }
 
 // ItemUseEvent fires before a player starts using the item it holds in the air.
@@ -289,17 +295,19 @@ func (p *Player) sendUseDone(held ItemStack, method int32) {
 	}
 }
 
-// showEating sends the eating event, with the item, to the player and to those who see it: the
-// player's own client plays its eating or drinking sound for it, as BDS sends it back to the
-// player whose use it answers.
+// showEating sends the eating event, with the item, to those who see the player, and to the
+// player itself unless the client's own Feed event was already echoed to it for this eating
+// interval: the player's own client plays its eating or drinking sound for it, as BDS sends it
+// back to the player whose use it answers. Without inbound Feed events (a scripted or headless
+// use), this is the copy the eater gets.
 func (p *Player) showEating(held ItemStack) {
 	t, ok := p.s.reg.Items.ByName(held.Name)
 	if !ok || p.entity == nil {
 		return
 	}
-	pk := actorEventData(p.runtimeID, packet.ActorEventFeed, int32(t.ID)<<16|int32(uint16(held.Meta)))
-	p.entity.Send(pk)
-	p.send(pk)
+	data := int32(t.ID)<<16 | int32(uint16(held.Meta))
+	p.entity.Send(actorEventData(p.runtimeID, packet.ActorEventFeed, data))
+	p.echoOwnFeed(&p.using, data)
 }
 
 // vanillaEat is BDS's finishing a food: hunger and saturation, the burp, one item

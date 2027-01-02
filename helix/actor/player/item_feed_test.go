@@ -11,7 +11,8 @@ import (
 
 // TestActorEventFeedEcho checks that the Feed event the client sends while it eats
 // or drinks is passed back to it for the item the server has it using: only its own
-// event, only for the item in use, once a tick, and never for another event.
+// event, only for the item in use, at most once per eating interval shared with
+// showEating, and never for another event.
 func TestActorEventFeedEcho(t *testing.T) {
 	t.Parallel()
 	p, d := machineWorld(t)
@@ -70,14 +71,27 @@ func TestActorEventFeedEcho(t *testing.T) {
 		if evs[0].EntityRuntimeID != p.runtimeID || evs[0].EventData != data {
 			t.Fatalf("echoed %+v, want runtime ID %d data %d", evs[0], p.runtimeID, data)
 		}
-		feed(p.runtimeID, packet.ActorEventFeed, data) // same tick again
+		p.showEating(food) // the server eating timer in the same interval must not double-send
 		if n := len(echoed()); n != 1 {
-			t.Fatalf("%d feed events echoed in one tick, want 1", n)
+			t.Fatalf("%d feed events after showEating in the same interval, want 1", n)
 		}
-		p.feedTick = r.CurrentTick() - 1 // next tick
+		feed(p.runtimeID, packet.ActorEventFeed, data) // same interval again
+		if n := len(echoed()); n != 1 {
+			t.Fatalf("%d feed events echoed in one eating interval, want 1", n)
+		}
+		p.using.left = p.using.feedLeft - eatEffectEvery // next eating interval
 		feed(p.runtimeID, packet.ActorEventFeed, data)
 		if n := len(echoed()); n != 2 {
-			t.Fatalf("%d feed events echoed over two ticks, want 2", n)
+			t.Fatalf("%d feed events echoed over two intervals, want 2", n)
+		}
+		p.using.left = p.using.feedLeft - eatEffectEvery // no client event this interval: showEating still sends to the eater
+		p.showEating(food)
+		if n := len(echoed()); n != 3 {
+			t.Fatalf("%d feed events after showEating without client Feed, want 3", n)
+		}
+		feed(p.runtimeID, packet.ActorEventFeed, data) // inbound echo right after must not duplicate
+		if n := len(echoed()); n != 3 {
+			t.Fatalf("%d feed events after client Feed following showEating, want 3", n)
 		}
 
 		sent = nil
@@ -88,7 +102,6 @@ func TestActorEventFeedEcho(t *testing.T) {
 		if !ok {
 			t.Fatal("milk bucket is not an item")
 		}
-		p.feedTick = 0
 		feed(p.runtimeID, packet.ActorEventFeed, int32(mi.ID)<<16)
 		if n := len(echoed()); n != 1 {
 			t.Fatalf("%d milk feed events echoed, want 1", n)
