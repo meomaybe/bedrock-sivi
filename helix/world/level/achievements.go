@@ -1,7 +1,7 @@
 package level
 
 import (
-	"bytes"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"slices"
@@ -79,6 +79,12 @@ func hasBehaviorPacks(dir string) bool {
 	if os.IsNotExist(err) {
 		return false
 	}
-	list = bytes.TrimSpace(list)
-	return err != nil || len(list) > 0 && !bytes.Equal(list, []byte("[]"))
+	if err != nil {
+		return true
+	}
+	var packs []json.RawMessage
+	if err := json.Unmarshal(list, &packs); err != nil {
+		return true
+	}
+	return len(packs) > 0
 }
