@@ -86,15 +86,19 @@ class PackManager(private val client: BdsRootClient) {
             }
             val raw = client.readText(fileRel)
             val arr = try {
-                if (raw.isNullOrBlank()) JSONArray() else JSONArray(raw)
-            } catch (_: Exception) {
-                JSONArray()
+                if (raw.isNullOrBlank()) JSONArray() else JSONArray(raw.removePrefix("\uFEFF"))
+            } catch (e: Exception) {
+                // Do not silently overwrite a corrupt pack list with an empty array.
+                return@withContext JSONObject().put("ok", false)
+                    .put("error", "Invalid JSON in $fileRel: ${e.message}")
             }
-            // Mutate: copy all entries except the target pack.
+            // Mutate: copy every entry except the target pack (preserving
+            // entries this app does not know about).
             val next = JSONArray()
             for (i in 0 until arr.length()) {
-                val o = arr.optJSONObject(i) ?: continue
-                if (o.optString("pack_id") != pack.packId) next.put(o)
+                val o = arr.optJSONObject(i)
+                if (o != null && o.optString("pack_id") == pack.packId) continue
+                next.put(arr.get(i))
             }
             if (enable) {
                 val entry = JSONObject()

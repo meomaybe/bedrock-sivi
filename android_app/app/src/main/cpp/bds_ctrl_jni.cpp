@@ -30,17 +30,106 @@
 
 namespace {
 
+// JNI's GetStringUTFChars/NewStringUTF use "modified UTF-8" (NUL encoded as
+// C0 80, supplementary characters as two 3-byte surrogate sequences), which
+// corrupts non-BMP characters when data is written to files or JSON. Convert
+// explicitly between UTF-16 (JNI) and standard UTF-8.
+void append_utf8(std::string& out, uint32_t cp) {
+    if (cp <= 0x7F) {
+        out.push_back(static_cast<char>(cp));
+    } else if (cp <= 0x7FF) {
+        out.push_back(static_cast<char>(0xC0 | (cp >> 6)));
+        out.push_back(static_cast<char>(0x80 | (cp & 0x3F)));
+    } else if (cp <= 0xFFFF) {
+        out.push_back(static_cast<char>(0xE0 | (cp >> 12)));
+        out.push_back(static_cast<char>(0x80 | ((cp >> 6) & 0x3F)));
+        out.push_back(static_cast<char>(0x80 | (cp & 0x3F)));
+    } else {
+        out.push_back(static_cast<char>(0xF0 | (cp >> 18)));
+        out.push_back(static_cast<char>(0x80 | ((cp >> 12) & 0x3F)));
+        out.push_back(static_cast<char>(0x80 | ((cp >> 6) & 0x3F)));
+        out.push_back(static_cast<char>(0x80 | (cp & 0x3F)));
+    }
+}
+
 std::string jstr(JNIEnv* env, jstring js) {
     if (!js) return "";
-    const char* c = env->GetStringUTFChars(js, nullptr);
-    if (!c) return "";
-    std::string s(c);
-    env->ReleaseStringUTFChars(js, c);
-    return s;
+    const jsize n = env->GetStringLength(js);
+    if (n <= 0) return "";
+    const jchar* chars = env->GetStringChars(js, nullptr);
+    if (!chars) return "";
+    std::string out;
+    out.reserve(static_cast<size_t>(n));
+    for (jsize i = 0; i < n; ++i) {
+        uint32_t c = chars[i];
+        if (c >= 0xD800 && c <= 0xDBFF && i + 1 < n) {
+            const uint32_t d = chars[i + 1];
+            if (d >= 0xDC00 && d <= 0xDFFF) {
+                c = 0x10000 + ((c - 0xD800) << 10) + (d - 0xDC00);
+                ++i;
+            } else {
+                c = 0xFFFD;
+            }
+        } else if (c >= 0xDC00 && c <= 0xDFFF) {
+            c = 0xFFFD;
+        }
+        append_utf8(out, c);
+    }
+    env->ReleaseStringChars(js, chars);
+    return out;
 }
 
 jstring to_jstring(JNIEnv* env, const std::string& s) {
-    return env->NewStringUTF(s.c_str());
+    std::vector<jchar> u16;
+    u16.reserve(s.size());
+    size_t i = 0;
+    while (i < s.size()) {
+        const unsigned char c = static_cast<unsigned char>(s[i]);
+        uint32_t cp = 0;
+        size_t extra = 0;
+        if (c < 0x80) {
+            cp = c;
+        } else if ((c & 0xE0) == 0xC0) {
+            cp = c & 0x1F;
+            extra = 1;
+        } else if ((c & 0xF0) == 0xE0) {
+            cp = c & 0x0F;
+            extra = 2;
+        } else if ((c & 0xF8) == 0xF0) {
+            cp = c & 0x07;
+            extra = 3;
+        } else {
+            cp = 0xFFFD;
+            ++i;
+        }
+        if (extra > 0) {
+            bool ok = i + extra < s.size();
+            if (ok) {
+                for (size_t k = 1; k <= extra; ++k) {
+                    const unsigned char cc = static_cast<unsigned char>(s[i + k]);
+                    if ((cc & 0xC0) != 0x80) { ok = false; break; }
+                    cp = (cp << 6) | (cc & 0x3F);
+                }
+            }
+            if (!ok || cp > 0x10FFFF || (cp >= 0xD800 && cp <= 0xDFFF) ||
+                (extra == 1 && cp < 0x80) || (extra == 2 && cp < 0x800) ||
+                (extra == 3 && cp < 0x10000)) {
+                cp = 0xFFFD;
+                ++i;
+            } else {
+                i += extra + 1;
+            }
+        }
+        if (cp <= 0xFFFF) {
+            u16.push_back(static_cast<jchar>(cp));
+        } else {
+            cp -= 0x10000;
+            u16.push_back(static_cast<jchar>(0xD800 + (cp >> 10)));
+            u16.push_back(static_cast<jchar>(0xDC00 + (cp & 0x3FF)));
+        }
+    }
+    static const jchar kEmpty = 0;
+    return env->NewString(u16.empty() ? &kEmpty : u16.data(), static_cast<jsize>(u16.size()));
 }
 
 std::string json_escape(const std::string& s) {
@@ -151,9 +240,76 @@ struct LogLine {
     std::string raw;
 };
 
+bool slog_field(const std::string& line, const std::string& key, std::string& value, size_t* value_end = nullptr) {
+    const std::string needle = key + "=";
+    size_t pos = std::string::npos;
+    if (line.compare(0, needle.size(), needle) == 0) {
+        pos = 0;
+    } else {
+        const size_t f = line.find(" " + needle);
+        if (f != std::string::npos) pos = f + 1;
+    }
+    if (pos == std::string::npos) return false;
+    const size_t vs = pos + needle.size();
+    if (vs >= line.size()) {
+        value.clear();
+        if (value_end) *value_end = vs;
+        return true;
+    }
+    if (line[vs] == '"') {
+        std::string out;
+        size_t i = vs + 1;
+        while (i < line.size()) {
+            const char c = line[i++];
+            if (c == '"') break;
+            if (c == '\\' && i < line.size()) {
+                const char e = line[i++];
+                switch (e) {
+                    case 'n': out.push_back('\n'); break;
+                    case 'r': out.push_back('\r'); break;
+                    case 't': out.push_back('\t'); break;
+                    case '"': out.push_back('"'); break;
+                    case '\\': out.push_back('\\'); break;
+                    default: out.push_back(e); break;
+                }
+            } else {
+                out.push_back(c);
+            }
+        }
+        value = out;
+        if (value_end) *value_end = i;
+        return true;
+    }
+    size_t e = vs;
+    while (e < line.size() && line[e] != ' ') ++e;
+    value = line.substr(vs, e - vs);
+    if (value_end) *value_end = e;
+    return true;
+}
+
 LogLine parse_log_line(const std::string& line) {
     LogLine l;
     l.raw = line;
+    // Helix (Go slog TextHandler) format: time=... level=INFO msg=Command ...
+    if (line.compare(0, 5, "time=") == 0) {
+        const size_t lp = line.find(" level=");
+        const size_t mp = line.find(" msg=");
+        if (lp != std::string::npos && mp != std::string::npos && mp > lp) {
+            std::string ts, lvl, msg;
+            size_t msg_end = 0;
+            if (slog_field(line, "time", ts) && slog_field(line, "level", lvl) &&
+                slog_field(line, "msg", msg, &msg_end)) {
+                l.timestamp = ts;
+                l.level = lvl;
+                l.tag = "Helix";
+                size_t rest = msg_end;
+                while (rest < line.size() && line[rest] == ' ') ++rest;
+                l.message = msg;
+                if (rest < line.size()) l.message += " " + line.substr(rest);
+                return l;
+            }
+        }
+    }
     // Official BDS console format: [YYYY-MM-DD HH:MM:SS:mmm LEVEL] message
     // (single bracket pair; keep raw as tag "BDS" so level filters work).
     if (!line.empty() && line[0] == '[') {
@@ -286,11 +442,15 @@ std::vector<PropEntry> parse_props(const std::string& raw) {
         if (!line.empty() && line.back() == '\r') line.pop_back();
         std::string t = trim(line);
         if (!t.empty() && t[0] != '#' && t[0] != '!') {
-            size_t eq = t.find('=');
+            size_t eq = line.find('=');
             if (eq != std::string::npos) {
                 PropEntry e;
-                e.key = trim(t.substr(0, eq));
-                e.value = trim(t.substr(eq + 1));
+                e.key = trim(line.substr(0, eq));
+                // Keep trailing whitespace in the value: the form editor writes
+                // keys back from this map, and trimming makes typed spaces vanish.
+                size_t vs = eq + 1;
+                while (vs < line.size() && (line[vs] == ' ' || line[vs] == '\t')) ++vs;
+                e.value = line.substr(vs);
                 if (!e.key.empty()) entries.push_back(e);
             }
         }
@@ -337,12 +497,16 @@ std::string upsert_prop(const std::string& raw, const std::string& key, const st
         if (!no_cr.empty() && no_cr.back() == '\r') no_cr.pop_back();
         std::string t = trim(no_cr);
         bool match = false;
-        if (!replaced && !t.empty() && t[0] != '#' && t[0] != '!') {
+        if (!t.empty() && t[0] != '#' && t[0] != '!') {
             size_t eq = t.find('=');
             if (eq != std::string::npos && trim(t.substr(0, eq)) == key) {
-                out += key + "=" + clean_val + "\n";
-                replaced = true;
                 match = true;
+                if (!replaced) {
+                    out += key + "=" + clean_val + "\n";
+                    replaced = true;
+                }
+                // Drop later duplicates: the parser is last-wins, so leaving a
+                // duplicate would silently override the new value.
             }
         }
         if (!match) out += line + "\n";
@@ -586,8 +750,10 @@ Java_com_bedrock_localbds_nativebridge_NativeBridge_nativeSha256File(JNIEnv* env
     bool ok = false;
     std::string h = bds_common::sha256_file(p, &ok);
     if (!ok) return to_jstring(env, json_error("cannot hash file: " + p));
+    struct stat st;
+    long long size = (::stat(p.c_str(), &st) == 0) ? static_cast<long long>(st.st_size) : -1;
     return to_jstring(env, "{\"ok\":true,\"sha256\":\"" + h + "\",\"size\":" +
-                               std::to_string(::access(p.c_str(), F_OK) == 0 ? 1 : 0) + "}");
+                               std::to_string(size) + "}");
 }
 
 JNIEXPORT jstring JNICALL

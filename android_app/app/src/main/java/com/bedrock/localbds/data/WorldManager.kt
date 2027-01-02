@@ -24,7 +24,7 @@ class WorldManager(
 
     suspend fun activeWorld(): String? = withContext(Dispatchers.IO) {
         val raw = client.readText(ServerPropertiesRepository.REMOTE_PATH) ?: return@withContext null
-        props.map(raw)["level-name"]?.takeIf { it.isNotBlank() }
+        props.map(raw)["level-name"]?.trim()?.takeIf { it.isNotBlank() }
     }
 
     suspend fun listWorlds(): List<WorldInfo> = withContext(Dispatchers.IO) {
@@ -41,8 +41,9 @@ class WorldManager(
     }
 
     suspend fun setActiveWorld(folder: String): ServerPropertiesRepository.SaveResult = withContext(Dispatchers.IO) {
-        val raw = client.readText(ServerPropertiesRepository.REMOTE_PATH)
-            ?: props.load().let { if (it.fromRemote) it.raw else ServerPropertiesRepository.DEFAULT_TEMPLATE }
+        // Fall back to the repository's cached copy (or template) when the
+        // daemon is offline, so unrelated keys are not dropped.
+        val raw = client.readText(ServerPropertiesRepository.REMOTE_PATH) ?: props.load().raw
         val updated = props.upsert(raw, "level-name", folder)
         props.save(updated)
     }
@@ -71,6 +72,11 @@ class WorldManager(
     }
 
     suspend fun deleteWorld(folder: String): JSONObject = withContext(Dispatchers.IO) {
+        val active = activeWorld()
+        if (active != null && active == folder) {
+            return@withContext JSONObject().put("ok", false)
+                .put("error", "refusing to delete the active world '$folder'")
+        }
         client.delete("worlds/$folder")
     }
 
@@ -91,15 +97,29 @@ class WorldManager(
 
     suspend fun renameWorld(folder: String, newFolder: String): JSONObject = withContext(Dispatchers.IO) {
         val clean = newFolder.trim()
-        if (clean.isEmpty() || clean.contains('/') || clean.contains("..")) {
+        if (clean.isEmpty() || clean.contains('/') || clean.contains('\\') || clean.contains("..") ||
+            clean.any { it.isISOControl() }
+        ) {
             return@withContext JSONObject().put("ok", false).put("error", "invalid world folder name")
+        }
+        if (clean == folder) {
+            return@withContext JSONObject().put("ok", false).put("error", "new folder name is unchanged")
+        }
+        val existing = client.list("worlds").map { it.name }.toSet()
+        if (existing.contains(clean)) {
+            return@withContext JSONObject().put("ok", false).put("error", "world folder already exists: $clean")
         }
         val resp = client.rename("worlds/$folder", "worlds/$clean")
         if (resp.optBoolean("ok", false)) {
             val active = activeWorld()
             if (active == folder) {
-                setActiveWorld(clean)
-                resp.put("active_world_updated", true)
+                val saved = setActiveWorld(clean)
+                if (saved.ok && saved.remoteWritten) {
+                    resp.put("active_world_updated", true)
+                } else {
+                    resp.put("active_world_updated", false)
+                    resp.put("active_world_error", saved.message)
+                }
             }
         }
         resp
@@ -110,14 +130,26 @@ class WorldManager(
     }
 
     suspend fun restoreBackup(backupName: String, targetFolder: String): JSONObject = withContext(Dispatchers.IO) {
+        val cleanBackup = backupName.trim()
+        if (cleanBackup.isEmpty() || cleanBackup.contains('/') || cleanBackup.contains('\\') ||
+            cleanBackup.contains("..")
+        ) {
+            return@withContext JSONObject().put("ok", false).put("error", "invalid backup name")
+        }
+        val baseTarget = targetFolder.trim().ifEmpty { "restored-world" }
+        if (baseTarget.contains('/') || baseTarget.contains('\\') || baseTarget.contains("..") ||
+            baseTarget.any { it.isISOControl() }
+        ) {
+            return@withContext JSONObject().put("ok", false).put("error", "invalid target world folder name")
+        }
         val existing = client.list("worlds").map { it.name }.toSet()
-        var target = targetFolder
+        var target = baseTarget
         var n = 2
         while (existing.contains(target)) {
-            target = "$targetFolder-restored-$n"
+            target = "$baseTarget-restored-$n"
             n++
         }
-        val resp = client.copyPath("backups/worlds/$backupName", "worlds/$target")
+        val resp = client.copyPath("backups/worlds/$cleanBackup", "worlds/$target")
         if (resp.optBoolean("ok", false)) resp.put("restored_as", target)
         resp
     }

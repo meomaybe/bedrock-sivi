@@ -58,7 +58,7 @@ class OffsetsRepository(
         val errors = ArrayList<String>()
         val warnings = ArrayList<String>()
         val jo = try {
-            JSONObject(raw)
+            JSONObject(raw.removePrefix("\uFEFF"))
         } catch (e: Exception) {
             return ValidationResult(false, listOf("Invalid JSON: ${e.message}"), emptyList())
         }
@@ -69,14 +69,20 @@ class OffsetsRepository(
             if (k.startsWith("_")) continue
             val v = jo.opt(k)
             if (k.endsWith("_size") || k == "call_ctor" || k == "entry" || k == "entry_mode") continue
-            if (v is String && v.startsWith("0x")) {
+            val knownOffset = k == "jni_onload" || k.startsWith("server_instance") ||
+                k.startsWith("gameactivity") || k.startsWith("app_platform")
+            if (v is String && v.startsWith("0x", ignoreCase = true)) {
                 hexCount++
-                if (v.substring(2).toLongOrNull(16) == null) errors.add("$k: invalid hex offset '$v'")
-                else if (v.length > 18) errors.add("$k: offset too large to be an ELF vaddr")
-            } else if (k == "jni_onload" || k.startsWith("server_instance") || k.startsWith("gameactivity") ||
-                k.startsWith("app_platform")
-            ) {
-                if (v == null) errors.add("$k: offset must be a hex string like \"0x...\"")
+                val hex = v.substring(2)
+                if (hex.isEmpty() || hex.any { it !in '0'..'9' && it !in 'a'..'f' && it !in 'A'..'F' }) {
+                    errors.add("$k: invalid hex offset '$v'")
+                } else if (v.length > 18) {
+                    errors.add("$k: offset too large to be an ELF vaddr")
+                } else if (hex.toLongOrNull(16) == null) {
+                    errors.add("$k: invalid hex offset '$v'")
+                }
+            } else if (knownOffset) {
+                errors.add("$k: offset must be a hex string like \"0x...\" (got '${v ?: "null"}')")
             }
         }
         if (hexCount == 0) warnings.add("No hex offsets found — is this really a bds_offsets.json file?")
@@ -89,19 +95,40 @@ class OffsetsRepository(
     suspend fun save(raw: String): SaveResult = withContext(Dispatchers.IO) {
         val validation = validate(raw)
         if (!validation.ok) return@withContext SaveResult(false, "Validation failed", validation, false)
-        val remoteWritten = try {
+        var daemonOnline = false
+        var backedUp = false
+        try {
             val current = client.readText(REMOTE_PATH)
             if (current != null) {
+                daemonOnline = true
                 val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
-                client.writeText("$BACKUP_DIR/bds_offsets.json.$stamp.bak", current)
+                val bak = client.writeText("$BACKUP_DIR/bds_offsets.json.$stamp.bak", current)
+                if (!bak.optBoolean("ok", false)) {
+                    val err = bak.optString("error").ifEmpty { "unknown error" }
+                    return@withContext SaveResult(false, "Backup failed: $err", validation, false)
+                }
+                backedUp = true
             }
-            client.writeText(REMOTE_PATH, raw).optBoolean("ok", false)
-        } catch (_: Throwable) {
-            false
+            val resp = client.writeText(REMOTE_PATH, raw)
+            if (resp.optBoolean("ok", false)) {
+                cacheWrite(raw)
+                val msg = if (backedUp) "Saved to $REMOTE_PATH (backup in $BACKUP_DIR)"
+                else "Saved to $REMOTE_PATH (no previous file to back up)"
+                return@withContext SaveResult(true, msg, validation, true)
+            }
+            if (daemonOnline || client.pingAny()) {
+                val err = resp.optString("error").ifEmpty { "unknown error" }
+                return@withContext SaveResult(false, "Save failed: $err", validation, false)
+            }
+        } catch (e: Throwable) {
+            if (daemonOnline) {
+                return@withContext SaveResult(
+                    false, "Save failed: ${e.message ?: e.toString()}", validation, false
+                )
+            }
         }
         cacheWrite(raw)
-        if (remoteWritten) SaveResult(true, "Saved to $REMOTE_PATH (backup in $BACKUP_DIR)", validation, true)
-        else SaveResult(true, "Saved locally only (daemon offline)", validation, false)
+        SaveResult(true, "Saved locally only (daemon offline)", validation, false)
     }
 
     suspend fun listBackups() = withContext(Dispatchers.IO) {

@@ -118,8 +118,14 @@ class WorldImporter(
         }
         val copied = copyTreeToRemote(stageRoot, "worlds/$remoteName")
         if (!copied.ok) {
+            val cleaned = try {
+                client.delete("worlds/$remoteName").optBoolean("ok", false)
+            } catch (_: Throwable) {
+                false
+            }
+            val suffix = if (cleaned) " (partial folder removed)" else " (partial folder remained)"
             return ImportResult(false, "world", listOf(remoteName),
-                "World folder '$remoteName' created but copy failed: ${copied.error}")
+                "World folder '$remoteName' copy failed$suffix: ${copied.error}")
         }
         return ImportResult(
             true, "world", listOf(remoteName),
@@ -168,8 +174,14 @@ class WorldImporter(
         }
         val copied = copyTreeToRemote(stageRoot, "$dirBase/$remoteName")
         if (!copied.ok) {
+            val cleaned = try {
+                client.delete("$dirBase/$remoteName").optBoolean("ok", false)
+            } catch (_: Throwable) {
+                false
+            }
+            val suffix = if (cleaned) " (partial folder removed)" else " (partial folder remained)"
             return ImportResult(false, kind, listOf(remoteName),
-                "Pack folder '$remoteName' created but copy failed: ${copied.error}")
+                "Pack folder '$remoteName' copy failed$suffix: ${copied.error}")
         }
         val kindLabel = if (kind == "resource") "resource" else "behavior"
         return ImportResult(

@@ -126,7 +126,8 @@ private fun ServerPropertiesEditor(controller: AppController) {
 
     fun reloadBackups() {
         scope.launch {
-            if (!controller.client.pingAny()) {
+            val st = try { controller.client.status() } catch (_: Throwable) { null }
+            if (st == null || !st.reachable || st.error != null) {
                 backups = emptyList()
                 backupsNote = "Daemon offline — backup list unavailable (backups live in data/backups on device)."
                 return@launch
@@ -225,7 +226,7 @@ private fun ServerPropertiesEditor(controller: AppController) {
                             notify(res.message)
                             if (res.ok) {
                                 dirty = false
-                                fromRemote = res.remoteWritten || fromRemote
+                                fromRemote = res.remoteWritten
                                 loadError = null
                             }
                         } catch (e: Throwable) {
@@ -303,7 +304,7 @@ private fun ServerPropertiesEditor(controller: AppController) {
                                     ) {
                                         field.options.forEach { opt ->
                                             FilterChip(
-                                                selected = current == opt,
+                                                selected = current.trim() == opt,
                                                 onClick = { setField(field.key, opt) },
                                                 label = { Text(opt, fontSize = 12.sp) },
                                             )
@@ -388,10 +389,18 @@ private fun ServerPropertiesEditor(controller: AppController) {
                                         try {
                                             val res = repo.restoreBackup(b.name)
                                             validation = res.validation
-                                            notify(if (res.ok) "Restored ${b.name}" else res.message)
+                                            notify(
+                                                when {
+                                                    !res.ok -> res.message
+                                                    res.remoteWritten -> "Restored ${b.name}"
+                                                    else -> "Restored locally only (daemon offline)"
+                                                }
+                                            )
                                             if (res.ok) {
                                                 val loaded = repo.load()
                                                 raw = loaded.raw
+                                                fromRemote = loaded.fromRemote
+                                                loadError = loaded.error
                                                 dirty = false
                                             }
                                         } catch (e: Throwable) {
@@ -500,7 +509,8 @@ private fun OffsetsEditor(controller: AppController) {
 
     fun reloadBackups() {
         scope.launch {
-            if (!controller.client.pingAny()) {
+            val st = try { controller.client.status() } catch (_: Throwable) { null }
+            if (st == null || !st.reachable || st.error != null) {
                 backups = emptyList()
                 backupsNote = "Daemon offline — backup list unavailable."
                 return@launch
@@ -599,7 +609,7 @@ private fun OffsetsEditor(controller: AppController) {
                             notify(res.message)
                             if (res.ok) {
                                 dirty = false
-                                fromRemote = res.remoteWritten || fromRemote
+                                fromRemote = res.remoteWritten
                                 loadError = null
                             }
                         } catch (e: Throwable) {
@@ -623,6 +633,7 @@ private fun OffsetsEditor(controller: AppController) {
                 onClick = {
                     raw = prettyJson(raw)
                     dirty = true
+                    validation = null
                 },
                 enabled = !busy && jsonValid,
             ) { Text("Format") }

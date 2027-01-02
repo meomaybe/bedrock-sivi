@@ -135,31 +135,44 @@ fun DashboardScreen(controller: AppController) {
     }
 
     suspend fun refreshOnce() {
-        val st = controller.client.status()
-        val now = SystemClock.elapsedRealtime()
-        val prevTicks = prevCpuTicks
-        if (st.loaderRunning && prevTicks != null && now > prevCpuAt) {
-            val deltaTicks = st.cpuTicks - prevTicks
-            val deltaSec = (now - prevCpuAt) / 1000.0
-            if (deltaTicks >= 0 && deltaSec > 0.2) {
-                cpuPercent = (deltaTicks / 100.0) / deltaSec * 100.0
+        try {
+            val st = controller.client.status()
+            val now = SystemClock.elapsedRealtime()
+            val prevTicks = prevCpuTicks
+            if (st.loaderRunning && prevTicks != null && now > prevCpuAt) {
+                val deltaTicks = st.cpuTicks - prevTicks
+                val deltaSec = (now - prevCpuAt) / 1000.0
+                if (deltaTicks >= 0 && deltaSec > 0.2) {
+                    cpuPercent = (deltaTicks / 100.0) / deltaSec * 100.0
+                }
+            } else if (!st.loaderRunning) {
+                cpuPercent = null
             }
-        } else if (!st.loaderRunning) {
+            prevCpuTicks = if (st.loaderRunning) st.cpuTicks else null
+            prevCpuAt = now
+            status = st
+            if (st.reachable && st.error == null) {
+                val raw = controller.client.logTailRaw(600)
+                if (raw != logRaw) {
+                    logRaw = raw
+                    parseTags(raw)
+                }
+                filterLogs(raw)
+            } else if (logRaw.isNotEmpty() || logEntries.isNotEmpty()) {
+                logRaw = ""
+                logTags = emptyList()
+                logEntries = emptyList()
+                exportText = ""
+            }
+        } catch (e: Throwable) {
+            status = DaemonStatus(reachable = false, error = e.message ?: e.toString())
+            prevCpuTicks = null
+            prevCpuAt = 0L
             cpuPercent = null
-        }
-        prevCpuTicks = if (st.loaderRunning) st.cpuTicks else null
-        prevCpuAt = now
-        status = st
-        if (st.reachable) {
-            val raw = controller.client.logTailRaw(600)
-            if (raw != logRaw) {
-                logRaw = raw
-                parseTags(raw)
-            }
-            filterLogs(raw)
-        } else if (logRaw.isNotEmpty()) {
             logRaw = ""
+            logTags = emptyList()
             logEntries = emptyList()
+            exportText = ""
         }
     }
 
@@ -213,9 +226,9 @@ fun DashboardScreen(controller: AppController) {
             scope.launch {
                 val ok = withContext(Dispatchers.IO) {
                     try {
-                        context.contentResolver.openOutputStream(uri)?.use { os ->
-                            os.write(exportText.toByteArray(Charsets.UTF_8))
-                        }
+                        val os = context.contentResolver.openOutputStream(uri, "wt")
+                            ?: throw IllegalStateException("cannot open output stream")
+                        os.use { it.write(exportText.toByteArray(Charsets.UTF_8)) }
                         true
                     } catch (_: Exception) {
                         false
@@ -280,6 +293,14 @@ fun DashboardScreen(controller: AppController) {
                             color = Color(0xFF9FB0C0),
                             modifier = Modifier.padding(top = 8.dp),
                         )
+                        status.error?.takeIf { it.isNotBlank() }?.let { err ->
+                            Text(
+                                "STATUS error: $err",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color(0xFFFFC46B),
+                                modifier = Modifier.padding(top = 4.dp),
+                            )
+                        }
                     }
                     Spacer(Modifier.height(10.dp))
                     Text("Run mode", style = MaterialTheme.typography.labelMedium, color = Color(0xFF9FB0C0))

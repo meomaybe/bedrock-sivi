@@ -95,18 +95,25 @@ fun WorldsScreen(controller: AppController) {
         loading = true
         scope.launch {
             try {
-                daemonOnline = controller.client.pingAny()
+                val st = controller.client.status()
+                daemonOnline = st.reachable && st.error == null
                 if (daemonOnline) {
                     activeWorld = controller.worldManager.activeWorld()
                     worlds = controller.worldManager.listWorlds()
                     packs = controller.packManager.listPacks(activeWorld)
                     backups = controller.worldManager.listBackups()
                 } else {
+                    activeWorld = null
                     worlds = emptyList()
                     packs = emptyList()
                     backups = emptyList()
                 }
             } catch (e: Throwable) {
+                daemonOnline = false
+                activeWorld = null
+                worlds = emptyList()
+                packs = emptyList()
+                backups = emptyList()
                 message = "Refresh failed: ${e.message}"
             } finally {
                 loading = false
@@ -169,7 +176,7 @@ fun WorldsScreen(controller: AppController) {
                     if (!resp.optBoolean("ok", false)) {
                         notify("Export thất bại: ${resp.optString("error", "unknown error")}")
                     } else {
-                        context.contentResolver.openOutputStream(uri, "w")?.use { out ->
+                        context.contentResolver.openOutputStream(uri, "wt")?.use { out ->
                             FileInputStream(tmp).use { input ->
                                 val buf = ByteArray(256 * 1024)
                                 while (true) {
@@ -385,7 +392,7 @@ fun WorldsScreen(controller: AppController) {
                                 else "Restore failed: ${jo.optString("error")}"
                             }
                         },
-                        enabled = !busy && !importing,
+                        enabled = !busy && !importing && !exporting,
                     ) { Text("Restore") }
                 }
             }
@@ -514,7 +521,8 @@ fun WorldsScreen(controller: AppController) {
                             }
                         }
                     },
-                    enabled = !busy && renameText.trim().isNotEmpty() && renameText.trim() != target,
+                    enabled = !busy && !importing && !exporting &&
+                        renameText.trim().isNotEmpty() && renameText.trim() != target,
                 ) { Text("Rename") }
             },
             dismissButton = {
@@ -543,7 +551,7 @@ fun WorldsScreen(controller: AppController) {
                             if (jo.optBoolean("ok", false)) "Deleted worlds/$target" else "Delete failed: ${jo.optString("error")}"
                         }
                     },
-                    enabled = !busy,
+                    enabled = !busy && !importing && !exporting,
                 ) { Text("Delete", color = Color(0xFFFF8080)) }
             },
             dismissButton = {

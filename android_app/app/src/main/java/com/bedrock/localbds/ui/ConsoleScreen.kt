@@ -105,10 +105,11 @@ fun ConsoleScreen(controller: AppController) {
     suspend fun refreshLiveOnce() {
         try {
             val st = controller.client.status()
-            liveOnline = st.reachable
+            val online = st.reachable && st.error == null
+            liveOnline = online
             liveLoaderRunning = st.loaderRunning
             liveLoaderMode = st.loaderMode
-            val raw = if (st.reachable) controller.client.logTailRaw(LIVE_TAIL_LINES) else ""
+            val raw = if (online) controller.client.logTailRaw(LIVE_TAIL_LINES) else ""
             if (raw != liveRaw) {
                 liveRaw = raw
                 liveLines = if (raw.isEmpty()) emptyList() else raw.split('\n')
@@ -369,19 +370,26 @@ fun ConsoleScreen(controller: AppController) {
             }
             TextButton(
                 onClick = { liveRefreshTick += 1 },
-                enabled = liveOnline,
+                enabled = true,
             ) { Text("Refresh log") }
         }
     }
 }
 
-private fun liveLineColor(line: String): Color = when {
-    line.contains(" ERROR]") || line.contains(" FATAL]") || line.contains("Fatal") || line.contains("Quit correctly") ->
-        Color(0xFFFF8080)
-    line.contains(" WARN]") || line.contains("Warning:") -> Color(0xFFFFC46B)
-    line.startsWith("[") && line.contains(" INFO]") -> Color(0xFFD6E2EE)
-    line.contains("Server started.") || line.contains("Accepting clients") -> Color(0xFF9FE8B4)
-    else -> Color(0xFFB8C7D6)
+private fun liveLineColor(line: String): Color {
+    val isError = line.contains(" ERROR]") || line.contains("[ERROR]") ||
+        line.contains(" FATAL]") || line.contains("[FATAL]") ||
+        line.contains("level=ERROR") || line.contains("level=CRITICAL") ||
+        line.contains("Fatal") || line.contains("Quit correctly")
+    if (isError) return Color(0xFFFF8080)
+    val isWarn = line.contains(" WARN]") || line.contains("[WARN]") ||
+        line.contains("level=WARN") || line.contains("Warning:")
+    if (isWarn) return Color(0xFFFFC46B)
+    if (line.contains("Server started.") || line.contains("Accepting clients")) {
+        return Color(0xFF9FE8B4)
+    }
+    val isInfo = line.contains(" INFO]") || line.contains("[INFO]") || line.contains("level=INFO")
+    return if (isInfo) Color(0xFFD6E2EE) else Color(0xFFB8C7D6)
 }
 
 private fun loadHistory(prefs: android.content.SharedPreferences): List<String> {
