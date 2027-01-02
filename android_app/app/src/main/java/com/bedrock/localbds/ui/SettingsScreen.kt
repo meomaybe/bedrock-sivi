@@ -448,7 +448,7 @@ private val OFFSET_FIELDS = listOf(
 private fun offsetsFieldValues(raw: String): Map<String, String> {
     val out = LinkedHashMap<String, String>()
     try {
-        val jo = JSONObject(raw)
+        val jo = JSONObject(raw.removePrefix("\uFEFF"))
         for (f in OFFSET_FIELDS) {
             if (jo.has(f.key) && !jo.isNull(f.key)) out[f.key] = jo.opt(f.key)?.toString() ?: ""
         }
@@ -458,13 +458,13 @@ private fun offsetsFieldValues(raw: String): Map<String, String> {
 }
 
 private fun offsetsCallCtor(raw: String): Boolean = try {
-    JSONObject(raw).optBoolean("call_ctor", false)
+    JSONObject(raw.removePrefix("\uFEFF")).optBoolean("call_ctor", false)
 } catch (_: Exception) {
     false
 }
 
 private fun offsetsSetString(raw: String, key: String, value: String): String = try {
-    val jo = JSONObject(raw)
+    val jo = JSONObject(raw.removePrefix("\uFEFF"))
     jo.put(key, value)
     jo.toString(2) + "\n"
 } catch (_: Exception) {
@@ -472,7 +472,7 @@ private fun offsetsSetString(raw: String, key: String, value: String): String = 
 }
 
 private fun offsetsSetBool(raw: String, key: String, value: Boolean): String = try {
-    val jo = JSONObject(raw)
+    val jo = JSONObject(raw.removePrefix("\uFEFF"))
     jo.put(key, value)
     jo.toString(2) + "\n"
 } catch (_: Exception) {
@@ -480,7 +480,7 @@ private fun offsetsSetBool(raw: String, key: String, value: Boolean): String = t
 }
 
 private fun prettyJson(raw: String): String = try {
-    JSONObject(raw).toString(2) + "\n"
+    JSONObject(raw.removePrefix("\uFEFF")).toString(2) + "\n"
 } catch (_: Exception) {
     raw
 }
@@ -548,7 +548,9 @@ private fun OffsetsEditor(controller: AppController) {
         applyLoaded()
     }
 
-    val jsonValid = remember(raw) { try { JSONObject(raw); true } catch (_: Exception) { false } }
+    val jsonValid = remember(raw) {
+        try { JSONObject(raw.removePrefix("\uFEFF")); true } catch (_: Exception) { false }
+    }
     val values = remember(raw) { offsetsFieldValues(raw) }
     val callCtor = remember(raw) { offsetsCallCtor(raw) }
 

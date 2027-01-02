@@ -35,6 +35,26 @@ class BdsRootClient(private val context: Context) {
     private val legacySocket = "${RootLauncher.BASE_DIR}/run/rootd.sock"
     private val legacyToken = "${RootLauncher.BASE_DIR}/run/rootd.token"
 
+    sealed class TextReadResult {
+        data class Ok(val text: String) : TextReadResult()
+        object Missing : TextReadResult()
+        data class Error(val message: String) : TextReadResult()
+    }
+
+    /** Result of LIST: entries == null means the request failed (error explains why). */
+    data class ListResult(val entries: List<RemoteEntry>?, val error: String?)
+
+    companion object {
+        private const val TAG = "BdsRootClient"
+        fun parseError(jo: JSONObject): String = jo.optString("error").ifEmpty { "unknown error" }
+
+        /** rootd op_read/op_list reports a missing path as "stat: <strerror>" / "opendir: <strerror>". */
+        internal fun isMissingPathError(err: String): Boolean {
+            val isStatOrOpen = err.startsWith("stat: ") || err.startsWith("opendir: ")
+            return isStatOrOpen && (err.contains("No such file") || err.contains("Not a directory"))
+        }
+    }
+
     @Volatile
     var lastSocketUsed: String = ""
         private set
@@ -247,6 +267,31 @@ class BdsRootClient(private val context: Context) {
         }
     }
 
+    /**
+     * Like [readText], but distinguishes a missing file from a daemon/transport error.
+     * Callers that overwrite or guard against overwriting a file must not treat a
+     * failed read as an empty/missing file.
+     */
+    suspend fun readTextResult(relPath: String, timeoutMs: Int = 8000): TextReadResult =
+        withContext(Dispatchers.IO) {
+            val jo = requestSync("READ $relPath", timeoutMs)
+            if (!jo.optBoolean("ok", false)) {
+                val err = jo.optString("error").ifEmpty { "read failed" }
+                if (isMissingPathError(err)) TextReadResult.Missing else TextReadResult.Error(err)
+            } else {
+                val b64 = jo.optString("base64")
+                if (b64.isEmpty()) {
+                    TextReadResult.Ok("")
+                } else {
+                    try {
+                        TextReadResult.Ok(String(Base64.decode(b64, Base64.DEFAULT), Charsets.UTF_8))
+                    } catch (e: Exception) {
+                        TextReadResult.Error("invalid base64 in response: ${e.message}")
+                    }
+                }
+            }
+        }
+
     suspend fun writeBytes(relPath: String, data: ByteArray): JSONObject = withContext(Dispatchers.IO) {
         val b64 = Base64.encodeToString(data, Base64.NO_WRAP)
         requestSync("WRITE $relPath\t$b64", 10000)
@@ -255,24 +300,30 @@ class BdsRootClient(private val context: Context) {
     suspend fun writeText(relPath: String, text: String): JSONObject =
         writeBytes(relPath, text.toByteArray(Charsets.UTF_8))
 
-    suspend fun list(relPath: String): List<RemoteEntry> = withContext(Dispatchers.IO) {
-        val jo = requestSync("LIST $relPath", 6000)
-        if (!jo.optBoolean("ok", false)) return@withContext emptyList()
-        val arr = jo.optJSONArray("entries") ?: return@withContext emptyList()
-        val out = ArrayList<RemoteEntry>(arr.length())
-        for (i in 0 until arr.length()) {
-            val o = arr.optJSONObject(i) ?: continue
-            out.add(
-                RemoteEntry(
-                    name = o.optString("name"),
-                    isDir = o.optBoolean("is_dir"),
-                    size = o.optLong("size"),
-                    mtime = o.optLong("mtime"),
+    /** Lists a directory; entries/error distinguish an empty directory from a failed LIST. */
+    suspend fun listResult(relPath: String, timeoutMs: Int = 6000): ListResult =
+        withContext(Dispatchers.IO) {
+            val jo = requestSync("LIST $relPath", timeoutMs)
+            if (!jo.optBoolean("ok", false)) {
+                return@withContext ListResult(null, jo.optString("error").ifEmpty { "list failed" })
+            }
+            val arr = jo.optJSONArray("entries") ?: return@withContext ListResult(emptyList(), null)
+            val out = ArrayList<RemoteEntry>(arr.length())
+            for (i in 0 until arr.length()) {
+                val o = arr.optJSONObject(i) ?: continue
+                out.add(
+                    RemoteEntry(
+                        name = o.optString("name"),
+                        isDir = o.optBoolean("is_dir"),
+                        size = o.optLong("size"),
+                        mtime = o.optLong("mtime"),
+                    )
                 )
-            )
+            }
+            ListResult(out, null)
         }
-        out
-    }
+
+    suspend fun list(relPath: String): List<RemoteEntry> = listResult(relPath).entries ?: emptyList()
 
     suspend fun mkdir(relPath: String): JSONObject = withContext(Dispatchers.IO) {
         requestSync("MKDIR $relPath", 5000)
@@ -316,10 +367,5 @@ class BdsRootClient(private val context: Context) {
 
     fun forgetCustomEndpoint() {
         prefs.edit().remove("custom_socket").remove("custom_token").apply()
-    }
-
-    companion object {
-        private const val TAG = "BdsRootClient"
-        fun parseError(jo: JSONObject): String = jo.optString("error").ifEmpty { "unknown error" }
     }
 }

@@ -110,13 +110,19 @@ class WorldImporter(
         val rawName = levelName?.takeIf { it.isNotEmpty() }
             ?: fileName.substringBeforeLast('.').removeSuffix(" upload")
         val baseName = sanitizeEntryName(rawName)
-        val existing = client.list("worlds").map { it.name }.toSet()
+        val listed = client.listResult("worlds")
+        val existing = listed.entries?.map { it.name }?.toSet()
+            ?: return ImportResult(false, "world", emptyList(), "Cannot list worlds: ${listed.error}")
         val remoteName = uniqueName(baseName, existing)
         val mk = client.mkdir("worlds/$remoteName")
         if (!mk.optBoolean("ok", false)) {
             return ImportResult(false, "world", emptyList(), "Cannot create world dir: ${mk.optString("error")}")
         }
-        val copied = copyTreeToRemote(stageRoot, "worlds/$remoteName")
+        val copied = try {
+            copyTreeToRemote(stageRoot, "worlds/$remoteName")
+        } catch (e: Throwable) {
+            CopyResult(false, 0, e.message ?: e.toString())
+        }
         if (!copied.ok) {
             val cleaned = try {
                 client.delete("worlds/$remoteName").optBoolean("ok", false)
@@ -166,13 +172,19 @@ class WorldImporter(
     }
 
     private suspend fun pushPackDir(stageRoot: File, dirBase: String, baseName: String, kind: String): ImportResult {
-        val existing = client.list(dirBase).map { it.name }.toSet()
+        val listed = client.listResult(dirBase)
+        val existing = listed.entries?.map { it.name }?.toSet()
+            ?: return ImportResult(false, kind, emptyList(), "Cannot list $dirBase: ${listed.error}")
         val remoteName = uniqueName(baseName, existing)
         val mk = client.mkdir("$dirBase/$remoteName")
         if (!mk.optBoolean("ok", false)) {
             return ImportResult(false, kind, emptyList(), "Cannot create pack dir: ${mk.optString("error")}")
         }
-        val copied = copyTreeToRemote(stageRoot, "$dirBase/$remoteName")
+        val copied = try {
+            copyTreeToRemote(stageRoot, "$dirBase/$remoteName")
+        } catch (e: Throwable) {
+            CopyResult(false, 0, e.message ?: e.toString())
+        }
         if (!copied.ok) {
             val cleaned = try {
                 client.delete("$dirBase/$remoteName").optBoolean("ok", false)
