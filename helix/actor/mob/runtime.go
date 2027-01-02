@@ -9,6 +9,7 @@ import (
 
 	"github.com/helix-bedrock/entity/behavior"
 	"github.com/helix-bedrock/entity/component"
+	"github.com/helix-bedrock/entity/componentname"
 	"github.com/helix-bedrock/entity/definition"
 	"github.com/helix-bedrock/entity/state"
 	"github.com/helix-bedrock/protocol/packet"
@@ -45,6 +46,7 @@ type Runtime struct {
 // NewRuntime returns a runtime with vanilla's goals.
 func NewRuntime(b *Blocks, env Env, log *slog.Logger) *Runtime {
 	rt := &Runtime{Blocks: b, Env: env, Goals: component.Vanilla(), Walk: behavior.DefaultWalkBlocks(), Log: log, parser: definition.NewParser(), defs: map[string]*definition.Definition{}, sounds: map[string]int{}}
+	rt.Goals.Set(componentname.BehaviorSwimUpForBreath, newSwimUpForBreath)
 	if order, err := data.ReadGoalOrder(); err != nil {
 		log.Warn("mob goal order", "err", err)
 	} else {

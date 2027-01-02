@@ -320,11 +320,11 @@ func (m *Mob) Yaw() float32 { return m.yaw }
 // SetYaw sets the mob's yaw.
 func (m *Mob) SetYaw(yaw float32) { m.yaw = yaw }
 
-// Breathable reports that the mob breathes.
-func (m *Mob) Breathable() bool { return true }
+// Breathable reports that the mob has minecraft:breathable.
+func (m *Mob) Breathable() bool { return m.states != nil && m.states.Breathable != nil }
 
-// AirSupply is the mob's air supply, in ticks.
-func (m *Mob) AirSupply() int16 { return 300 }
+// AirSupply is the mob's air supply, in ticks (actor data 7).
+func (m *Mob) AirSupply() int16 { air, _ := m.Air(); return air }
 
 // VerticalCollision reports that the mob's last move hit something above or below.
 func (m *Mob) VerticalCollision() bool { return m.body.VerticalCollision }
