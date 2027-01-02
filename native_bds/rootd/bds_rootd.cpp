@@ -42,8 +42,10 @@
 #endif
 
 #include <algorithm>
+#include <cctype>
 #include <cerrno>
 #include <chrono>
+#include <climits>
 #include <csignal>
 #include <cstdarg>
 #include <cstdint>
@@ -54,6 +56,7 @@
 #include <dirent.h>
 #include <fcntl.h>
 #include <fstream>
+#include <limits.h>
 #include <poll.h>
 #include <sstream>
 #include <string>
@@ -156,6 +159,18 @@ std::string trim(const std::string& s) {
     return s.substr(a, b - a);
 }
 
+bool parse_int_arg(const std::string& s, long min_v, long max_v, long& out) {
+    if (s.empty() || std::isspace(static_cast<unsigned char>(s[0]))) return false;
+    char* end = nullptr;
+    errno = 0;
+    long v = std::strtol(s.c_str(), &end, 10);
+    if (errno == ERANGE || end == s.c_str() || *end != '\0' || v < min_v || v > max_v) {
+        return false;
+    }
+    out = v;
+    return true;
+}
+
 std::vector<std::string> split_ws(const std::string& s, size_t max_parts = 0) {
     std::vector<std::string> out;
     size_t i = 0;
@@ -178,12 +193,13 @@ std::vector<std::string> split_ws(const std::string& s, size_t max_parts = 0) {
 // arguments so paths can contain spaces (pack/world names such as
 // "worlds/Bedrock level/..." or "packs/.../Vein Miner BP/..."); if there is no
 // tab, fall back to the legacy whitespace-separated form.
-bool split_pair(const std::string& rest, std::string& first, std::string& second) {
+bool split_pair(const std::string& rest, std::string& first, std::string& second,
+                bool allow_empty_second = false) {
     size_t tab = rest.find('\t');
     if (tab != std::string::npos) {
         first = trim(rest.substr(0, tab));
         second = trim(rest.substr(tab + 1));
-        return !first.empty() && !second.empty();
+        return !first.empty() && (allow_empty_second || !second.empty());
     }
     auto parts = split_ws(rest, 3);
     if (parts.size() < 2) return false;
@@ -228,19 +244,59 @@ bool base64_decode(const std::string& in, std::string& out, std::string& err) {
         if (c == '/') return 63;
         return -1;
     };
-    out.clear();
-    out.reserve((in.size() / 4) * 3);
-    int buf = 0, bits = 0;
+    std::string s;
+    s.reserve(in.size());
     for (unsigned char c : in) {
-        if (c == '=' || c == '\r' || c == '\n' || c == ' ') continue;
-        int v = val(c);
-        if (v < 0) { err = "invalid base64 character"; return false; }
-        buf = (buf << 6) | v;
-        bits += 6;
-        if (bits >= 8) {
-            bits -= 8;
-            out.push_back(static_cast<char>((buf >> bits) & 0xFF));
+        if (c == '\r' || c == '\n' || c == ' ') continue;
+        s.push_back(static_cast<char>(c));
+    }
+    if (s.size() % 4 != 0) {
+        err = "invalid base64 length";
+        return false;
+    }
+    out.clear();
+    out.reserve((s.size() / 4) * 3);
+    for (size_t i = 0; i < s.size(); i += 4) {
+        int vals[4] = {0, 0, 0, 0};
+        int pad = 0;
+        for (int j = 0; j < 4; ++j) {
+            char c = s[i + static_cast<size_t>(j)];
+            if (c == '=') {
+                if (j < 2 || i + 4 != s.size()) {
+                    err = "invalid base64 padding";
+                    return false;
+                }
+                if (j == 2 && s[i + 3] != '=') {
+                    err = "invalid base64 padding";
+                    return false;
+                }
+                ++pad;
+                vals[j] = 0;
+            } else {
+                if (pad) {
+                    err = "invalid base64 padding";
+                    return false;
+                }
+                int v = val(static_cast<unsigned char>(c));
+                if (v < 0) {
+                    err = "invalid base64 character";
+                    return false;
+                }
+                vals[j] = v;
+            }
         }
+        if ((pad == 1 && (vals[2] & 0x03) != 0) ||
+            (pad == 2 && (vals[1] & 0x0F) != 0)) {
+            err = "non-canonical base64 padding bits";
+            return false;
+        }
+        uint32_t v = (static_cast<uint32_t>(vals[0]) << 18) |
+                     (static_cast<uint32_t>(vals[1]) << 12) |
+                     (static_cast<uint32_t>(vals[2]) << 6) |
+                     static_cast<uint32_t>(vals[3]);
+        out.push_back(static_cast<char>((v >> 16) & 0xFF));
+        if (pad < 2) out.push_back(static_cast<char>((v >> 8) & 0xFF));
+        if (pad < 1) out.push_back(static_cast<char>(v & 0xFF));
     }
     return true;
 }
@@ -273,17 +329,354 @@ bool ensure_parent_dirs(const std::string& path) {
     return true;
 }
 
-bool write_file_atomic(const std::string& path, const std::string& data, std::string& err) {
+// Create a unique O_EXCL temp file next to target (mkstemp also prevents
+// symlink attacks on predictable ".part.<pid>" names).
+int open_temp_single(const std::string& target, std::string& tmp_path, mode_t mode, std::string& err) {
+    std::string tmpl = target + ".part.XXXXXX";
+    std::vector<char> buf(tmpl.begin(), tmpl.end());
+    buf.push_back('\0');
+    int fd = ::mkstemp(buf.data());
+    if (fd < 0) {
+        err = std::string("mkstemp ") + target + ": " + std::strerror(errno);
+        return -1;
+    }
+    ::fcntl(fd, F_SETFD, FD_CLOEXEC);
+    if (::fchmod(fd, mode) != 0) {
+        err = std::string("chmod temp: ") + std::strerror(errno);
+        ::close(fd);
+        ::unlink(buf.data());
+        return -1;
+    }
+    tmp_path.assign(buf.data());
+    return fd;
+}
+
+bool write_file_atomic(const std::string& path, const std::string& data, std::string& err,
+                       mode_t mode = 0644) {
     if (!ensure_parent_dirs(path)) { err = std::string("mkdir parent: ") + std::strerror(errno); return false; }
-    std::string tmp = path + ".tmp." + std::to_string(::getpid());
-    FILE* f = std::fopen(tmp.c_str(), "wb");
-    if (!f) { err = std::string("open ") + tmp + ": " + std::strerror(errno); return false; }
+    std::string tmp;
+    int fd = open_temp_single(path, tmp, mode, err);
+    if (fd < 0) return false;
+    FILE* f = ::fdopen(fd, "wb");
+    if (!f) {
+        err = std::string("open ") + tmp + ": " + std::strerror(errno);
+        ::close(fd);
+        ::unlink(tmp.c_str());
+        return false;
+    }
     bool ok = data.empty() || std::fwrite(data.data(), 1, data.size(), f) == data.size();
     ok = std::fflush(f) == 0 && ok;
     ok = std::fclose(f) == 0 && ok;
     if (!ok) { ::unlink(tmp.c_str()); err = "write failed"; return false; }
     if (::rename(tmp.c_str(), path.c_str()) != 0) {
         ::unlink(tmp.c_str());
+        err = std::string("rename: ") + std::strerror(errno);
+        return false;
+    }
+    return true;
+}
+
+struct ScopedFd {
+    int fd = -1;
+    explicit ScopedFd(int f = -1) : fd(f) {}
+    ~ScopedFd() { if (fd >= 0) ::close(fd); }
+    ScopedFd(const ScopedFd&) = delete;
+    ScopedFd& operator=(const ScopedFd&) = delete;
+    int release() { int f = fd; fd = -1; return f; }
+};
+
+bool read_fd_path(int fd, std::string& out) {
+    char buf[PATH_MAX + 1];
+    std::string link = "/proc/self/fd/" + std::to_string(fd);
+    ssize_t n = ::readlink(link.c_str(), buf, PATH_MAX);
+    if (n <= 0 || n > PATH_MAX) return false;
+    buf[n] = '\0';
+    out.assign(buf, static_cast<size_t>(n));
+    return true;
+}
+
+bool path_syntax_ok(const std::string& abs, std::string& err) {
+    if (abs.empty() || abs[0] != '/') { err = "path must be absolute"; return false; }
+    if (abs.find('\0') != std::string::npos) { err = "invalid path: NUL byte"; return false; }
+    size_t i = 0;
+    while (i < abs.size()) {
+        size_t j = abs.find('/', i);
+        std::string comp = (j == std::string::npos) ? abs.substr(i) : abs.substr(i, j - i);
+        if (!comp.empty() && (comp == "." || comp == "..")) {
+            err = "invalid path component: " + comp;
+            return false;
+        }
+        if (j == std::string::npos) break;
+        i = j + 1;
+    }
+    return true;
+}
+
+bool path_allowed_for_host(const std::string& abs) {
+    std::string serr;
+    if (!path_syntax_ok(abs, serr)) return false;
+    static const char* prefixes[] = {
+        "/data/data/", "/data/user/", "/data/user_de/", "/data/local/tmp/",
+        "/sdcard/", "/storage/emulated/", "/storage/self/primary/",
+        "/mnt/user/", "/mnt/pass_through/",
+    };
+    for (const char* p : prefixes) {
+        if (abs.rfind(p, 0) == 0) return true;
+    }
+    return false;
+}
+
+// Returns the package directory component of an app-private sandbox path.
+bool app_sandbox_pkg_dir(const std::string& abs, std::string& pkgdir) {
+    const std::string ddata = "/data/data/";
+    const std::string duser = "/data/user/";
+    const std::string duserde = "/data/user_de/";
+    if (abs.rfind(ddata, 0) == 0) {
+        std::string rest = abs.substr(ddata.size());
+        size_t slash = rest.find('/');
+        std::string pkg = (slash == std::string::npos) ? rest : rest.substr(0, slash);
+        if (pkg.empty()) return false;
+        pkgdir = ddata + pkg;
+        return true;
+    }
+    const std::string* prefix = nullptr;
+    if (abs.rfind(duser, 0) == 0) prefix = &duser;
+    else if (abs.rfind(duserde, 0) == 0) prefix = &duserde;
+    if (!prefix) return false;
+    std::string rest = abs.substr(prefix->size());
+    size_t s1 = rest.find('/');
+    if (s1 == std::string::npos) return false;
+    std::string user = rest.substr(0, s1);
+    std::string rest2 = rest.substr(s1 + 1);
+    size_t s2 = rest2.find('/');
+    std::string pkg = (s2 == std::string::npos) ? rest2 : rest2.substr(0, s2);
+    if (user.empty() || pkg.empty()) return false;
+    pkgdir = *prefix + user + "/" + pkg;
+    return true;
+}
+
+bool host_path_owner_allowed(const std::string& canonical_abs, int app_uid, std::string& err) {
+    if (!path_allowed_for_host(canonical_abs)) {
+        err = "host path not allowed: " + canonical_abs;
+        return false;
+    }
+    std::string pkgdir;
+    bool app_area = canonical_abs.rfind("/data/data/", 0) == 0 ||
+                    canonical_abs.rfind("/data/user/", 0) == 0 ||
+                    canonical_abs.rfind("/data/user_de/", 0) == 0;
+    bool has_pkg = app_sandbox_pkg_dir(canonical_abs, pkgdir);
+    if (app_area && !has_pkg) {
+        err = "invalid app sandbox path: " + canonical_abs;
+        return false;
+    }
+    if (has_pkg) {
+        if (app_uid < 0) {
+            err = "app sandbox path requires --uid: " + canonical_abs;
+            return false;
+        }
+        struct stat st;
+        if (::lstat(pkgdir.c_str(), &st) != 0) {
+            err = "cannot stat app sandbox dir " + pkgdir + ": " + std::strerror(errno);
+            return false;
+        }
+        if (!S_ISDIR(st.st_mode)) {
+            err = "app sandbox path is not a directory: " + pkgdir;
+            return false;
+        }
+        if (st.st_uid != static_cast<uid_t>(app_uid)) {
+            err = "app sandbox path does not belong to app uid: " + canonical_abs;
+            return false;
+        }
+    }
+    return true;
+}
+
+int open_temp_in_dir(int dirfd, std::string& tmp_name, std::string& err) {
+    static unsigned long counter = 0;
+    for (int attempt = 0; attempt < 32; ++attempt) {
+        struct timespec ts;
+        clock_gettime(CLOCK_REALTIME, &ts);
+        std::string name = ".bds_tmp." + std::to_string(::getpid()) + "." +
+                           std::to_string(static_cast<unsigned long long>(ts.tv_nsec)) + "." +
+                           std::to_string(++counter);
+        int fd = ::openat(dirfd, name.c_str(),
+                          O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0600);
+        if (fd >= 0) {
+            tmp_name = name;
+            return fd;
+        }
+        if (errno != EEXIST) {
+            err = std::string("create temp file: ") + std::strerror(errno);
+            return -1;
+        }
+    }
+    err = "cannot create temporary file in destination directory";
+    return -1;
+}
+
+bool open_host_parent_dir(const std::string& dest_abs, int app_uid, int& dirfd,
+                          std::string& base_name, std::string& canonical_dest, std::string& err) {
+    dirfd = -1;
+    if (!path_syntax_ok(dest_abs, err)) return false;
+    if (!path_allowed_for_host(dest_abs)) {
+        err = "destination path not allowed: " + dest_abs;
+        return false;
+    }
+    if (dest_abs.back() == '/') {
+        err = "destination must be a file path";
+        return false;
+    }
+    size_t slash = dest_abs.rfind('/');
+    base_name = dest_abs.substr(slash + 1);
+    if (base_name.empty() || base_name == "." || base_name == "..") {
+        err = "invalid destination file name";
+        return false;
+    }
+    std::string parent = (slash == 0) ? "/" : dest_abs.substr(0, slash);
+    int fd = ::open(parent.c_str(), O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+    if (fd < 0) {
+        err = "open destination directory " + parent + ": " + std::strerror(errno);
+        return false;
+    }
+    std::string canonical_dir;
+    if (!read_fd_path(fd, canonical_dir)) {
+        ::close(fd);
+        err = "cannot resolve destination directory: " + parent;
+        return false;
+    }
+    if (canonical_dir.size() >= 10 &&
+        canonical_dir.compare(canonical_dir.size() - 10, 10, " (deleted)") == 0) {
+        ::close(fd);
+        err = "destination directory was deleted: " + parent;
+        return false;
+    }
+    canonical_dest = (canonical_dir == "/") ? ("/" + base_name) : (canonical_dir + "/" + base_name);
+    if (!host_path_owner_allowed(canonical_dest, app_uid, err)) {
+        ::close(fd);
+        return false;
+    }
+    dirfd = fd;
+    return true;
+}
+
+bool open_host_source_file(const std::string& src_abs, int app_uid, FILE*& out,
+                           struct stat& st, std::string& err) {
+    out = nullptr;
+    if (!path_syntax_ok(src_abs, err)) return false;
+    if (!path_allowed_for_host(src_abs)) {
+        err = "source path not allowed: " + src_abs;
+        return false;
+    }
+    int fd = ::open(src_abs.c_str(), O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK);
+    if (fd < 0) {
+        err = std::string("source: ") + std::strerror(errno);
+        return false;
+    }
+    if (::fstat(fd, &st) != 0) {
+        err = std::string("source stat: ") + std::strerror(errno);
+        ::close(fd);
+        return false;
+    }
+    if (!S_ISREG(st.st_mode)) {
+        ::close(fd);
+        err = "source is not a regular file";
+        return false;
+    }
+    std::string canonical;
+    if (!read_fd_path(fd, canonical)) {
+        ::close(fd);
+        err = "cannot resolve source path: " + src_abs;
+        return false;
+    }
+    if (!host_path_owner_allowed(canonical, app_uid, err)) {
+        ::close(fd);
+        return false;
+    }
+    FILE* f = ::fdopen(fd, "rb");
+    if (!f) {
+        err = std::string("fdopen source: ") + std::strerror(errno);
+        ::close(fd);
+        return false;
+    }
+    out = f;
+    return true;
+}
+
+bool write_data_to_dir(int dirfd, const std::string& base_name, const std::string& data,
+                       mode_t final_mode, int owner_uid, int owner_gid, std::string& err) {
+    std::string tmp;
+    int fd = open_temp_in_dir(dirfd, tmp, err);
+    if (fd < 0) return false;
+    FILE* f = ::fdopen(fd, "wb");
+    if (!f) {
+        err = std::string("fdopen temp: ") + std::strerror(errno);
+        ::close(fd);
+        ::unlinkat(dirfd, tmp.c_str(), 0);
+        return false;
+    }
+    bool ok = data.empty() || std::fwrite(data.data(), 1, data.size(), f) == data.size();
+    ok = std::fflush(f) == 0 && ok;
+    if (ok && ::fchmod(fd, final_mode) != 0) {
+        err = std::string("chmod temp: ") + std::strerror(errno);
+        ok = false;
+    }
+    if (ok && owner_uid >= 0 &&
+        ::fchown(fd, static_cast<uid_t>(owner_uid),
+                 static_cast<gid_t>(owner_gid >= 0 ? owner_gid : owner_uid)) != 0) {
+        err = std::string("chown temp: ") + std::strerror(errno);
+        ok = false;
+    }
+    if (std::fclose(f) != 0 && ok) { err = "close temp failed"; ok = false; }
+    if (!ok) {
+        ::unlinkat(dirfd, tmp.c_str(), 0);
+        return false;
+    }
+    if (::renameat(dirfd, tmp.c_str(), dirfd, base_name.c_str()) != 0) {
+        ::unlinkat(dirfd, tmp.c_str(), 0);
+        err = std::string("rename: ") + std::strerror(errno);
+        return false;
+    }
+    return true;
+}
+
+bool copy_stream_to_dir(int dirfd, const std::string& base_name, FILE* in, mode_t final_mode,
+                        int owner_uid, int owner_gid, std::string& err) {
+    std::string tmp;
+    int fd = open_temp_in_dir(dirfd, tmp, err);
+    if (fd < 0) return false;
+    FILE* out = ::fdopen(fd, "wb");
+    if (!out) {
+        err = std::string("fdopen temp: ") + std::strerror(errno);
+        ::close(fd);
+        ::unlinkat(dirfd, tmp.c_str(), 0);
+        return false;
+    }
+    char buf[262144];
+    size_t n;
+    bool ok = true;
+    while ((n = std::fread(buf, 1, sizeof(buf), in)) > 0) {
+        if (std::fwrite(buf, 1, n, out) != n) { ok = false; break; }
+    }
+    if (std::ferror(in)) ok = false;
+    if (std::fflush(out) != 0) ok = false;
+    if (ok && ::fchmod(fd, final_mode) != 0) {
+        err = std::string("chmod temp: ") + std::strerror(errno);
+        ok = false;
+    }
+    if (ok && owner_uid >= 0 &&
+        ::fchown(fd, static_cast<uid_t>(owner_uid),
+                 static_cast<gid_t>(owner_gid >= 0 ? owner_gid : owner_uid)) != 0) {
+        err = std::string("chown temp: ") + std::strerror(errno);
+        ok = false;
+    }
+    if (std::fclose(out) != 0 && ok) { err = "close temp failed"; ok = false; }
+    if (!ok) {
+        ::unlinkat(dirfd, tmp.c_str(), 0);
+        if (err.empty()) err = "copy failed";
+        return false;
+    }
+    if (::renameat(dirfd, tmp.c_str(), dirfd, base_name.c_str()) != 0) {
+        ::unlinkat(dirfd, tmp.c_str(), 0);
         err = std::string("rename: ") + std::strerror(errno);
         return false;
     }
@@ -337,13 +730,18 @@ bool copy_tree(const std::string& src, const std::string& dst, std::string& err)
     return false;
 }
 
-bool copy_file_stream(const std::string& src, const std::string& dst, std::string& err) {
-    FILE* in = std::fopen(src.c_str(), "rb");
-    if (!in) { err = std::string("open source: ") + std::strerror(errno); return false; }
-    if (!ensure_parent_dirs(dst)) { std::fclose(in); err = "mkdir dest parent failed"; return false; }
-    std::string tmp = dst + ".part." + std::to_string(::getpid());
-    FILE* out = std::fopen(tmp.c_str(), "wb");
-    if (!out) { std::fclose(in); err = std::string("open dest: ") + std::strerror(errno); return false; }
+bool copy_stream_to_path(FILE* in, const std::string& dst, mode_t mode, std::string& err) {
+    if (!ensure_parent_dirs(dst)) { err = "mkdir dest parent failed"; return false; }
+    std::string tmp;
+    int fd = open_temp_single(dst, tmp, mode, err);
+    if (fd < 0) return false;
+    FILE* out = ::fdopen(fd, "wb");
+    if (!out) {
+        err = std::string("open dest: ") + std::strerror(errno);
+        ::close(fd);
+        ::unlink(tmp.c_str());
+        return false;
+    }
     char buf[262144];
     size_t n;
     bool ok = true;
@@ -352,8 +750,7 @@ bool copy_file_stream(const std::string& src, const std::string& dst, std::strin
     }
     if (std::ferror(in)) ok = false;
     if (std::fflush(out) != 0) ok = false;
-    std::fclose(out);
-    std::fclose(in);
+    if (std::fclose(out) != 0 && ok) ok = false;
     if (!ok) { ::unlink(tmp.c_str()); err = "copy failed"; return false; }
     if (::rename(tmp.c_str(), dst.c_str()) != 0) {
         ::unlink(tmp.c_str());
@@ -361,6 +758,14 @@ bool copy_file_stream(const std::string& src, const std::string& dst, std::strin
         return false;
     }
     return true;
+}
+
+bool copy_file_stream(const std::string& src, const std::string& dst, std::string& err) {
+    FILE* in = std::fopen(src.c_str(), "rb");
+    if (!in) { err = std::string("open source: ") + std::strerror(errno); return false; }
+    bool ok = copy_stream_to_path(in, dst, 0644, err);
+    std::fclose(in);
+    return ok;
 }
 
 bool mkdir_p(const std::string& path) {
@@ -401,20 +806,7 @@ bool normalize_rel(const std::string& rel, std::string& out, std::string& err) {
     return true;
 }
 
-bool path_allowed_for_host(const std::string& abs) {
-    if (abs.empty() || abs[0] != '/') return false;
-    if (abs.find("/../") != std::string::npos ||
-        (abs.size() >= 3 && abs.compare(abs.size() - 3, 3, "/..") == 0))
-        return false;
-    static const char* prefixes[] = {
-        "/data/data/", "/data/user/", "/data/user_de/", "/data/local/tmp/",
-        "/sdcard/", "/storage/emulated/", "/mnt/user/", "/mnt/pass_through/",
-    };
-    for (const char* p : prefixes) {
-        if (abs.rfind(p, 0) == 0) return true;
-    }
-    return false;
-}
+
 
 bool send_all(int fd, const char* data, size_t len) {
     size_t off = 0;
@@ -452,9 +844,13 @@ bool write_all_fd(int fd, const char* data, size_t len) {
 bool recv_line(int fd, std::string& out, int timeout_ms, size_t max_len = 16 * 1024 * 1024) {
     out.clear();
     char buf[4096];
+    auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(timeout_ms);
     for (;;) {
+        auto remain = std::chrono::duration_cast<std::chrono::milliseconds>(
+            deadline - std::chrono::steady_clock::now()).count();
+        if (remain <= 0) return false;
         struct pollfd pfd{fd, POLLIN, 0};
-        int pr = ::poll(&pfd, 1, timeout_ms);
+        int pr = ::poll(&pfd, 1, static_cast<int>(remain));
         if (pr < 0) {
             if (errno == EINTR) continue;
             return false;
@@ -465,15 +861,15 @@ bool recv_line(int fd, std::string& out, int timeout_ms, size_t max_len = 16 * 1
             if (errno == EINTR) continue;
             return false;
         }
-        if (n == 0) return !out.empty();
+        if (n == 0) return false;  // require a completed newline-terminated line
         for (ssize_t i = 0; i < n; ++i) {
             char c = buf[i];
             if (c == '\n') {
                 if (!out.empty() && out.back() == '\r') out.pop_back();
                 return true;
             }
+            if (out.size() >= max_len) return false;
             out.push_back(c);
-            if (out.size() > max_len) return false;
         }
     }
 }
@@ -610,7 +1006,8 @@ struct ZipCdEntry {
 // Writes every regular file under src_dir into dest_file as a ZIP archive
 // (method 0 = stored), with file paths relative to src_dir and level.dat at
 // the archive root, the layout Minecraft/BDS expect in a .mcworld.
-bool zip_store_tree(const std::string& src_dir, const std::string& dest_file,
+bool zip_store_tree(const std::string& src_dir, int out_dirfd, const std::string& dest_name,
+                    mode_t final_mode, int owner_uid, int owner_gid,
                     long long& total_bytes, int& file_count, std::string& err) {
     std::vector<ZipSrcFile> files;
     zip_collect_files(src_dir, "", files, err);
@@ -619,10 +1016,16 @@ bool zip_store_tree(const std::string& src_dir, const std::string& dest_file,
               [](const ZipSrcFile& a, const ZipSrcFile& b) { return a.name < b.name; });
     if (files.empty()) { err = "nothing to zip"; return false; }
     if (files.size() > 0xFFFF) { err = "too many files for ZIP32 export"; return false; }
-    if (!ensure_parent_dirs(dest_file)) { err = "cannot create destination parent directory"; return false; }
-    std::string tmp = dest_file + ".part." + std::to_string(::getpid());
-    FILE* out = std::fopen(tmp.c_str(), "wb");
-    if (!out) { err = std::string("open ") + tmp + ": " + std::strerror(errno); return false; }
+    std::string tmp;
+    int out_fd = open_temp_in_dir(out_dirfd, tmp, err);
+    if (out_fd < 0) return false;
+    FILE* out = ::fdopen(out_fd, "wb");
+    if (!out) {
+        err = std::string("fdopen temp: ") + std::strerror(errno);
+        ::close(out_fd);
+        ::unlinkat(out_dirfd, tmp.c_str(), 0);
+        return false;
+    }
 
     std::vector<ZipCdEntry> cd;
     cd.reserve(files.size());
@@ -759,14 +1162,24 @@ bool zip_store_tree(const std::string& src_dir, const std::string& dest_file,
         }
     }
     if (std::fflush(out) != 0 && ok) { err = "flush failed"; ok = false; }
+    if (ok && ::fchmod(out_fd, final_mode) != 0) {
+        err = std::string("chmod temp: ") + std::strerror(errno);
+        ok = false;
+    }
+    if (ok && owner_uid >= 0 &&
+        ::fchown(out_fd, static_cast<uid_t>(owner_uid),
+                 static_cast<gid_t>(owner_gid >= 0 ? owner_gid : owner_uid)) != 0) {
+        err = std::string("chown temp: ") + std::strerror(errno);
+        ok = false;
+    }
     if (std::fclose(out) != 0 && ok) { err = "close failed"; ok = false; }
     if (ok) {
-        if (::rename(tmp.c_str(), dest_file.c_str()) != 0) {
+        if (::renameat(out_dirfd, tmp.c_str(), out_dirfd, dest_name.c_str()) != 0) {
             err = std::string("rename: ") + std::strerror(errno);
             ok = false;
         }
     }
-    if (!ok) ::unlink(tmp.c_str());
+    if (!ok) ::unlinkat(out_dirfd, tmp.c_str(), 0);
     return ok;
 }
 
@@ -902,8 +1315,27 @@ struct Daemon {
         if (opt.token_file.empty()) return;
         ensure_parent_dirs(opt.token_file);
         std::string err;
-        if (!write_file_atomic(opt.token_file, token + "\n", err)) {
+        std::string data = token + "\n";
+        bool secure = path_allowed_for_host(opt.token_file);
+        if (secure) {
+            int dirfd = -1;
+            std::string base_name, canonical_dest;
+            if (!open_host_parent_dir(opt.token_file, opt.app_uid, dirfd, base_name,
+                                      canonical_dest, err)) {
+                log("cannot write token file %s: %s", opt.token_file.c_str(), err.c_str());
+                return;
+            }
+            ScopedFd guard(dirfd);
+            int owner = (opt.app_uid >= 0) ? opt.app_uid : -1;
+            if (!write_data_to_dir(guard.fd, base_name, data, 0600, owner,
+                                   opt.app_gid >= 0 ? opt.app_gid : owner, err)) {
+                log("cannot write token file %s: %s", opt.token_file.c_str(), err.c_str());
+            }
+            return;
+        }
+        if (!write_file_atomic(opt.token_file, data, err, 0600)) {
             log("cannot write token file %s: %s", opt.token_file.c_str(), err.c_str());
+            return;
         }
         ::chmod(opt.token_file.c_str(), 0600);
         chown_to_app(opt.token_file);
@@ -1040,12 +1472,14 @@ struct Daemon {
         std::string tok;
         int idx = 3;  // field 3 = state (first token after ')')
         unsigned long long minflt = 0;
+        long page_kb = ::sysconf(_SC_PAGESIZE) / 1024;
+        if (page_kb <= 0) page_kb = 4;
         while (iss >> tok) {
             if (idx == 14) ps.utime = std::strtoull(tok.c_str(), nullptr, 10);
             else if (idx == 15) ps.stime = std::strtoull(tok.c_str(), nullptr, 10);
             else if (idx == 20) ps.threads = std::strtol(tok.c_str(), nullptr, 10);
             else if (idx == 22) ps.start_ticks = std::strtoull(tok.c_str(), nullptr, 10);
-            else if (idx == 24) { ps.rss_kb = static_cast<long>(std::strtoull(tok.c_str(), nullptr, 10) * 4); ps.ok = true; break; }
+            else if (idx == 24) { ps.rss_kb = static_cast<long>(std::strtoull(tok.c_str(), nullptr, 10) * static_cast<unsigned long long>(page_kb)); ps.ok = true; break; }
             (void)minflt;
             ++idx;
         }
@@ -1597,23 +2031,35 @@ struct Daemon {
     }
 
     std::string op_copyin(const std::string& src_abs, const std::string& dest_rel) {
-        if (!path_allowed_for_host(src_abs)) return json_error("source path not allowed: " + src_abs);
         std::string dst, err;
         if (!resolve_rel(dest_rel, dst, err)) return json_error(err);
+        FILE* in = nullptr;
         struct stat st;
-        if (::stat(src_abs.c_str(), &st) != 0) return json_error(std::string("source: ") + std::strerror(errno));
-        if (S_ISDIR(st.st_mode)) return json_error("source is a directory (only files supported)");
-        if (!copy_file_stream(src_abs, dst, err)) return json_error(err);
+        if (!open_host_source_file(src_abs, opt.app_uid, in, st, err)) return json_error(err);
+        ScopedFd in_guard(::fileno(in));
+        bool ok = copy_stream_to_path(in, dst, 0644, err);
+        std::fclose(in);
+        in_guard.release();
+        if (!ok) return json_error(err);
         ::chmod(dst.c_str(), 0644);
         return "{\"ok\":true,\"dest\":" + json_str(dest_rel) + ",\"size\":" +
                std::to_string(static_cast<long long>(st.st_size)) + "}";
     }
 
     std::string op_export(const std::string& src_rel, const std::string& dest_abs) {
-        if (!path_allowed_for_host(dest_abs)) return json_error("destination path not allowed: " + dest_abs);
         std::string src, err;
         if (!resolve_rel(src_rel, src, err)) return json_error(err);
-        if (!copy_file_stream(src, dest_abs, err)) return json_error(err);
+        int dirfd = -1;
+        std::string base_name, canonical_dest;
+        if (!open_host_parent_dir(dest_abs, opt.app_uid, dirfd, base_name, canonical_dest, err)) {
+            return json_error(err);
+        }
+        ScopedFd guard(dirfd);
+        FILE* in = std::fopen(src.c_str(), "rb");
+        if (!in) return json_error(std::string("open source: ") + std::strerror(errno));
+        bool ok = copy_stream_to_dir(guard.fd, base_name, in, 0644, -1, -1, err);
+        std::fclose(in);
+        if (!ok) return json_error(err);
         return "{\"ok\":true,\"src\":" + json_str(src_rel) + ",\"dest\":" + json_str(dest_abs) + "}";
     }
 
@@ -1800,7 +2246,12 @@ struct Daemon {
         if (dest_abs.size() <= 8 || dest_abs.compare(dest_abs.size() - 8, 8, ".mcworld") != 0) {
             return json_error("destination must end with .mcworld");
         }
-        std::string err;
+        int dest_dirfd = -1;
+        std::string dest_name, canonical_dest, err;
+        if (!open_host_parent_dir(dest_abs, opt.app_uid, dest_dirfd, dest_name, canonical_dest, err)) {
+            return json_error(err);
+        }
+        ScopedFd dest_guard(dest_dirfd);
         if (!helix_runtime_ok(err)) return json_error(err);
         std::string world_abs = helix_worlds_dir() + "/" + folder;
         struct stat wst;
@@ -1851,21 +2302,19 @@ struct Daemon {
         }
         long long total_bytes = 0;
         int file_count = 0;
-        if (!zip_store_tree(staging, dest_abs, total_bytes, file_count, err)) {
+        bool app_path = canonical_dest.rfind("/data/data/", 0) == 0 ||
+                        canonical_dest.rfind("/data/user/", 0) == 0 ||
+                        canonical_dest.rfind("/data/user_de/", 0) == 0;
+        int owner_uid = (app_path && opt.app_uid >= 0) ? opt.app_uid : -1;
+        int owner_gid = (owner_uid >= 0 && opt.app_gid >= 0) ? opt.app_gid : owner_uid;
+        if (!zip_store_tree(staging, dest_guard.fd, dest_name,
+                            app_path ? 0600 : 0644, owner_uid, owner_gid,
+                            total_bytes, file_count, err)) {
             return fail("zip .mcworld: " + err);
-        }
-        bool app_path = dest_abs.rfind("/data/data/", 0) == 0 ||
-                        dest_abs.rfind("/data/user/", 0) == 0 ||
-                        dest_abs.rfind("/data/user_de/", 0) == 0;
-        if (app_path) {
-            chown_to_app(dest_abs);
-            ::chmod(dest_abs.c_str(), 0600);
-        } else {
-            ::chmod(dest_abs.c_str(), 0644);
         }
         struct stat zst;
         long long zbytes = 0;
-        if (::stat(dest_abs.c_str(), &zst) == 0) zbytes = static_cast<long long>(zst.st_size);
+        if (::stat(canonical_dest.c_str(), &zst) == 0) zbytes = static_cast<long long>(zst.st_size);
         rm_rf(staging);
         ::unlink(cfg_tmp.c_str());
         ::unlink(log_tmp.c_str());
@@ -1889,6 +2338,19 @@ std::string dispatch(Daemon& d, const std::string& line) {
     size_t sp = t.find(' ');
     std::string cmd = (sp == std::string::npos) ? t : t.substr(0, sp);
     std::string rest = (sp == std::string::npos) ? "" : trim(t.substr(sp + 1));
+    // WRITE is the only command whose second argument (base64) may legitimately
+    // be empty (zero-byte file), sent as "WRITE <rel>\t". Recover the raw tail
+    // before trim() strips the trailing TAB.
+    std::string raw_rest;
+    size_t raw_pos = 0;
+    while (raw_pos < line.size() && (line[raw_pos] == ' ' || line[raw_pos] == '\t')) ++raw_pos;
+    size_t raw_sp = line.find(' ', raw_pos);
+    if (raw_sp != std::string::npos) {
+        raw_rest = line.substr(raw_sp + 1);
+        while (!raw_rest.empty() && (raw_rest.back() == '\r' || raw_rest.back() == '\n')) {
+            raw_rest.pop_back();
+        }
+    }
 
     if (cmd == "PING") return "{\"ok\":true,\"pong\":true,\"service\":\"bds_rootd\",\"version\":" + json_str(kVersion) +
                              ",\"pid\":" + std::to_string(::getpid()) + "}";
@@ -1907,8 +2369,15 @@ std::string dispatch(Daemon& d, const std::string& line) {
         return d.console_cmd(rest);
     }
     if (cmd == "LOGTAIL") {
-        int n = rest.empty() ? 200 : std::atoi(rest.c_str());
-        return d.log_tail(n);
+        if (rest.empty()) return d.log_tail(200);
+        char* end = nullptr;
+        errno = 0;
+        long v = std::strtol(rest.c_str(), &end, 10);
+        if (errno == ERANGE || end == rest.c_str() || *end != '\0' ||
+            v < INT_MIN || v > INT_MAX) {
+            return json_error("invalid LOGTAIL line count: " + rest);
+        }
+        return d.log_tail(static_cast<int>(v));
     }
     if (cmd == "ENV") {
         return "{\"ok\":true,\"base\":" + json_str(d.opt.base) + ",\"lib_dir\":" + json_str(d.lib_dir()) +
@@ -1921,7 +2390,9 @@ std::string dispatch(Daemon& d, const std::string& line) {
     if (cmd == "READ") return rest.empty() ? json_error("usage: READ <rel>") : d.op_read(rest);
     if (cmd == "WRITE") {
         std::string rel, b64;
-        if (!split_pair(rest, rel, b64)) return json_error("usage: WRITE <rel> <base64>");
+        if (!split_pair(raw_rest.empty() ? rest : raw_rest, rel, b64, true)) {
+            return json_error("usage: WRITE <rel> <base64>");
+        }
         return d.op_write(rel, b64);
     }
     if (cmd == "MKDIR") return rest.empty() ? json_error("usage: MKDIR <rel>") : d.op_mkdir(rest);
@@ -2027,9 +2498,25 @@ bool parse_options(int argc, char** argv, Options& o, std::string& err) {
         else if (a == "--mode" || a.rfind("--mode=", 0) == 0) { if (!need("--mode", o.mode)) return false; }
         else if (a == "--pairip-policy" || a.rfind("--pairip-policy=", 0) == 0) { if (!need("--pairip-policy", o.pairip_policy)) return false; }
         else if (a == "--cpus" || a.rfind("--cpus=", 0) == 0) { if (!need("--cpus", o.cpus)) return false; }
-        else if (a == "--uid" || a.rfind("--uid=", 0) == 0) { std::string v; if (!need("--uid", v)) return false; o.app_uid = std::atoi(v.c_str()); }
-        else if (a == "--gid" || a.rfind("--gid=", 0) == 0) { std::string v; if (!need("--gid", v)) return false; o.app_gid = std::atoi(v.c_str()); }
-        else if (a == "--nice" || a.rfind("--nice=", 0) == 0) { std::string v; if (!need("--nice", v)) return false; o.nice_value = std::atoi(v.c_str()); }
+        else if (a == "--uid" || a.rfind("--uid=", 0) == 0) {
+            std::string v;
+            if (!need("--uid", v)) return false;
+            long n = 0;
+            if (!parse_int_arg(v, 0, INT_MAX, n)) { err = "invalid --uid: " + v; return false; }
+            o.app_uid = static_cast<int>(n);
+        } else if (a == "--gid" || a.rfind("--gid=", 0) == 0) {
+            std::string v;
+            if (!need("--gid", v)) return false;
+            long n = 0;
+            if (!parse_int_arg(v, 0, INT_MAX, n)) { err = "invalid --gid: " + v; return false; }
+            o.app_gid = static_cast<int>(n);
+        } else if (a == "--nice" || a.rfind("--nice=", 0) == 0) {
+            std::string v;
+            if (!need("--nice", v)) return false;
+            long n = 0;
+            if (!parse_int_arg(v, -20, 19, n)) { err = "invalid --nice: " + v; return false; }
+            o.nice_value = static_cast<int>(n);
+        }
         else if (a == "--autostart") o.autostart = true;
         else if (a == "--no-auth") o.no_auth = true;
         else if (a == "--verbose") o.verbose = true;
