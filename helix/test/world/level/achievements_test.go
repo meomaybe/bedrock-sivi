@@ -16,26 +16,39 @@ func TestOpenAchievements(t *testing.T) {
 		// name is the case, change what is special about a survival world last opened with 1.26.70.
 		name   string
 		change func(l *leveldat.Data)
-		// packs is what its list of behaviour packs holds, "" for no list.
-		packs string
-		want  bool
+		// packs is what its list of behaviour packs holds, "" for no list; bdsPacks is the
+		// list in the converted BDS world's folder beside it.
+		packs, bdsPacks string
+		want            bool
 	}{
-		{"plain", func(*leveldat.Data) {}, "", true},
-		{"cheats", func(l *leveldat.Data) { l.CommandsEnabled = true }, "", false},
-		{"creative", func(l *leveldat.Data) { l.GameType = level.GameTypeCreative }, "", false},
-		{"editor", func(l *leveldat.Data) { l.EditorWorldType = level.EditorProject }, "", true},
-		{"lost", func(l *leveldat.Data) { l.HasBeenLoadedInCreative = true }, "", false},
-		{"lost long ago", lostLongAgo(func(*leveldat.Data) {}), "[]", true},
-		{"lost long ago, flat", lostLongAgo(func(l *leveldat.Data) { l.Generator = level.GeneratorFlat }), "", false},
-		{"lost long ago, cheats", lostLongAgo(func(l *leveldat.Data) { l.CheatsEnabled = true }), "", false},
-		{"lost long ago, operators", lostLongAgo(func(l *leveldat.Data) { l.PlayerPermissionsLevel = level.PermissionOperator }), "", false},
-		{"lost long ago, editor", lostLongAgo(func(l *leveldat.Data) { l.EditorWorldType = level.EditorProject }), "", false},
-		{"lost long ago, experiment", lostLongAgo(func(l *leveldat.Data) { l.Experiments = map[string]any{"gametest": uint8(1)} }), "", false},
-		{"lost long ago, packs", lostLongAgo(func(*leveldat.Data) {}), "[{}]", false},
+		{"plain", func(*leveldat.Data) {}, "", "", true},
+		{"cheats", func(l *leveldat.Data) { l.CommandsEnabled = true }, "", "", false},
+		{"creative", func(l *leveldat.Data) { l.GameType = level.GameTypeCreative }, "", "", false},
+		{"editor", func(l *leveldat.Data) { l.EditorWorldType = level.EditorProject }, "", "", true},
+		{"lost", func(l *leveldat.Data) { l.HasBeenLoadedInCreative = true }, "", "", false},
+		{"lost long ago", lostLongAgo(func(*leveldat.Data) {}), "[]", "", true},
+		{"lost long ago, flat", lostLongAgo(func(l *leveldat.Data) { l.Generator = level.GeneratorFlat }), "", "", false},
+		{"lost long ago, cheats", lostLongAgo(func(l *leveldat.Data) { l.CheatsEnabled = true }), "", "", false},
+		{"lost long ago, operators", lostLongAgo(func(l *leveldat.Data) { l.PlayerPermissionsLevel = level.PermissionOperator }), "", "", false},
+		{"lost long ago, editor", lostLongAgo(func(l *leveldat.Data) { l.EditorWorldType = level.EditorProject }), "", "", false},
+		{"lost long ago, experiment", lostLongAgo(func(l *leveldat.Data) { l.Experiments = map[string]any{"gametest": uint8(1)} }), "", "", false},
+		{"lost long ago, packs", lostLongAgo(func(*leveldat.Data) {}), "[{}]", "", false},
+		{"lost long ago, BDS packs", lostLongAgo(func(*leveldat.Data) {}), "", "[{}]", false},
+		{"lost long ago, BDS no packs", lostLongAgo(func(*leveldat.Data) {}), "", "[]", true},
+		{"lost long ago, own packs win", lostLongAgo(func(*leveldat.Data) {}), "[]", "[{}]", true},
 	} {
 		dir := t.TempDir()
 		if c.packs != "" {
 			if err := os.WriteFile(filepath.Join(dir, level.BehaviorPacksFile), []byte(c.packs), 0o600); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if c.bdsPacks != "" {
+			bds := dir + level.BDSSuffix
+			if err := os.MkdirAll(bds, 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(bds, level.BehaviorPacksFile), []byte(c.bdsPacks), 0o600); err != nil {
 				t.Fatal(err)
 			}
 		}
